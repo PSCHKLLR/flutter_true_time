@@ -29,7 +29,8 @@ git add pubspec.yaml example/pubspec.yaml CHANGELOG.md docs/release_gates.json
 git commit -m "chore: prepare release"
 git push -u origin codex/release-next
 
-# Open a PR to main, pass required checks, resolve conversations, and merge.
+# Complete qualification and candidate/owner evidence for the new version.
+# Commit evidence, open a PR, pass checks, resolve conversations, and merge.
 # Only after merge AND explicit publication authorization:
 git switch main
 git pull --ff-only origin main
@@ -38,9 +39,9 @@ dart run tool/release.dart current --publish
 
 `minor` and `major` also reset the lower version components. Automatic bumps require a stable starting version; manually prepared prereleases can use `current --publish`. Bumps update both pubspec files, promote Unreleased notes (or insert supplied notes), and regenerate the qualification manifest without manufacturing passed evidence. `--write` requires a clean checkout and leaves those four files for review. The default preview changes no files or refs.
 
-`--publish` is explicit publication authorization. It requires a clean main checkout matching `origin/main`, the default pub.dev publication target, and an unused release tag. With `current`, the version commit is already merged; the command checks the manifest and pushes main (normally an up-to-date no-op) successfully before creating and pushing the annotated tag. A rejected main push never starts publication. If the tag push fails, the version commit remains on main and the local tag remains for review; retry only that tag push after resolving the failure. The command never force-pushes or replaces tags. Existing qualification limits still apply.
+`current --publish` is explicit publication authorization. It requires clean main matching `origin/main`, the default pub.dev target, an unused tag, and full candidate qualification. The shared `checkPublication` preflight checks all required gate statuses, source/evidence hashes, and the archive-consumer and owner-approval digests against a fresh Pub file selection. Selection requires Dart 3.13.7 (Flutter 3.47.9). Pending, blocked, missing, malformed, stale, or incompatible records stop the command before any tag or push. The command then pushes main (normally a no-op), creates the annotated tag, and pushes it. A rejected main push never creates a tag. A rejected tag push retains the local tag for investigation; never force-push or replace tags.
 
-Combining `patch`, `minor`, or `major` with `--publish` remains supported only for repositories that permit direct main pushes. It creates a local version commit and attempts to push it directly to main, so it is incompatible with this repository's protected-main policy. Use the branch/PR route above.
+Combining a bump with `--publish` is rejected before writes: a changed version invalidates qualification and needs fresh candidate evidence. Use `--write` on a branch, complete qualification, and merge before `current --publish`. Existing historical waivers retain their original version scope.
 
 The command requires Dart dependencies (`flutter pub get`) and an authenticated Git remote named `origin`. It can run from Windows, macOS, or Linux. Do not run `--publish` to retry a release that already has a tag: rerun failed Actions jobs as described below.
 
@@ -57,12 +58,12 @@ Open a PR from that branch to main, pass required checks, resolve conversations,
 
 ### Manual equivalent
 
-1. Merge its version, changelog entry, and source changes to main through a passing PR, and obtain explicit publication authorization.
+1. Complete qualification and candidate/owner evidence, merge the version and evidence through a passing PR, and obtain explicit publication authorization. Run `dart run tool/release_check.dart --publication` on the frozen upload candidate with Dart 3.13.7. This full mode cannot be combined with `--technical` or `--development`.
 2. Create and push a tag matching pubspec exactly, for example `git tag -a v2.0.4 -m "Release 2.0.4"` and `git push origin v2.0.4`.
-3. Watch [Publish package and GitHub Release](../.github/workflows/publish.yml). It verifies package/tag/changelog identity and main ancestry, runs a Pub dry run, and requires all compatibility jobs (including normally advisory jobs) to succeed.
+3. Watch [Publish package and GitHub Release](../.github/workflows/publish.yml). Upload requires metadata, a Pub dry run, every strict compatibility job, and a successful qualification job. The upload job repeats the full publication preflight in its own resolved checkout immediately before upload, hashing its actual Pub-selected bytes. Direct tag pushes cannot skip qualification.
 4. The workflow publishes to pub.dev, waits for registry confirmation, and tests clean consumers on both pinned Flutter SDKs. Only then does it create the matching GitHub Release using changelog notes. Stable releases are marked Latest only when they match the registry's latest version; prereleases never replace Latest.
 
-Manual Run workflow performs validation only, even when a tag ref is selected. Only a pushed release tag can start an upload. There is no automatic upload on every merge or version bump.
+Manual Run workflow performs strict compatibility and full qualification validation only, even when a tag ref is selected. It intentionally fails while qualification remains pending. PR runs test the preflight with isolated fixtures; they do not require the current package to be qualified or upload it. Only a pushed release tag can start an upload.
 
 ### Compatibility event coverage
 
@@ -76,7 +77,7 @@ Required-check configuration pins the compatibility job names. If a workflow cha
 | Push of a `v*` release tag | Only the publishing workflow's reusable matrix; no standalone tag matrix. | `strict: true`: every compatibility job must succeed before upload. |
 | Manual **Publish package and GitHub Release** run | One reusable strict matrix on the selected ref, plus metadata and dry-run validation. | Every compatibility job must succeed; upload remains disabled. |
 
-Superseded standalone PR matrices are cancelled by PR number. Main pushes, manual runs, and reusable strict runs use separate run-ID groups and are not cancelled by newer validation. The compatibility concurrency group is separate from the publishing workflow's group, so a strict child cannot cancel its caller. Publication still requires metadata, dry-run, and the complete strict matrix; cancelled or skipped jobs are not passed qualification evidence. Fork PRs retain the normal `pull_request` event and read-only contents permission, subject to GitHub's contributor-approval policy.
+Superseded standalone PR matrices are cancelled by PR number. Main pushes, manual runs, and reusable strict runs use separate run-ID groups and are not cancelled by newer validation. The compatibility concurrency group is separate from the publishing workflow's group, so a strict child cannot cancel its caller. Publication requires metadata, dry-run, the complete strict matrix, and full qualification; cancelled or skipped jobs are not passed evidence. Fork PRs retain the normal read-only `pull_request` policy.
 
 If publication succeeds but consumer verification or GitHub Release creation fails, rerun failed jobs after fixing the cause. Do not rerun a successful upload or move an existing release tag. A registry upload is not rolled back by a later failed job.
 
@@ -96,7 +97,7 @@ Each clean consumer resolves its pinned version with at most six attempts within
 
 These budgets belong to separate registry and consumer jobs after upload. A verification retry cannot call the upload step. Exhausted budgets or genuine consumer failures still prevent GitHub Release creation; rerun only failed verification jobs after investigating the cause. Main/PR smoke checks also cover changes to the release helper scripts.
 
-The workflow verifies builds/tests and publication identity. It does not claim that historical device, provenance, or privacy qualification gaps are resolved. The release checker reads the current pubspec version and still requires current qualification evidence; this workflow does not manufacture passed gate records.
+The workflow enforces current qualification evidence as well as builds/tests and publication identity. Historical device, provenance, and privacy gaps must be closed with reviewed evidence before upload; successful CI does not automatically promote a recorded gate.
 
 ### Published-package smoke coverage
 

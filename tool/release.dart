@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'release_support.dart';
@@ -19,8 +18,8 @@ Protected-main release flow:
   3. Pass required checks, resolve conversations, and merge the PR.
   4. Update clean main, then use current --publish after explicit authorization.
 
-Combining a bump with --publish requires direct main pushes and is only for
-repositories that permit them. Use the PR flow in this repository.
+Publishing requires current and full candidate qualification using Dart 3.13.7.
+Bumps invalidate evidence: use --write, qualify, and merge before publication.
 Writes require a clean checkout. Publishing also requires main at origin/main.
 --publish is explicit authorization to publish through GitHub Actions.''';
 
@@ -162,8 +161,14 @@ String _git(Directory root, List<String> args) {
   return (result.stdout as String).trim();
 }
 
-/// Applies an explicit release plan. Never uploads directly or changes a tag.
-void executeRelease(Directory root, ReleasePlan plan, {bool publish = false}) {
+/// Applies an explicit release plan. Never uploads or replaces an existing tag.
+/// The optional file selector is an offline test seam, never a CLI option.
+void executeRelease(
+  Directory root,
+  ReleasePlan plan, {
+  bool publish = false,
+  List<String> Function(Directory)? selectFiles,
+}) {
   final top = _git(root, ['rev-parse', '--show-toplevel']);
   if (Directory(top).resolveSymbolicLinksSync() !=
       root.resolveSymbolicLinksSync()) {
@@ -182,22 +187,21 @@ void executeRelease(Directory root, ReleasePlan plan, {bool publish = false}) {
     }
   }
   if (publish) {
+    if (plan.files.isNotEmpty) {
+      throw StateError(
+        'Use --write on a release branch, qualify the new candidate, and merge '
+        'before current --publish. Bumps invalidate qualification evidence.',
+      );
+    }
     final pubspec = File('${root.path}/pubspec.yaml').readAsStringSync();
     if (RegExp(r'^publish_to:', multiLine: true).hasMatch(pubspec)) {
       throw StateError('Publication requires pubspec to omit publish_to');
     }
-    if (plan.files.isEmpty) {
-      final manifest =
-          jsonDecode(
-                File('${root.path}/docs/release_gates.json').readAsStringSync(),
-              )
-              as Map;
-      if (manifest['version'] != plan.version ||
-          manifest['developmentInputs'] != false ||
-          manifest['sourceDigest'] !=
-              sourceDigest(readInputs(root, gitInputs(root)))) {
-        throw StateError('Regenerate and commit the current release manifest');
-      }
+    final problems = checkPublication(root, selectFiles: selectFiles);
+    if (problems.isNotEmpty) {
+      throw StateError(
+        'Publication qualification failed:\n${problems.join('\n')}',
+      );
     }
     if (_git(root, ['branch', '--show-current']) != 'main') {
       throw StateError('Publish from main after merging reviewed changes');
@@ -226,17 +230,6 @@ void executeRelease(Directory root, ReleasePlan plan, {bool publish = false}) {
         File('${root.path}/${entry.key}').writeAsBytesSync(entry.value);
       }
       rethrow;
-    }
-    if (publish) {
-      final paths = [...plan.files.keys, 'docs/release_gates.json'];
-      _git(root, ['add', '--', ...paths]);
-      _git(root, [
-        'commit',
-        '-m',
-        'chore: release ${plan.version}',
-        '--',
-        ...paths,
-      ]);
     }
   }
   if (publish) {

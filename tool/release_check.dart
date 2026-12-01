@@ -16,21 +16,27 @@ void main(List<String> args) {
     );
     return;
   }
-  if (args.any(
-    (a) => !['--development', '--technical', '--candidate'].contains(a),
-  )) {
-    throw ArgumentError('Use --development, --technical, or --candidate');
+  final publication = args.length == 1 && args.single == '--publication';
+  if (!publication &&
+      args.any(
+        (a) => !['--development', '--technical', '--candidate'].contains(a),
+      )) {
+    throw ArgumentError(
+      'Use --publication alone, or --development, --technical, or --candidate',
+    );
   }
   final manifest =
       jsonDecode(File('docs/release_gates.json').readAsStringSync())
           as Map<String, dynamic>;
-  final problems = checkRelease(
-    Directory.current,
-    manifest,
-    developmentInputs: args.contains('--development'),
-    technicalOnly: args.contains('--technical'),
-    candidate: args.contains('--candidate'),
-  );
+  final problems = publication
+      ? checkPublication(Directory.current)
+      : checkRelease(
+          Directory.current,
+          manifest,
+          developmentInputs: args.contains('--development'),
+          technicalOnly: args.contains('--technical'),
+          candidate: args.contains('--candidate'),
+        );
   for (final problem in problems) {
     stderr.writeln(problem);
   }
