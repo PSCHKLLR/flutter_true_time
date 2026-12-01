@@ -1,8 +1,10 @@
 import os
+import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from android_build import Result, build, rate_limited, run_attempt
 
@@ -24,24 +26,26 @@ class RetryTests(unittest.TestCase):
             pauses.append(delay)
             clock[0] += delay
 
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict('os.environ', {'GITHUB_STEP_SUMMARY': ''}):
             code = build(['flutter', 'build', 'apk'], Path(directory), run=run,
                          now=lambda: clock[0], pause=pause, jitter=lambda a, b: 5,
                          report=reports.append, budget=budget)
+            self.last_summary = json.loads((Path(directory) / 'summary.json').read_text())
         return code, calls, pauses, reports
 
     def test_rate_limit_then_success_uses_fresh_invocation_and_backoff(self):
         code, calls, pauses, _ = self.exercise([Result(1, THROTTLED), Result(0, '')])
         self.assertEqual(code, 0)
-        self.assertEqual(pauses, [35])
+        self.assertEqual(pauses, [125])
         self.assertEqual([call[2] for call in calls], ['attempt-1.log', 'attempt-2.log'])
-        self.assertEqual(calls[1][1], 1765)
+        self.assertEqual(calls[1][1], 1675)
 
     def test_exhaustion_preserves_last_exit_code(self):
         code, calls, pauses, reports = self.exercise([Result(n, THROTTLED) for n in [1, 2, 7]])
         self.assertEqual(code, 7)
         self.assertEqual(len(calls), 3)
-        self.assertEqual(pauses, [35, 65])
+        self.assertEqual(pauses, [125, 245])
         self.assertIn('exhausted', reports[-1])
 
     def test_permanent_and_mixed_failures_are_not_retried(self):
@@ -65,6 +69,20 @@ class RetryTests(unittest.TestCase):
 
     def test_head_requests_are_recognized(self):
         self.assertTrue(rate_limited(THROTTLED.replace('GET', 'HEAD')))
+
+    def test_sustained_throttling_recovers_on_third_attempt_with_summary(self):
+        code, calls, pauses, _ = self.exercise(
+            [Result(1, THROTTLED), Result(1, THROTTLED), Result(0, '')], elapsed=30)
+        self.assertEqual((code, len(calls), pauses), (0, 3, [125, 245]))
+        self.assertEqual(self.last_summary, {
+            'attempts': 3, 'exitCode': 0, 'reason': 'success',
+            'elapsedSeconds': 460, 'waitSeconds': 370})
+
+    def test_second_retry_cannot_overrun_remaining_budget(self):
+        code, calls, pauses, _ = self.exercise(
+            [Result(1, THROTTLED), Result(7, THROTTLED)], budget=300, elapsed=20)
+        self.assertEqual((code, len(calls), pauses), (7, 2, [125]))
+        self.assertEqual(self.last_summary['reason'], 'insufficient-retry-budget')
 
     @unittest.skipUnless(os.name == 'posix', 'Linux CI process groups')
     def test_real_process_logs_and_timeout(self):

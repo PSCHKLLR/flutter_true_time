@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import time
+import json
 
 
 @dataclass
@@ -34,12 +35,12 @@ def rate_limited(output):
         r'Script compilation error|What went wrong:\s*\n[^\n]*Syntax)', output)
 
 
-def run_attempt(command, timeout, path):
+def run_attempt(command, timeout, path, *, env=None):
     if os.name != 'posix':
         raise RuntimeError('Android CI build runner requires POSIX process groups')
     with path.open('w', encoding='utf-8') as log:
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
-                                   start_new_session=True)
+                                   start_new_session=True, env=env)
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -52,32 +53,50 @@ def run_attempt(command, timeout, path):
     return Result(code, output)
 
 
-def build(command, logs, *, attempts=3, budget=1800, run=run_attempt,
+def build(command, logs, *, attempts=3, budget=1800, retry_base=120, run=run_attempt,
           now=time.monotonic, pause=time.sleep, jitter=random.uniform,
           report=lambda message: print(message, flush=True)):
-    if attempts < 1 or budget <= 0:
-        raise ValueError('Attempts and budget must be positive')
+    if attempts < 1 or budget <= 0 or retry_base <= 0:
+        raise ValueError('Attempts, budget, and retry base must be positive')
     logs.mkdir(parents=True, exist_ok=True)
-    deadline = now() + budget
+    started = now()
+    deadline = started + budget
     last_code = 124
+    total_wait = 0
+    completed = 0
+
+    def finish(code, reason):
+        summary = {'attempts': completed, 'exitCode': code, 'reason': reason,
+                   'elapsedSeconds': round(now() - started, 3),
+                   'waitSeconds': round(total_wait, 3)}
+        (logs / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+        if os.environ.get('GITHUB_STEP_SUMMARY'):
+            with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+                output.write(f'### Android {logs.name} build\n\n{json.dumps(summary)}\n\n')
+        report(f'Android build summary: {json.dumps(summary)}')
+        return code
+
     for attempt in range(1, attempts + 1):
         remaining = deadline - now()
         if remaining <= 0:
-            return last_code
+            return finish(last_code, 'deadline')
         report(f'Android build attempt {attempt}/{attempts}; {remaining:.1f}s remaining')
         result = run(command, remaining, logs / f'attempt-{attempt}.log')
+        completed = attempt
         last_code = result.code
         if result.code == 0 or result.code == 124 or not rate_limited(result.output):
-            return result.code
+            return finish(result.code, 'success' if result.code == 0 else
+                          'timeout' if result.code == 124 else 'permanent-or-unrecognized')
         if attempt == attempts:
             break
-        delay = 30 * (2 ** (attempt - 1)) + jitter(0, 10)
+        delay = retry_base * (2 ** (attempt - 1)) + jitter(0, 10)
         if delay >= deadline - now():
-            break
+            return finish(last_code, 'insufficient-retry-budget')
         report(f'Maven Central HTTP 429; retrying in {delay:.1f}s with a fresh build invocation')
         pause(delay)
+        total_wait += delay
     report(f'Android build retries exhausted; retaining exit code {last_code}')
-    return last_code
+    return finish(last_code, 'rate-limit-exhausted')
 
 
 def main():
