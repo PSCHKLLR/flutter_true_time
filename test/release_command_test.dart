@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../tool/release.dart';
+import '../tool/release_support.dart';
 import '../tool/update_release_manifest.dart';
 
 void main() {
@@ -22,6 +23,38 @@ void main() {
 
   String read(String path) => File('${root.path}/$path').readAsStringSync();
 
+  // Offline selection only: the real checker still validates every gate/hash.
+  void executeFixture(
+    Directory root,
+    ReleasePlan plan, {
+    bool publish = false,
+  }) => executeRelease(
+    root,
+    plan,
+    publish: publish,
+    selectFiles: (_) => requiredCandidateFiles.toList(),
+  );
+
+  void qualifyFixture() {
+    final manifest = jsonDecode(read('docs/release_gates.json')) as Map;
+    final digest = sourceDigest(readCandidate(root, requiredCandidateFiles));
+    final evidence = jsonEncode({
+      'candidateDigest': digest,
+      'fixtureOnly': true,
+    });
+    put('docs/evidence/approved.json', evidence);
+    manifest['gates'] = {
+      for (final gate in requiredGates)
+        gate: {
+          'status': 'passed',
+          'sourceDigest': manifest['sourceDigest'],
+          'evidence': 'docs/evidence/approved.json',
+          'sha256': bytesHash(utf8.encode(evidence)),
+        },
+    };
+    put('docs/release_gates.json', jsonEncode(manifest));
+  }
+
   setUp(() {
     sandbox = Directory.systemTemp.createTempSync('true_time_command_');
     root = Directory('${sandbox.path}/repo')..createSync();
@@ -30,6 +63,7 @@ void main() {
     git(['init', '--initial-branch=main', '-q']);
     git(['config', 'user.name', 'Release test']);
     git(['config', 'user.email', 'release@example.invalid']);
+    put('.gitattributes', '* text eol=lf\n');
     put('pubspec.yaml', 'name: flutter_true_time\nversion: 2.0.5\n');
     put(
       'example/pubspec.yaml',
@@ -41,6 +75,11 @@ void main() {
           '## 2.0.5\n\n- Previous release.\n',
     );
     put('lib/core.dart', 'const value = 1;\n');
+    for (final path in requiredCandidateFiles) {
+      if (!File('${root.path}/$path').existsSync()) {
+        put(path, 'Fixture only.\n');
+      }
+    }
     put(
       'docs/release_gates.json',
       jsonEncode({
@@ -53,6 +92,7 @@ void main() {
     );
     git(['add', '.']);
     updateReleaseManifest(root);
+    qualifyFixture();
     git(['add', '.']);
     git(['commit', '-qm', 'Initial fixture']);
     git(['remote', 'add', 'origin', remote.path]);
@@ -118,7 +158,7 @@ void main() {
 
   test('write invalidates qualification and leaves Git refs untouched', () {
     final head = git(['rev-parse', 'HEAD']);
-    executeRelease(root, planRelease(root, 'patch'));
+    executeFixture(root, planRelease(root, 'patch'));
     final manifest = jsonDecode(read('docs/release_gates.json')) as Map;
     expect(manifest['version'], '2.0.6');
     expect(
@@ -179,9 +219,11 @@ void main() {
     'branch preparation publishes only after its version commit is merged',
     () {
       git(['switch', '-c', 'codex/release-next']);
-      executeRelease(root, planRelease(root, 'patch'));
+      executeFixture(root, planRelease(root, 'patch'));
+      qualifyFixture();
       git([
         'add',
+        'docs/evidence/approved.json',
         'pubspec.yaml',
         'example/pubspec.yaml',
         'CHANGELOG.md',
@@ -191,7 +233,7 @@ void main() {
       git(['push', '-qu', 'origin', 'codex/release-next']);
       final reviewed = git(['rev-parse', 'HEAD']);
       expect(
-        () => executeRelease(root, planRelease(root, 'current'), publish: true),
+        () => executeFixture(root, planRelease(root, 'current'), publish: true),
         throwsStateError,
       );
       expect(git(['tag', '--list']), isEmpty);
@@ -201,7 +243,7 @@ void main() {
       git(['update-ref', 'refs/heads/main', reviewed], at: remote);
       git(['switch', 'main']);
       git(['pull', '--ff-only', 'origin', 'main']);
-      executeRelease(root, planRelease(root, 'current'), publish: true);
+      executeFixture(root, planRelease(root, 'current'), publish: true);
       expect(git(['rev-parse', 'HEAD']), reviewed);
       expect(git(['rev-parse', 'refs/tags/v2.0.6^{}'], at: remote), reviewed);
       expect(git(['status', '--porcelain']), isEmpty);
@@ -214,7 +256,7 @@ void main() {
       final file = kind == 'untracked' ? 'scratch.txt' : 'lib/core.dart';
       put(file, 'Unrelated work.\n');
       if (kind == 'staged') git(['add', file]);
-      expect(() => executeRelease(root, plan), throwsStateError);
+      expect(() => executeFixture(root, plan), throwsStateError);
       expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
       if (kind == 'untracked') {
         File('${root.path}/$file').deleteSync();
@@ -230,7 +272,7 @@ void main() {
     git(['commit', '-qm', 'Malformed manifest fixture']);
     final before = read('CHANGELOG.md');
     expect(
-      () => executeRelease(root, planRelease(root, 'patch')),
+      () => executeFixture(root, planRelease(root, 'patch')),
       throwsFormatException,
     );
     expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
@@ -239,30 +281,144 @@ void main() {
     expect(git(['status', '--porcelain']), isEmpty);
   });
 
-  test('legacy direct-push mode commits main before its annotated tag', () {
-    executeRelease(root, planRelease(root, 'patch'), publish: true);
-    final head = git(['rev-parse', 'HEAD']);
-    expect(git(['rev-parse', 'refs/heads/main'], at: remote), head);
-    expect(git(['rev-parse', 'refs/tags/v2.0.6^{}'], at: remote), head);
-    expect(git(['cat-file', '-t', 'refs/tags/v2.0.6'], at: remote), 'tag');
-    expect(git(['status', '--porcelain']), isEmpty);
+  test('bump and publish is rejected before writes or Git effects', () {
+    final before = git(['rev-parse', 'HEAD']);
     expect(
-      git(['show', '--pretty=', '--name-only', 'HEAD']).split('\n')..sort(),
-      [
-        'CHANGELOG.md',
-        'docs/release_gates.json',
-        'example/pubspec.yaml',
-        'pubspec.yaml',
-      ],
+      () => executeFixture(root, planRelease(root, 'patch'), publish: true),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'guidance',
+          contains('--write'),
+        ),
+      ),
     );
+    expect(git(['rev-parse', 'HEAD']), before);
+    expect(git(['rev-parse', 'refs/heads/main'], at: remote), before);
+    expect(git(['tag', '--list'], at: remote), isEmpty);
+    expect(git(['tag', '--list']), isEmpty);
+    expect(git(['status', '--porcelain']), isEmpty);
   });
 
   test('current publishes an existing commit without a second bump', () {
     final head = git(['rev-parse', 'HEAD']);
-    executeRelease(root, planRelease(root, 'current'), publish: true);
+    executeFixture(root, planRelease(root, 'current'), publish: true);
     expect(git(['rev-parse', 'HEAD']), head);
     expect(git(['rev-parse', 'refs/tags/v2.0.5^{}'], at: remote), head);
     expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
+  });
+
+  for (final failure in [
+    'pending',
+    'blocked',
+    'missing owner',
+    'stale source',
+    'evidence hash',
+    'owner digest',
+    'candidate bytes',
+    'malformed',
+  ]) {
+    test('publication rejects $failure before local or remote tag effects', () {
+      final manifest = jsonDecode(read('docs/release_gates.json')) as Map;
+      final gates = manifest['gates'] as Map;
+      switch (failure) {
+        case 'pending':
+          gates['minimum_sdk']['status'] = 'pending';
+        case 'blocked':
+          gates['persistence_native']['status'] = 'blocked';
+        case 'missing owner':
+          gates.remove('owner_archive_approval');
+        case 'stale source':
+          gates['minimum_sdk']['sourceDigest'] = 'old';
+        case 'evidence hash':
+          put('docs/evidence/approved.json', 'changed evidence');
+        case 'owner digest':
+          const evidence = '{"candidateDigest":"wrong"}';
+          put('docs/evidence/wrong.json', evidence);
+          gates['owner_archive_approval']['evidence'] =
+              'docs/evidence/wrong.json';
+          gates['owner_archive_approval']['sha256'] = bytesHash(
+            utf8.encode(evidence),
+          );
+        case 'candidate bytes':
+          // README is outside the runtime fingerprint but inside the archive.
+          put('README.md', 'Changed candidate bytes.\n');
+        case 'malformed':
+          break;
+      }
+      put(
+        'docs/release_gates.json',
+        failure == 'malformed' ? 'invalid JSON' : jsonEncode(manifest),
+      );
+      git(['add', '.']);
+      git(['commit', '-qm', 'Invalid qualification fixture']);
+      git(['push', '-q', 'origin', 'main']);
+      final head = git(['rev-parse', 'HEAD']);
+      expect(
+        () => executeFixture(root, planRelease(root, 'current'), publish: true),
+        throwsA(anyOf(isA<StateError>(), isA<FormatException>())),
+      );
+      expect(git(['rev-parse', 'HEAD']), head);
+      expect(git(['rev-parse', 'refs/heads/main'], at: remote), head);
+      expect(git(['tag', '--list']), isEmpty);
+      expect(git(['tag', '--list'], at: remote), isEmpty);
+      expect(git(['status', '--porcelain']), isEmpty);
+    });
+  }
+
+  test('candidate selection failures cannot authorize tagging', () {
+    expect(
+      () => executeRelease(
+        root,
+        planRelease(root, 'current'),
+        publish: true,
+        selectFiles: (_) => throw StateError('dry run unavailable'),
+      ),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'failure',
+          contains('dry run unavailable'),
+        ),
+      ),
+    );
+    expect(git(['tag', '--list']), isEmpty);
+    expect(git(['tag', '--list'], at: remote), isEmpty);
+  });
+
+  test('publication CLI blocks pending gates and rejects bypass modes', () async {
+    final manifest = jsonDecode(read('docs/release_gates.json')) as Map;
+    manifest['gates']['minimum_sdk']['status'] = 'pending';
+    put('docs/release_gates.json', jsonEncode(manifest));
+    final script = File('tool/release_check.dart').absolute.path;
+    final packages = File('.dart_tool/package_config.json').absolute.path;
+    final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+    final executable = flutterRoot == null
+        ? Platform.resolvedExecutable
+        : '$flutterRoot/bin/cache/dart-sdk/bin/dart${Platform.isWindows ? '.exe' : ''}';
+    for (final extra in [
+      <String>[],
+      ['--technical'],
+      ['--development'],
+    ]) {
+      final result = await Process.run(executable, [
+        '--packages=$packages',
+        script,
+        '--publication',
+        ...extra,
+      ], workingDirectory: root.path);
+      expect(result.exitCode, isNot(0));
+      expect(
+        result.stderr.toString(),
+        contains(
+          extra.isEmpty
+              ? 'Pending gate: minimum_sdk'
+              : 'Use --publication alone',
+        ),
+      );
+    }
+    expect(git(['tag', '--list']), isEmpty);
+    expect(git(['tag', '--list'], at: remote), isEmpty);
   });
 
   test('CRLF metadata and notes work for current and bump modes', () {
@@ -286,7 +442,7 @@ void main() {
     git(['commit', '-qm', 'Change source without regenerating manifest']);
     git(['push', '-q', 'origin', 'main']);
     expect(
-      () => executeRelease(root, planRelease(root, 'current'), publish: true),
+      () => executeFixture(root, planRelease(root, 'current'), publish: true),
       throwsStateError,
     );
     expect(git(['tag', '--list']), isEmpty);
@@ -298,10 +454,10 @@ void main() {
     git(['add', '.']);
     git(['commit', '-qm', 'Guard publication']);
     git(['push', '-q', 'origin', 'main']);
-    expect(() => executeRelease(root, plan), throwsStateError);
+    expect(() => executeFixture(root, plan), throwsStateError);
     final guarded = planRelease(root, 'patch');
     expect(
-      () => executeRelease(root, guarded, publish: true),
+      () => executeFixture(root, guarded, publish: true),
       throwsStateError,
     );
     expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
@@ -313,7 +469,7 @@ void main() {
     git(['config', 'receive.hideRefs', 'refs/heads/main'], at: remote);
     StateError? rejection;
     try {
-      executeRelease(root, planRelease(root, 'patch'), publish: true);
+      executeFixture(root, planRelease(root, 'current'), publish: true);
     } on StateError catch (error) {
       rejection = error;
     }
@@ -325,12 +481,12 @@ void main() {
     );
     expect(git(['tag', '--list'], at: remote), isEmpty);
     expect(git(['tag', '--list']), isEmpty);
-    expect(read('pubspec.yaml'), contains('version: 2.0.6\n'));
+    expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
     expect(git(['status', '--porcelain']), isEmpty);
-    expect(rejection.toString(), contains('git switch -c codex/release-2.0.6'));
+    expect(rejection.toString(), contains('git switch -c codex/release-2.0.5'));
     expect(
       rejection.toString(),
-      contains('git push -u origin codex/release-2.0.6'),
+      contains('git push -u origin codex/release-2.0.5'),
     );
     expect(rejection.toString(), contains('Open a PR to main'));
     expect(rejection.toString(), contains('current --publish'));
@@ -338,10 +494,10 @@ void main() {
 
     // Follow the recovery guidance while the remote still rejects main pushes.
     final retained = git(['rev-parse', 'HEAD']);
-    git(['switch', '-c', 'codex/release-2.0.6']);
-    git(['push', '-u', 'origin', 'codex/release-2.0.6']);
+    git(['switch', '-c', 'codex/release-2.0.5']);
+    git(['push', '-u', 'origin', 'codex/release-2.0.5']);
     expect(
-      git(['rev-parse', 'refs/heads/codex/release-2.0.6'], at: remote),
+      git(['rev-parse', 'refs/heads/codex/release-2.0.5'], at: remote),
       retained,
     );
     expect(git(['rev-parse', 'refs/heads/main'], at: remote), before);
@@ -352,7 +508,7 @@ void main() {
   test('rejected tag push retains the published main commit for recovery', () {
     git(['config', 'receive.hideRefs', 'refs/tags/'], at: remote);
     expect(
-      () => executeRelease(root, planRelease(root, 'patch'), publish: true),
+      () => executeFixture(root, planRelease(root, 'current'), publish: true),
       throwsStateError,
     );
     expect(
@@ -360,22 +516,22 @@ void main() {
       git(['rev-parse', 'HEAD']),
     );
     expect(git(['tag', '--list'], at: remote), isEmpty);
-    expect(git(['tag', '--list']), 'v2.0.6');
+    expect(git(['tag', '--list']), 'v2.0.5');
     expect(git(['status', '--porcelain']), isEmpty);
   });
 
   test(
     'publish rejects existing tags, wrong branch, and remote divergence',
     () {
-      final plan = planRelease(root, 'patch');
-      git(['tag', 'v2.0.6']);
-      expect(() => executeRelease(root, plan, publish: true), throwsStateError);
-      git(['tag', '-d', 'v2.0.6']);
+      final plan = planRelease(root, 'current');
+      git(['tag', 'v2.0.5']);
+      expect(() => executeFixture(root, plan, publish: true), throwsStateError);
+      git(['tag', '-d', 'v2.0.5']);
       git(['switch', '-c', 'feature']);
-      expect(() => executeRelease(root, plan, publish: true), throwsStateError);
+      expect(() => executeFixture(root, plan, publish: true), throwsStateError);
       git(['switch', 'main']);
       git(['commit', '--allow-empty', '-qm', 'Ahead of origin']);
-      expect(() => executeRelease(root, plan, publish: true), throwsStateError);
+      expect(() => executeFixture(root, plan, publish: true), throwsStateError);
       expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
       expect(git(['tag', '--list']), isEmpty);
     },

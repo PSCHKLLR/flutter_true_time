@@ -351,6 +351,25 @@ Map<String, dynamic> readInputs(Directory root, Iterable<String> names) {
   return result;
 }
 
+/// Full upload preflight. No technical-only or development bypass is accepted.
+/// The selector seam permits offline fixtures; the CLI always uses pinned Pub.
+List<String> checkPublication(
+  Directory root, {
+  List<String> Function(Directory)? selectFiles,
+}) {
+  final manifest =
+      jsonDecode(
+            File('${root.path}/docs/release_gates.json').readAsStringSync(),
+          )
+          as Map<String, dynamic>;
+  return checkRelease(
+    root,
+    manifest,
+    candidate: true,
+    selectFiles: selectFiles,
+  );
+}
+
 List<String> checkRelease(
   Directory root,
   Map<String, dynamic> manifest, {

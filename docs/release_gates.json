@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.6",
   "developmentInputs": false,
-  "sourceDigest": "227db9070d41c79a8be4becbe4432023cdc6da6c2fe9e37b8f6a01c8a1a5ee9c",
+  "sourceDigest": "49d2a1850dc66ce4845746043c1fef3707409acedf0ebca6cb149e7c3b9bf90b",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -34,7 +34,7 @@
     },
     ".github/workflows/publish.yml": {
       "mode": "utf8-lf",
-      "sha256": "bb37b7e92ee26ad2c7c607aade9f3160b218a953a28a2347c1233963ac0f5e39"
+      "sha256": "0fcd7c5422f565d3e3c950f153ec23d5681b61a4b15ef34195bb44938ec84531"
     },
     ".github/workflows/published-package.yml": {
       "mode": "utf8-lf",
@@ -734,7 +734,7 @@
     },
     "test/release_command_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "1dfc4989138990485a0b16cc5f58dfe566da1395b8790ed472fdb99d6ba534f7"
+      "sha256": "621bdcd48ec9da06dc5ec3b1a29e80aa235530d8594222087b4bf1c608bef9b4"
     },
     "test/release_verification_test.dart": {
       "mode": "utf8-lf",
@@ -782,15 +782,15 @@
     },
     "tool/release.dart": {
       "mode": "utf8-lf",
-      "sha256": "cbf0272c95713a121e14ce1a1f637de76832bb743710dac40cc4e81ead1fd2db"
+      "sha256": "f8ed6f446e800a6d2012c532b3cac8bbcd99523f0569463c666651615b4a5b01"
     },
     "tool/release_check.dart": {
       "mode": "utf8-lf",
-      "sha256": "c1e0f5c392bda6d8beed42b9df82b0f26e4325b2af461f1525676af605802b10"
+      "sha256": "76e4887f29a94bec6693fd9ffb96ebb845858f4916b989440fe6ac784d3c542f"
     },
     "tool/release_support.dart": {
       "mode": "utf8-lf",
-      "sha256": "45b5f4ddece4b180c47932b4646dd7879f9f4f9f724b8877a3b672a74511bcaa"
+      "sha256": "de4b2f9ef318be862ed67a073a8bfeea31ac298ad42a4a8a1d69cac4194be40f"
     },
     "tool/source_digest.dart": {
       "mode": "utf8-lf",
