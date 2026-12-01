@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.7
 
 - Reduce recurring Android Maven throttling with scoped, main-writer dependency caches, longer bounded 429 backoff, per-command summaries, and an offline warm-content probe (#43).
 - Require full qualification and candidate approval before release tagging and upload; reject combined bump/publication and enforce the same preflight for direct tag workflows (#42).
