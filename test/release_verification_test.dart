@@ -79,6 +79,73 @@ void main() {
     };
   }
 
+  test('2.0.7 publication preserves pending records and source checks', () {
+    put(
+      'pubspec.yaml',
+      utf8.encode('name: flutter_true_time\nversion: 2.0.7\n'),
+    );
+    final manifest = readyManifest();
+    manifest['gates'] = {
+      for (final name in requiredGates) name: {'status': 'pending'},
+    };
+    final original = jsonEncode(manifest);
+    put('docs/release_gates.json', utf8.encode(original));
+    List<String> noSelection(Directory _) =>
+        throw StateError('Recorded candidate approval was waived');
+    expect(checkPublication(root, selectFiles: noSelection), isEmpty);
+    expect(
+      File('${root.path}/docs/release_gates.json').readAsStringSync(),
+      original,
+    );
+    expect(
+      checkRelease(root, manifest, candidate: true, selectFiles: noSelection),
+      contains('Pending gate: physical_lifecycle'),
+    );
+    put('lib/clock.dart', utf8.encode('const time = 2;\n'));
+    expect(
+      checkPublication(root, selectFiles: noSelection),
+      contains(contains('Reviewed source fingerprint changed')),
+    );
+    put('lib/clock.dart', utf8.encode('const time = 1;\n'));
+    manifest['version'] = '2.0.8';
+    put('docs/release_gates.json', utf8.encode(jsonEncode(manifest)));
+    expect(
+      checkPublication(root),
+      contains(contains('Manifest package version')),
+    );
+    manifest['version'] = '2.0.7';
+    manifest['sourceDigest'] = 'invalid';
+    put('docs/release_gates.json', utf8.encode(jsonEncode(manifest)));
+    expect(checkPublication(root), contains('Invalid manifest source digest'));
+    put(
+      'pubspec.yaml',
+      utf8.encode(
+        'name: flutter_true_time\nversion: 2.0.7\npublish_to: none\n',
+      ),
+    );
+    put('docs/release_gates.json', utf8.encode(jsonEncode(readyManifest())));
+    expect(checkPublication(root), contains('Candidate must omit publish_to'));
+  });
+
+  test('owner publication exception never applies to other versions', () {
+    for (final version in ['2.0.6', '2.0.8', '2.0.7-dev.1']) {
+      put(
+        'pubspec.yaml',
+        utf8.encode('name: flutter_true_time\nversion: $version\n'),
+      );
+      final manifest = readyManifest();
+      manifest['gates'] = {
+        for (final name in requiredGates) name: {'status': 'pending'},
+      };
+      put('docs/release_gates.json', utf8.encode(jsonEncode(manifest)));
+      expect(
+        checkPublication(root, selectFiles: (_) => []),
+        contains('Pending gate: physical_lifecycle'),
+        reason: version,
+      );
+    }
+  });
+
   test('only physical lifecycle can be waived for the first prerelease', () {
     final manifest = readyManifest()..['version'] = '0.1.0-dev.1';
     final gates = manifest['gates'] as Map;

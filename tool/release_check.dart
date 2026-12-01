@@ -43,6 +43,13 @@ void main(List<String> args) {
   if (problems.isNotEmpty) {
     stderr.writeln('Release blocked. No publication was attempted.');
     exitCode = 1;
+  } else if (publication &&
+      readReleaseVersion(File('pubspec.yaml').readAsStringSync()) ==
+          ownerWaivedPublicationVersion) {
+    stdout.writeln(
+      'Owner waived recorded qualification for $ownerWaivedPublicationVersion. '
+      'Source integrity passed; qualification records remain unchanged.',
+    );
   } else {
     stdout.writeln(
       'Selected recorded gates passed. Publishing still requires explicit owner instruction.',

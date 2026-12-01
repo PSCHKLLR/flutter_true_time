@@ -2,6 +2,17 @@
 
 ## Automated releases
 
+### Owner exception for 2.0.7
+
+The owner explicitly authorized publishing 2.0.7 without completing the pending
+recorded qualification gates. Only `--publication` (including the release
+command and tag workflow) applies this exact-version exception. Source and
+manifest integrity, the default publication target, metadata, Pub dry runs,
+all strict compatibility builds/tests, registry confirmation, and consumer tests
+still run. Qualification records remain pending or blocked; this exception does
+not claim physical-device qualification or archive approval. Normal candidate
+checks remain strict, and every other version still requires full evidence.
+
 Version bumps prepare source changes; they do not publish. The README's pub.dev badge shows the latest published package, and the GitHub Release badge links to the latest completed GitHub Release.
 
 One-time uploader setup: open [the package Admin tab](https://pub.dev/packages/flutter_true_time/admin), enable publishing from GitHub Actions, set repository `PSCHKLLR/flutter_true_time`, and use tag pattern `v{{version}}`. The workflow uses short-lived OIDC credentials rather than a stored publisher secret. It does not currently require a GitHub deployment environment. See [Dart's automated publishing instructions](https://dart.dev/tools/pub/automated-publishing).

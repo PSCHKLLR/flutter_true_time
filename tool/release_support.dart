@@ -351,7 +351,10 @@ Map<String, dynamic> readInputs(Directory root, Iterable<String> names) {
   return result;
 }
 
-/// Full upload preflight. No technical-only or development bypass is accepted.
+/// The owner explicitly waived recorded qualification for this release only.
+const ownerWaivedPublicationVersion = '2.0.7';
+
+/// Upload preflight. No technical-only or development bypass is accepted.
 /// The selector seam permits offline fixtures; the CLI always uses pinned Pub.
 List<String> checkPublication(
   Directory root, {
@@ -366,6 +369,7 @@ List<String> checkPublication(
     root,
     manifest,
     candidate: true,
+    ownerQualificationWaiver: true,
     selectFiles: selectFiles,
   );
 }
@@ -376,6 +380,7 @@ List<String> checkRelease(
   bool developmentInputs = false,
   bool technicalOnly = false,
   bool candidate = false,
+  bool ownerQualificationWaiver = false,
   List<String> Function(Directory)? selectFiles,
 }) {
   final problems = <String>[];
@@ -430,6 +435,13 @@ List<String> checkRelease(
   }
   if (manifest['developmentInputs'] != false && !developmentInputs) {
     problems.add('Manifest includes development-only untracked inputs');
+  }
+  // Preserve source integrity and publication-target checks. Do not rewrite
+  // pending evidence as passed, or extend this owner decision to other versions.
+  if (ownerQualificationWaiver &&
+      candidate &&
+      version == ownerWaivedPublicationVersion) {
+    return problems;
   }
   final gates = Map<String, dynamic>.from(manifest['gates'] as Map);
   String? candidateDigest;

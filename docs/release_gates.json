@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.7",
   "developmentInputs": false,
-  "sourceDigest": "c154d74fba81add4f5e594881f5e979f17eb61e5b8ccc863e9f1288ec2269af3",
+  "sourceDigest": "46615e1cb59486448c1e902a7c179e6fa2dbe4e2ea1b4a94f9b8d7e11238b034",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -746,7 +746,7 @@
     },
     "test/release_verification_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "682a3516680511b56a9705f76bd29b2aa431bcd5cfe8e78c183d0f0f862fdec9"
+      "sha256": "a4692a167e6ce2104d92d3fcaab28edb89242638d533ef97d5e2bd1f332d442b"
     },
     "test/scheduler_failure_test.dart": {
       "mode": "utf8-lf",
@@ -794,11 +794,11 @@
     },
     "tool/release_check.dart": {
       "mode": "utf8-lf",
-      "sha256": "76e4887f29a94bec6693fd9ffb96ebb845858f4916b989440fe6ac784d3c542f"
+      "sha256": "fb45a5946a5665e59081cb1fe23363eb8de2d558ac709d7c2e293f83d82d6fd6"
     },
     "tool/release_support.dart": {
       "mode": "utf8-lf",
-      "sha256": "de4b2f9ef318be862ed67a073a8bfeea31ac298ad42a4a8a1d69cac4194be40f"
+      "sha256": "ab285d00f834e57cb574ad16ef5590dfc13fdc12529d492fd39118dc2e8b90d0"
     },
     "tool/source_digest.dart": {
       "mode": "utf8-lf",

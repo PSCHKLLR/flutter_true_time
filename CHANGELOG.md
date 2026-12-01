@@ -2,6 +2,8 @@
 
 ## 2.0.7
 
+- Apply the owner's recorded-qualification exception only to 2.0.7 publication; preserve source integrity and all automated release builds/tests without changing pending evidence to passed.
+
 - Reduce recurring Android Maven throttling with scoped, main-writer dependency caches, longer bounded 429 backoff, per-command summaries, and an offline warm-content probe (#43).
 - Require full qualification and candidate approval before release tagging and upload; reject combined bump/publication and enforce the same preflight for direct tag workflows (#42).
 - Reuse isolate-local native scratch and sampling watches while preserving reentrant reads, immutable snapshots, uncertainty, and shared-clock lifetime; add reproducible host/mobile performance fixtures. Representative mobile qualification for #10 remains pending.
