@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reduce recurring Android Maven throttling with scoped, main-writer dependency caches, longer bounded 429 backoff, per-command summaries, and an offline warm-content probe (#43).
 - Require full qualification and candidate approval before release tagging and upload; reject combined bump/publication and enforce the same preflight for direct tag workflows (#42).
 - Reuse isolate-local native scratch and sampling watches while preserving reentrant reads, immutable snapshots, uncertainty, and shared-clock lifetime; add reproducible host/mobile performance fixtures. Representative mobile qualification for #10 remains pending.
 - Start synchronization alongside restoration and expose fresh readiness before epoch/storage I/O completes, retaining bounded persistence waits and generation-safe restoration (#7).

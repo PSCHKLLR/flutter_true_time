@@ -70,6 +70,9 @@ jobs:
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
+    env:
+      CACHE_LANE: ${{ matrix.lane }}
+      CACHE_FLUTTER: ${{ matrix.flutter }}
     strategy:
       fail-fast: false
       matrix:
@@ -93,7 +96,25 @@ jobs:
       - run: dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json
       - run: dart run tool/configure_android.dart ${{ matrix.lane }}
       - name: Test Android build retry policy
-        run: python3 -m unittest discover -s .github/scripts -p 'android_build_test.py'
+        run: python3 -m unittest discover -s .github/scripts -p 'android_*test.py'
+      - name: Plan isolated Gradle dependency cache
+        id: cache-plan
+        run: python3 .github/scripts/android_cache.py plan
+      - name: Restore downloaded Gradle dependencies
+        id: gradle-cache
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.cache-plan.outputs.key }}
+          # Exact configuration/lane key only: no broad restore-keys fallback.
+      - name: Record cache status and discard incomplete restores
+        env:
+          CACHE_OUTCOME: ${{ steps.gradle-cache.outcome }}
+          CACHE_HIT: ${{ steps.gradle-cache.outputs.cache-hit }}
+        run: python3 .github/scripts/android_cache.py record
       - name: Install the NDK required by both pinned Flutter SDKs
         shell: bash
         run: |
@@ -122,10 +143,21 @@ jobs:
         working-directory: example
       - run: python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release
         working-directory: example
+      - name: Verify warm dependency contents without network resolution
+        run: python3 .github/scripts/android_cache.py probe
       - name: Record resolved Gradle version
         run: |
           chmod +x example/android/gradlew
           (cd example/android && ./gradlew --version) > gradle-version.txt
+      - name: Save only successful main dependency caches
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache-plan.outputs.can-save == 'true' && steps.gradle-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.cache-plan.outputs.key }}
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

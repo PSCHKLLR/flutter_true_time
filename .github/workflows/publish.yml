@@ -10,6 +10,7 @@ on:
       - '.github/workflows/published-package.yml'
       - '.github/scripts/release*'
       - '.github/scripts/android_build*'
+      - '.github/scripts/android_cache*'
       - 'tool/release*.dart'
       - 'test/release*_test.dart'
   workflow_dispatch:

@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.6",
   "developmentInputs": false,
-  "sourceDigest": "49d2a1850dc66ce4845746043c1fef3707409acedf0ebca6cb149e7c3b9bf90b",
+  "sourceDigest": "713dafb4476034d8326d916302f443253c5ca4a7619017194107e2e0086ec090",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -10,11 +10,19 @@
     },
     ".github/scripts/android_build.py": {
       "mode": "utf8-lf",
-      "sha256": "0f59e43fd50526cb8615567f225d52400af947ae45001c091000e87892630bda"
+      "sha256": "500a1a059edbd0ae20b9eae56783a919ce77fe229c19ee4072a22e95b7a68331"
     },
     ".github/scripts/android_build_test.py": {
       "mode": "utf8-lf",
-      "sha256": "29075376a0f9792009706b17dd2a7188397aff5be10ef618ebec2f060b4f8e7c"
+      "sha256": "adbb08cab7e8f930eedce6bb6d0dbe52896557a86ecfd6e5868792c386998cce"
+    },
+    ".github/scripts/android_cache.py": {
+      "mode": "utf8-lf",
+      "sha256": "828016b2a6029011b6fec2205a3e7ea0731946ac6b3108523e913f8fcaa42a72"
+    },
+    ".github/scripts/android_cache_test.py": {
+      "mode": "utf8-lf",
+      "sha256": "1288babc22378fc7883554b4671979fe0024e739c6396f0d085c9ddfc088ea97"
     },
     ".github/scripts/release.py": {
       "mode": "utf8-lf",
@@ -30,11 +38,11 @@
     },
     ".github/workflows/compatibility.yml": {
       "mode": "utf8-lf",
-      "sha256": "6dc5e28cd2c5a5e4570310b9df61f91dcd2d1565b274b86fa8690ade7503baac"
+      "sha256": "334662c9a815db9a43e0e8793f9ea3a296846678222d9c83a90b3213f15cb100"
     },
     ".github/workflows/publish.yml": {
       "mode": "utf8-lf",
-      "sha256": "0fcd7c5422f565d3e3c950f153ec23d5681b61a4b15ef34195bb44938ec84531"
+      "sha256": "fdc57894f01fdccdf2dfae87f6f3bc0a5eb4aac67e9dd9e77b7e972dbc1628df"
     },
     ".github/workflows/published-package.yml": {
       "mode": "utf8-lf",
