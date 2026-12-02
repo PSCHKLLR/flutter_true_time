@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.7",
   "developmentInputs": false,
-  "sourceDigest": "46615e1cb59486448c1e902a7c179e6fa2dbe4e2ea1b4a94f9b8d7e11238b034",
+  "sourceDigest": "30f58e9c5a62229e89ca7bda0bc91c0b071519ebcc874e73d4d149588223a0fd",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -24,6 +24,10 @@
       "mode": "utf8-lf",
       "sha256": "1288babc22378fc7883554b4671979fe0024e739c6396f0d085c9ddfc088ea97"
     },
+    ".github/scripts/native_read_ci.py": {
+      "mode": "utf8-lf",
+      "sha256": "2a4a5ae3e809a1f2a6ce1038aa866538dd6f821260d977223f3611789638f981"
+    },
     ".github/scripts/release.py": {
       "mode": "utf8-lf",
       "sha256": "3b122ebe142c736190ed7b4ddbd86e9909a911e9316b86f4f2bcb4b3298d2439"
@@ -39,6 +43,10 @@
     ".github/workflows/compatibility.yml": {
       "mode": "utf8-lf",
       "sha256": "334662c9a815db9a43e0e8793f9ea3a296846678222d9c83a90b3213f15cb100"
+    },
+    ".github/workflows/native-read-validation.yml": {
+      "mode": "utf8-lf",
+      "sha256": "faa0af6f3b34765032f2c5e4eb24b32800015aa91330a34880eaefb13a8249c6"
     },
     ".github/workflows/publish.yml": {
       "mode": "utf8-lf",
@@ -162,7 +170,7 @@
     },
     "example/integration_test/read_benchmark_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "72f8109b472763bd12edd1a014dd554bc8d4e7cc5174b8335ee3f8dc8acc1c9d"
+      "sha256": "93e2e4afc7a90ce18f8abd161cc7f3e195ced4ab9d3fd1fd83fc06f63dc0efcb"
     },
     "example/integration_test/restart_test.dart": {
       "mode": "utf8-lf",
