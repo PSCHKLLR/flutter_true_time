@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.7",
   "developmentInputs": false,
-  "sourceDigest": "d45f4bf4289045d79b60d1d4c34837c867758c5a4fb44c22e587ed9f08488a8a",
+  "sourceDigest": "afcb69fc0ba85cdb9c6f4537e20a2170c4f4ca7608760b435e75af01815b432e",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -46,7 +46,7 @@
     },
     ".github/workflows/native-read-validation.yml": {
       "mode": "utf8-lf",
-      "sha256": "16fb02a3745d86819367357f691ae55504606f6e035bc0a449daa22fa97d0973"
+      "sha256": "662bba9462b9d3fa05cbe0fb8dc52cc4eb0956a65b5c98d231ffc2a316dc6cbb"
     },
     ".github/workflows/publish.yml": {
       "mode": "utf8-lf",
