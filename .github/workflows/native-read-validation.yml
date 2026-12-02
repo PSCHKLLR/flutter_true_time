@@ -9,6 +9,7 @@ on:
       - 'example/integration_test/read_benchmark_test.dart'
       - 'example/lib/src/native_read_fixture.dart'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:

@@ -4,7 +4,7 @@ On 3 December 2026, the owner removed physical-device testing from issue #10 bec
 
 ## Automated validation without physical devices
 
-The [Native read validation workflow](../.github/workflows/native-read-validation.yml) runs on relevant pull requests and can be dispatched manually. It pins Flutter 3.47.9 and collects distinct lanes:
+The [Native read validation workflow](../.github/workflows/native-read-validation.yml) runs on relevant pull requests and can be dispatched manually. To validate a branch before a new workflow is registered on main, dispatch Compatibility checks on that branch with `native_read` enabled; it calls the same reusable workflow. It pins Flutter 3.47.9 and collects distinct lanes:
 
 - Linux and macOS: native ownership/transport/GC-parser regressions, then three fresh-process AOT latency runs per foreground setting for each adapter variant. A separate instrumented workload collects 48 marked GC traces per host (four modes, two foreground settings, three repetitions, two variants).
 - Android API 35 x86_64 emulator and an available iPhone simulator: six fresh `flutter drive --debug` executions per target, covering three repetitions for each foreground setting and all four fixture modes. The integration test permits debug only with the explicit `BENCHMARK_VIRTUAL_TARGET=true` define. Reports label this mode and reject fallback to the portable clock.
