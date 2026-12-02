@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -39,5 +40,10 @@ void main() {
           ? 'emulator/simulator execution only; not physical-device performance'
           : 'latency only; pair with allocation/GC trace and toolchain record',
     };
+    if (virtualTarget) {
+      // The direct simulator test runner captures this after measurement ends.
+      // ignore: avoid_print
+      print('NATIVE_READ_REPORT ${jsonEncode(binding.reportData)}');
+    }
   });
 }

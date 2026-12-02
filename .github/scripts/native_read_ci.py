@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import subprocess
 
 
@@ -16,14 +17,26 @@ MODES = ('baseline', 'snapshot', 'read', 'now')
 
 
 def run(command, *, cwd=ROOT, timeout=600, log=None):
-    result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, timeout=timeout)
+    print('Running: ' + ' '.join(command), flush=True)
     if log:
-        log.write_text(result.stdout, encoding='utf-8')
+        # Keep partial output even when a tool hangs or the deadline expires.
+        with log.open('w', encoding='utf-8') as stream:
+            try:
+                result = subprocess.run(command, cwd=cwd, text=True, stdout=stream,
+                                        stderr=subprocess.STDOUT, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                stream.flush()
+                print(log.read_text(encoding='utf-8', errors='replace')[-20000:], flush=True)
+                raise
+        output = log.read_text(encoding='utf-8', errors='replace')
+    else:
+        result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=timeout)
+        output = result.stdout
     if result.returncode:
-        print(result.stdout, flush=True)
+        print(output, flush=True)
         result.check_returncode()
-    return result.stdout
+    return output
 
 
 def write(name, value):
@@ -120,22 +133,35 @@ def virtual(device, kind):
             response = ROOT / 'example/build/integration_response_data.json'
             if response.exists():
                 response.unlink()
-            run(['flutter', 'drive', '--debug', '-d', device,
-                 '--driver=integration_test/support/benchmark_driver.dart',
-                 '--target=integration_test/read_benchmark_test.dart',
+            defines = [
                  '--dart-define=BENCHMARK_VIRTUAL_TARGET=true',
                  f'--dart-define=BENCHMARK_DEVICE={kind}',
                  f'--dart-define=BENCHMARK_REVISION={value["runtimeRevision"]}',
-                 f'--dart-define=BENCHMARK_FOREGROUND={str(foreground).lower()}'],
-                cwd=ROOT / 'example', timeout=900, log=OUT / f'{prefix}-drive.log')
-            report = json.loads(response.read_text(encoding='utf-8'))
+                 f'--dart-define=BENCHMARK_FOREGROUND={str(foreground).lower()}',
+            ]
+            if kind == 'ios-simulator':
+                # Use Flutter's integration-test runner directly on the simulator.
+                output = run(['flutter', 'test', 'integration_test/read_benchmark_test.dart',
+                              '-d', device, '--reporter', 'expanded', *defines],
+                             cwd=ROOT / 'example', timeout=900,
+                             log=OUT / f'{prefix}-test.log')
+                reports = re.findall(r'NATIVE_READ_REPORT (\{[^\r\n]+\})', output)
+                if len(reports) != 1:
+                    raise ValueError('Require one complete integration-test report')
+                report = json.loads(reports[0])
+            else:
+                run(['flutter', 'drive', '--debug', '-d', device,
+                     '--driver=integration_test/support/benchmark_driver.dart',
+                     '--target=integration_test/read_benchmark_test.dart', *defines],
+                    cwd=ROOT / 'example', timeout=900, log=OUT / f'{prefix}-drive.log')
+                report = json.loads(response.read_text(encoding='utf-8'))
             validate(report, foreground)
             if report['buildMode'] != 'debug' or report['virtualTarget'] is not True:
                 raise ValueError('Virtual execution must be labeled debug')
             write(f'{prefix}-virtual.json', report)
     value['allocationMeasurement'] = 'Not collected on virtual debug targets; separate host AOT GC traces.'
     write('manifest.json', value)
-    print('Collected six fresh flutter-drive executions; debug virtual results only.', flush=True)
+    print('Collected six fresh virtual executions; debug results only.', flush=True)
 
 
 def main():
