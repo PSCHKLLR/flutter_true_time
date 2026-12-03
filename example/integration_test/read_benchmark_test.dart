@@ -41,7 +41,7 @@ void main() {
           : 'latency only; pair with allocation/GC trace and toolchain record',
     };
     if (virtualTarget) {
-      // The direct simulator test runner captures this after measurement ends.
+      // Retain a complete report in virtual-target test logs after measurement.
       // ignore: avoid_print
       print('NATIVE_READ_REPORT ${jsonEncode(binding.reportData)}');
     }

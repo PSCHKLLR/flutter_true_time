@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.7",
   "developmentInputs": false,
-  "sourceDigest": "e5dcbb245605774e494b26255ab0383d8b4fcd5176349f90f7017775ff325a54",
+  "sourceDigest": "940d651b4c022d190a5df2433a42fd057e846328f6983e8657f2da1aa146fa30",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -26,7 +26,7 @@
     },
     ".github/scripts/native_read_ci.py": {
       "mode": "utf8-lf",
-      "sha256": "b89e94f4a7c2da41324d1e6119b338025b4048be4b6d8d1368665040e55a630f"
+      "sha256": "b370448e91b894aaa779b8412bd2ca152da56ef567d167d8e5945e87e0dd5515"
     },
     ".github/scripts/release.py": {
       "mode": "utf8-lf",
@@ -170,7 +170,7 @@
     },
     "example/integration_test/read_benchmark_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "a722f83db1eb7e8a96dadd4fa0b406f724c064e0e2a46180efcdb95c535dc42e"
+      "sha256": "be624d7a3005f776dc0b9ebcde7c343d05c05afc9dfdef2c83374669581ac05a"
     },
     "example/integration_test/restart_test.dart": {
       "mode": "utf8-lf",
@@ -346,7 +346,7 @@
     },
     "example/lib/native_read_benchmark.dart": {
       "mode": "utf8-lf",
-      "sha256": "be318441af3f4a1cd9d92b959ee0e2fec6419e67fa3a5ba18e49d710eb942c3f"
+      "sha256": "ea10f3ca7935b6719280437f9daa28a9baecf24687a2d209799f9c138c44d3fb"
     },
     "example/lib/src/native_read_fixture.dart": {
       "mode": "utf8-lf",
