@@ -7,6 +7,7 @@ on:
       - 'lib/src/clock*.dart'
       - 'lib/src/native_clock_resources.dart'
       - 'example/integration_test/read_benchmark_test.dart'
+      - 'example/lib/native_read_benchmark.dart'
       - 'example/lib/src/native_read_fixture.dart'
   workflow_dispatch:
   workflow_call:
