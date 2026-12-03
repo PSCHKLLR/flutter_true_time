@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "2.0.7",
   "developmentInputs": false,
-  "sourceDigest": "46615e1cb59486448c1e902a7c179e6fa2dbe4e2ea1b4a94f9b8d7e11238b034",
+  "sourceDigest": "ddeb36acfb6c5115469ff84696b36f77826188e2db450b432e119f84efa353b5",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -24,6 +24,10 @@
       "mode": "utf8-lf",
       "sha256": "1288babc22378fc7883554b4671979fe0024e739c6396f0d085c9ddfc088ea97"
     },
+    ".github/scripts/native_read_ci.py": {
+      "mode": "utf8-lf",
+      "sha256": "b370448e91b894aaa779b8412bd2ca152da56ef567d167d8e5945e87e0dd5515"
+    },
     ".github/scripts/release.py": {
       "mode": "utf8-lf",
       "sha256": "3b122ebe142c736190ed7b4ddbd86e9909a911e9316b86f4f2bcb4b3298d2439"
@@ -38,7 +42,11 @@
     },
     ".github/workflows/compatibility.yml": {
       "mode": "utf8-lf",
-      "sha256": "334662c9a815db9a43e0e8793f9ea3a296846678222d9c83a90b3213f15cb100"
+      "sha256": "b442c6564d5d7c8436dea153068845ea5a22b06e2cfc26ff8cdf949d958d4534"
+    },
+    ".github/workflows/native-read-validation.yml": {
+      "mode": "utf8-lf",
+      "sha256": "beb5001656ae9c4a9d0b11fff81492ca7810723926eff0b25c4f6e3884fb63a2"
     },
     ".github/workflows/publish.yml": {
       "mode": "utf8-lf",
@@ -162,7 +170,7 @@
     },
     "example/integration_test/read_benchmark_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "72f8109b472763bd12edd1a014dd554bc8d4e7cc5174b8335ee3f8dc8acc1c9d"
+      "sha256": "be624d7a3005f776dc0b9ebcde7c343d05c05afc9dfdef2c83374669581ac05a"
     },
     "example/integration_test/restart_test.dart": {
       "mode": "utf8-lf",
@@ -338,7 +346,7 @@
     },
     "example/lib/native_read_benchmark.dart": {
       "mode": "utf8-lf",
-      "sha256": "be318441af3f4a1cd9d92b959ee0e2fec6419e67fa3a5ba18e49d710eb942c3f"
+      "sha256": "ea10f3ca7935b6719280437f9daa28a9baecf24687a2d209799f9c138c44d3fb"
     },
     "example/lib/src/native_read_fixture.dart": {
       "mode": "utf8-lf",

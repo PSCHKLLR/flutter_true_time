@@ -1,0 +1,109 @@
+name: Native read validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/native-read-validation.yml'
+      - '.github/scripts/native_read_ci.py'
+      - 'lib/src/clock*.dart'
+      - 'lib/src/native_clock_resources.dart'
+      - 'example/integration_test/read_benchmark_test.dart'
+      - 'example/lib/native_read_benchmark.dart'
+      - 'example/lib/src/native_read_fixture.dart'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: native-read-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  host:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+      - run: dart pub get --example
+      - run: dart test test/native_clock_resources_test.dart test/native_sources_test.dart test/ntp_ownership_test.dart test/native_gc_summary_test.dart
+      - run: python3 .github/scripts/native_read_ci.py host
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: native-read-${{ matrix.os }}-aot
+          path: build/native-read-ci/
+          if-no-files-found: error
+  android-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter config --jdk-dir "$JAVA_HOME"
+      - run: dart run tool/configure_android.dart current
+      - name: Execute on API 35 emulator (debug, not physical performance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/native-read-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' 'ndk;28.2.13676358'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name native-read --device pixel --path "$ANDROID_AVD_HOME/native-read.avd" --package 'system-images;android-35;google_apis;x86_64'
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx native-read
+          "$ANDROID_HOME/emulator/emulator" -avd native-read -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          trap 'adb -s emulator-5554 emu kill || true' EXIT
+          timeout 300 adb -s emulator-5554 wait-for-device
+          timeout 300 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          adb -s emulator-5554 shell input keyevent 82
+          python3 .github/scripts/native_read_ci.py virtual --device emulator-5554 --kind android-emulator
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: native-read-android-emulator-debug
+          path: |
+            build/native-read-ci/
+            emulator.log
+          if-no-files-found: error
+  ios-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+      - run: dart pub get --example
+      - name: Execute on iPhone simulator (debug, not physical performance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d.get("isAvailable") and d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          python3 .github/scripts/native_read_ci.py virtual --device "$device" --kind ios-simulator
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: native-read-ios-simulator-debug
+          path: build/native-read-ci/
+          if-no-files-found: error

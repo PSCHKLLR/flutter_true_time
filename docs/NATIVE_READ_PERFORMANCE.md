@@ -1,6 +1,19 @@
 # Native clock-read allocation investigation
 
-Issue #10 remains open until representative Android and iOS release-build latency and allocation evidence is collected. Windows AOT comparisons are host observations and do not qualify mobile devices.
+On 3 December 2026, the owner removed physical-device testing from issue #10 because no devices are available. Its completion path is native regression tests, paired host AOT latency/GC observations, and Android emulator/iOS simulator execution. Physical-device measurements are **skipped by owner: no devices available** for this issue; unrelated qualification gates remain unchanged. Windows AOT comparisons are host observations and do not qualify mobile devices.
+
+## Automated validation without physical devices
+
+The [Native read validation workflow](../.github/workflows/native-read-validation.yml) runs on relevant pull requests and can be dispatched manually. To validate a branch before a new workflow is registered on main, dispatch Compatibility checks on that branch with `native_read` enabled; it calls the same reusable workflow. It pins Flutter 3.47.9 and collects distinct lanes:
+
+- Linux and macOS: native ownership/transport/GC-parser regressions, then three fresh-process AOT latency runs per foreground setting for each adapter variant. A separate instrumented workload collects 48 marked GC traces per host (four modes, two foreground settings, three repetitions, two variants).
+- Android API 35 x86_64 emulator and an available iPhone simulator: six fresh debug executions per target, covering three repetitions for each foreground setting and all four fixture modes. Android uses `flutter drive --debug`. iOS builds the standalone benchmark app for each foreground setting, installs it with `simctl`, and launches a fresh process for each repetition. The app atomically writes its completed JSON report to its temporary container; collection does not require a VM-service connection. Both entry points permit debug only with the explicit `BENCHMARK_VIRTUAL_TARGET=true` define. Reports label this mode and reject fallback to the portable clock. Subprocess logs retain partial output on timeout.
+
+The host comparison changes only `lib/src/clock_native.dart` between the adapter from `305b2043ac94eae487733805a770147fc9660068` and the checked-out adapter. The engine, fixture and toolchain remain identical. This is an adapter-only comparison, not a claim that the whole baseline revision was rebuilt. Each artifact records the actual runtime revision, baseline adapter revision, source/fixture/binary hashes, runner OS/architecture, toolchain, raw reports and separate GC logs. Sources are restored after host collection, including on failure.
+
+Artifacts named `native-read-*-aot` and `native-read-*-debug` retain reports, metadata and logs. Debug virtual timings exercise the fixture and native clock path; they do not establish release-mode mobile latency, physical-device allocation, battery/thermal behavior or absence of native leaks. Allocation/GC observations come from the separate host AOT lane, with the limitations below. No virtual allocation counter is invented. Existing before/after Windows observations remain historical evidence.
+
+Workflow configuration is not a passed result. Issue #10 records actual run links, reviewed artifact identities, failures/retries and the closure decision. Do not mark an unexecuted or failed lane passed. Future physical measurements are optional follow-up work for this issue and may still be required by unrelated platform qualification.
 
 ## Ownership and conservative sampling
 
@@ -28,7 +41,7 @@ Optional `--mode=...`, `--warmup=N`, `--count=N`, and `--batches=N` select an is
 
 [Windows baseline data](evidence/native-read-before-windows.json) records three runs for each foreground setting on runtime revision `305b204`. The artifact contains the exact Dart runtime/OS strings, native clock source hash, benchmark fixture hash, and AOT executable hash. This is host evidence only. It does not measure native allocation/free traffic, total allocated bytes, GC pause latency, or mobile behavior.
 
-## Representative mobile collection still required
+## Optional physical mobile measurements (outside #10 closure)
 
 For a true release build, run the standalone entry point from `example/`:
 

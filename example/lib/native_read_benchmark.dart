@@ -16,11 +16,12 @@ Future<void> main() async {
 Future<String> _measure() async {
   const device = String.fromEnvironment('BENCHMARK_DEVICE');
   const revision = String.fromEnvironment('BENCHMARK_REVISION');
+  const virtualTarget = bool.fromEnvironment('BENCHMARK_VIRTUAL_TARGET');
   const foreground = bool.fromEnvironment(
     'BENCHMARK_FOREGROUND',
     defaultValue: true,
   );
-  if (kDebugMode || device.isEmpty || revision.isEmpty) {
+  if ((kDebugMode && !virtualTarget) || device.isEmpty || revision.isEmpty) {
     throw StateError(
       'Use release/profile and record BENCHMARK_DEVICE and BENCHMARK_REVISION',
     );
@@ -29,17 +30,28 @@ Future<String> _measure() async {
   for (final mode in ['baseline', 'snapshot', 'read', 'now']) {
     results.add(await benchmarkReads(mode: mode, foreground: foreground));
   }
-  return const JsonEncoder.withIndent('  ').convert({
+  final report = const JsonEncoder.withIndent('  ').convert({
     'schema': 1,
     'device': device,
     'revision': revision,
-    'buildMode': kReleaseMode ? 'release' : 'profile',
+    'buildMode': kDebugMode ? 'debug' : (kReleaseMode ? 'release' : 'profile'),
+    'virtualTarget': virtualTarget,
     'runtime': Platform.version,
     'os': Platform.operatingSystem,
     'osVersion': Platform.operatingSystemVersion,
     'results': results,
-    'qualification': 'latency only; allocation/GC trace remains separate',
+    'qualification': virtualTarget
+        ? 'virtual debug execution only; no physical-device performance claim'
+        : 'latency only; allocation/GC trace remains separate',
   });
+  if (virtualTarget) {
+    // The simulator harness reads only a complete report after a fresh launch.
+    // This transport does not need a VM-service or test-driver connection.
+    final pending = File('${Directory.systemTemp.path}/native_read_ci.pending');
+    await pending.writeAsString(report, flush: true);
+    await pending.rename('${Directory.systemTemp.path}/native_read_ci.json');
+  }
+  return report;
 }
 
 class _BenchmarkPage extends StatefulWidget {
