@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** Use opaque HTTPS source IDs and sanitize transport diagnostics. Existing HTTPS anchor evidence requires a fresh sync after upgrade (#59).
+
 ## 2.0.7
 
 - Apply the owner's recorded-qualification exception only to 2.0.7 publication; preserve source integrity and all automated release builds/tests without changing pending evidence to passed.
