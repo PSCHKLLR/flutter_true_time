@@ -18,7 +18,9 @@ Protected-main release flow:
   3. Pass required checks, resolve conversations, and merge the PR.
   4. Update clean main, then use current --publish after explicit authorization.
 
-Publishing requires current and full candidate qualification using Dart 3.13.7.
+Publishing normally requires full candidate qualification with Dart 3.13.7.
+The historical 2.0.7 exception covers recorded qualification.
+See docs/PUBLISHING.md for its scope.
 Bumps invalidate evidence: use --write, qualify, and merge before publication.
 Writes require a clean checkout. Publishing also requires main at origin/main.
 --publish is explicit authorization to publish through GitHub Actions.''';

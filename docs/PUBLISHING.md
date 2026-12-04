@@ -1,17 +1,44 @@
 # Publishing and release verification
 
+## Choosing a version bump
+
+Use [Semantic Versioning](https://semver.org/) and choose the bump based on the
+changes shipping since the previous release.
+
+| Bump | Example from `2.0.7` | When to use it |
+| --- | --- | --- |
+| Patch | `2.0.8` | Ship a backward-compatible fix or internal improvement. Examples include fixing a readiness race, cleaning up sockets, or reducing clock sampling overhead while preserving documented behavior. |
+| Minor | `2.1.0` | Add backward-compatible functionality or deprecate a public API. Examples include adding an opt-in time source or an optional setting whose default preserves existing behavior. |
+| Major | `3.0.0` | Make a backward-incompatible change. Examples include removing or renaming an exported API, requiring downstream implementations to add a member, changing documented clock behavior incompatibly, dropping a supported platform, or raising the minimum Dart or Flutter version. |
+
+Check compatibility across the Flutter facade (`flutter_true_time.dart`) and
+the engine (`core.dart`), including downstream implementations of exported
+interfaces. Review documented readiness, freshness, uncertainty, and trust
+behavior, as well as whether existing apps can still build and restore valid
+saved anchors on supported platforms.
+
+Record consumer-facing changes under `Unreleased` in `CHANGELOG.md` as PRs land.
+When preparing a release, use the highest bump required by the included changes.
+For example, a compatible feature and several fixes ship together as a minor
+release. An urgent compatible fix can ship on its own as a patch. Bundle
+test-only, CI-only, and qualification work with the next consumer-facing
+release. Complete qualification for the selected candidate before publication.
+
 ## Automated releases
 
 ### Owner exception for 2.0.7
 
-The owner explicitly authorized publishing 2.0.7 without completing the pending
+The owner [authorized publication of 2.0.7 in PR #48](https://github.com/PSCHKLLR/flutter_true_time/pull/48) without completing the pending
 recorded qualification gates. Only `--publication` (including the release
 command and tag workflow) applies this exact-version exception. Source and
 manifest integrity, the default publication target, metadata, Pub dry runs,
 all strict compatibility builds/tests, registry confirmation, and consumer tests
 still run. Qualification records remain pending or blocked; this exception does
-not claim physical-device qualification or archive approval. Normal candidate
-checks remain strict, and every other version still requires full evidence.
+not claim physical-device qualification or archive approval. The 2.0.7 publication preflight returns after source and
+manifest checks, before recorded gate checks and exact candidate digest
+selection. The workflow still runs its separate Pub dry runs, strict
+compatibility checks, registry verification, and published consumers. Normal
+candidate checks remain strict, and later versions require full evidence.
 
 Version bumps prepare source changes; they do not publish. The README's pub.dev badge shows the latest published package, and the GitHub Release badge links to the latest completed GitHub Release.
 
@@ -50,7 +77,7 @@ dart run tool/release.dart current --publish
 
 `minor` and `major` also reset the lower version components. Automatic bumps require a stable starting version; manually prepared prereleases can use `current --publish`. Bumps update both pubspec files, promote Unreleased notes (or insert supplied notes), and regenerate the qualification manifest without manufacturing passed evidence. `--write` requires a clean checkout and leaves those four files for review. The default preview changes no files or refs.
 
-`current --publish` is explicit publication authorization. It requires clean main matching `origin/main`, the default pub.dev target, an unused tag, and full candidate qualification. The shared `checkPublication` preflight checks all required gate statuses, source/evidence hashes, and the archive-consumer and owner-approval digests against a fresh Pub file selection. Selection requires Dart 3.13.7 (Flutter 3.47.9). Pending, blocked, missing, malformed, stale, or incompatible records stop the command before any tag or push. The command then pushes main (normally a no-op), creates the annotated tag, and pushes it. A rejected main push never creates a tag. A rejected tag push retains the local tag for investigation; never force-push or replace tags.
+`current --publish` is explicit publication authorization. It requires clean main matching `origin/main`, the default pub.dev target, and an unused tag. For a normal release, the shared `checkPublication` preflight validates each required gate and its evidence. It checks both candidate-approval digests against a fresh Pub file selection made with Dart 3.13.7 (Flutter 3.47.9). Pending, blocked, missing, malformed, stale, or incompatible evidence stops a normal release before any tag or push. The [historical 2.0.7 exception](#owner-exception-for-207) applies to recorded qualification only. The command then pushes main (normally a no-op), creates the annotated tag, and pushes it. A rejected main push never creates a tag. A rejected tag push retains the local tag for investigation; never force-push or replace tags.
 
 Combining a bump with `--publish` is rejected before writes: a changed version invalidates qualification and needs fresh candidate evidence. Use `--write` on a branch, complete qualification, and merge before `current --publish`. Existing historical waivers retain their original version scope.
 
