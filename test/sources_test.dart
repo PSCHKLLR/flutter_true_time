@@ -193,6 +193,43 @@ void main() {
       );
     });
   }
+  test(
+    'HTTPS absence of Age is rejected only for cross-origin browser queries',
+    () async {
+      final source = HttpsDateSource(
+        url,
+        providerGroup: 'example',
+        clientFactory: () => MockClient(
+          (_) async => http.Response(
+            '',
+            200,
+            headers: {
+              'date': 'Wed, 11 Nov 2026 00:00:00 GMT',
+              'cache-control': 'no-store',
+            },
+          ),
+        ),
+      );
+      final query = source.query(FakeClock(), const Duration(seconds: 1));
+      if (const bool.fromEnvironment('dart.library.js_interop')) {
+        await expectLater(
+          query,
+          throwsA(
+            isA<TrueTimeException>()
+                .having((error) => error.code, 'code', 'cachedResponse')
+                .having(
+                  (error) => error.toString(),
+                  'reason',
+                  contains('visible Age: 0'),
+                ),
+          ),
+        );
+      } else {
+        expect((await query).utc, DateTime.utc(2026, 11, 11));
+      }
+    },
+  );
+
   test('HTTPS redirects and insecure URLs are rejected', () async {
     expect(
       () =>

@@ -240,6 +240,10 @@ jobs:
       - run: flutter pub run test:test --platform chrome test/sources_test.dart test/persistence_sequence_test.dart test/persistence_queue_test.dart test/availability_expiry_test.dart test/uncertainty_test.dart test/scheduler_failure_test.dart test/consensus_scaling_test.dart
         env:
           CHROME_EXECUTABLE: /usr/bin/google-chrome
+      - name: Test HTTPS freshness on WebAssembly
+        run: flutter pub run test:test --platform chrome --compiler dart2wasm test/sources_test.dart
+        env:
+          CHROME_EXECUTABLE: /usr/bin/google-chrome
       - run: flutter build web --release
         working-directory: example
       - run: flutter build web --release --wasm
