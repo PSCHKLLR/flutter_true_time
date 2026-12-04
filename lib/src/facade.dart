@@ -140,6 +140,9 @@ class TrueTime {
   /// Starts synchronization or joins the cycle already in progress.
   static Future<SyncOutcome> forceResync() => _current.sync();
 
+  /// Retries unavailable boot evidence for configured persistence.
+  static Future<bool> retryBootEpoch() => _current.retryBootEpoch();
+
   /// Waits up to [timeout] for a reading within the configured policy limits.
   /// Returns the same reading sampled as ready; later work needs a new reading.
   static Future<TimeReading> waitUntilReady({

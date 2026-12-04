@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add an opt-in `retryBootEpoch()` API to recover boot evidence without discarding healthy live time (#53).
+
 ## 2.0.7
 
 - Apply the owner's recorded-qualification exception only to 2.0.7 publication; preserve source integrity and all automated release builds/tests without changing pending evidence to passed.
