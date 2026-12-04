@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Continue waiting for a valid NTP reply after discarding invalid datagrams, within the original deadline (#61).
+
 ## 2.0.7
 
 - Apply the owner's recorded-qualification exception only to 2.0.7 publication; preserve source integrity and all automated release builds/tests without changing pending evidence to passed.

@@ -38,7 +38,7 @@ Cancellation wrappers observe supplied operation futures even if their signal is
 
 NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020–2100. HTTPS Date is a coarse fallback requiring valid TLS, fresh no-store responses, usable headers, and browser CORS access. No response receives an authenticated/NTS label.
 
-Synchronous receive and packet-validation failures settle the NTP query with the original error and stack, then release its owned listener and socket. Queued callbacks cannot complete a response twice if cancellation has already settled it; failures do not escape into the callback zone or wait for the source deadline.
+Invalid NTP replies are discarded while waiting for valid evidence within the original query deadline. Clock continuity loss and transport failures end the query. Synchronous receive failures retain their original error and stack, and release the owned listener and socket. Queued callbacks cannot complete a response twice if cancellation has already settled it; failures do not escape into the callback zone or wait for the source deadline.
 
 Defaults: refresh 30 minutes; source timeout 3 seconds; cycle deadline 5 seconds; minimum two sources/two known provider groups; maximum anchor age 24 hours; maximum uncertainty 5 seconds; drift budget 100 ppm. Retry uses capped exponential backoff and jitter.
 
