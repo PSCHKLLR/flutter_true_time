@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Contain injected scheduler cancellation failures so synchronization, lifecycle transitions, and disposal can complete (#51).
+
 ## 2.0.7
 
 - Apply the owner's recorded-qualification exception only to 2.0.7 publication; preserve source integrity and all automated release builds/tests without changing pending evidence to passed.
