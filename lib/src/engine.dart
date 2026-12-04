@@ -1032,8 +1032,7 @@ class TrueTimeEngine {
       final token = _refreshToken;
       _refresh = _registerTask(delay, () {
         if (_disposed || !_foreground || token != _refreshToken) return;
-        _refresh = null;
-        _refreshToken++;
+        _cancelRefresh();
         unawaited(sync());
       }, 'Automatic refresh');
     }
@@ -1119,7 +1118,6 @@ class TrueTimeEngine {
     final token = _diagnosticToken;
     _diagnostic = _registerTask(diagnosticInterval, () {
       if (_disposed || !_foreground || token != _diagnosticToken) return;
-      _diagnostic = null;
       _startDiagnostics();
     }, 'Diagnostic poll');
   }
