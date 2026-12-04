@@ -15,6 +15,7 @@ class TimeSample {
   });
   final String? endpointIdentity;
   final DateTime utc;
+  /// Pairing in the current monotonic session, at or before engine receipt.
   final ClockSnapshot at;
   final Duration uncertainty;
 }

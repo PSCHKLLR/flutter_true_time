@@ -678,6 +678,11 @@ class TrueTimeEngine {
             final sample = await _query(source, cycle, checkDeadline);
             checkDeadline();
             cycle.signal.throwIfCancelled();
+            // Validate pairing against receipt, even if the final reference
+            // advances enough to make a future pairing appear usable.
+            final receipt = _snapshot();
+            checkDeadline();
+            cycle.signal.throwIfCancelled();
             if (!sample.utc.isUtc ||
                 sample.utc.year < 2020 ||
                 sample.utc.year > 2100 ||
@@ -685,7 +690,8 @@ class TrueTimeEngine {
                 sample.at.uncertainty < Duration.zero ||
                 sample.uncertainty > config.maxUncertainty ||
                 sample.at.sessionId != initial.sessionId ||
-                sample.at.elapsed < initial.elapsed) {
+                sample.at.elapsed < initial.elapsed ||
+                sample.at.elapsed > receipt.elapsed) {
               throw const TrueTimeException(
                 'invalidSample',
                 'Sample violates clock or uncertainty policy',
@@ -831,7 +837,6 @@ class TrueTimeEngine {
     for (final item in samples) {
       checkDeadline();
       final elapsed = reference.elapsed - item.sample.at.elapsed;
-      if (elapsed < Duration.zero) continue;
       final Duration uncertainty;
       try {
         uncertainty = _uncertainty([

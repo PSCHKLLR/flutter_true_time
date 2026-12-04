@@ -3,6 +3,45 @@ import 'package:test/test.dart';
 import 'package:flutter_true_time/core.dart';
 import 'helpers.dart';
 
+class _FuturePairingSource extends FakeSource {
+  _FuturePairingSource() : super('future', 'future');
+
+  @override
+  Future<TimeSample> query(
+    MonotonicClock clock,
+    Duration timeout, {
+    CancellationSignal? cancellation,
+  }) async {
+    final sample = await super.query(
+      clock,
+      timeout,
+      cancellation: cancellation,
+    );
+    final future = sample.at.elapsed + const Duration(seconds: 1);
+    return TimeSample(
+      utc: sample.utc.add(const Duration(seconds: 1)),
+      at: ClockSnapshot(future, sample.at.sessionId),
+      uncertainty: sample.uncertainty,
+      endpointIdentity: sample.endpointIdentity,
+    );
+  }
+}
+
+class _AdvanceAfterQuery extends FakeSource {
+  _AdvanceAfterQuery(this.advance) : super('advance', 'other');
+  final void Function() advance;
+
+  @override
+  Future<TimeSample> query(
+    MonotonicClock clock,
+    Duration timeout, {
+    CancellationSignal? cancellation,
+  }) async {
+    advance();
+    return super.query(clock, timeout, cancellation: cancellation);
+  }
+}
+
 void main() {
   late FakeClock clock;
   late FakeSource a, b;
@@ -289,6 +328,60 @@ void main() {
     await e.dispose();
     expect(scheduler.callback, isNull);
   });
+
+  for (final futureFirst in [true, false]) {
+    test(
+      'future pairing cannot exclude a healthy alias (first: $futureFirst)',
+      () async {
+        final future = _FuturePairingSource()..resolvedIdentity = 'shared';
+        a.resolvedIdentity = 'shared';
+        final other = _AdvanceAfterQuery(
+          () => clock.advance(const Duration(seconds: 2)),
+        );
+        final e = TrueTimeEngine(
+          sources: [
+            if (futureFirst) future,
+            a,
+            if (!futureFirst) future,
+            other,
+          ],
+          clock: clock,
+          config: const TrueTimeConfig(maxConcurrentSources: 1),
+          autoRefresh: false,
+        );
+        addTearDown(e.dispose);
+        final outcome = await e.sync();
+        expect(outcome.success, isTrue);
+        expect(outcome.failures, {'future': contains('invalidSample')});
+        expect(e.read().sourceIds, ['a', 'advance']);
+      },
+    );
+  }
+
+  for (final regress in [true, false]) {
+    test(
+      'receipt clock continuity loss rejects collection (regress: $regress)',
+      () async {
+        clock.elapsed = const Duration(seconds: 1);
+        final other = _AdvanceAfterQuery(() {
+          if (regress) {
+            clock.elapsed = Duration.zero;
+          } else {
+            clock.session = 'new session';
+          }
+        });
+        final e = TrueTimeEngine(
+          sources: [a, other],
+          clock: clock,
+          config: const TrueTimeConfig(maxConcurrentSources: 1),
+          autoRefresh: false,
+        );
+        addTearDown(e.dispose);
+        expect((await e.sync()).success, isFalse);
+        expect(e.estimate(), isNull);
+      },
+    );
+  }
 
   test('resolved DNS aliases cannot inflate a quorum', () async {
     a.resolvedIdentity = b.resolvedIdentity = 'udp:192.0.2.1:123';
