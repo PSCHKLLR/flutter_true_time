@@ -1,0 +1,81 @@
+name: Qualify virtual native behavior for 3.0.0
+on:
+  pull_request:
+    paths: ['.github/workflows/qualify-3-0-0-virtual-native.yml']
+permissions:
+  contents: read
+jobs:
+  performance:
+    uses: ./.github/workflows/native-read-validation.yml
+  restart-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 085f3874a984e9ca6e6db50f0f7527e307f7317c
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.47.9'
+      - name: Prepare isolated virtual desktop and keyring
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 gnome-keyring libsecret-tools clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
+          dart pub get --example
+          dart --packages=.dart_tool/package_config.json tool/source_digest.dart
+      - name: Verify native Linux persistence across processes
+        working-directory: example
+        env:
+          RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          dbus-run-session -- xvfb-run -a bash -e -c '
+            printf "%s" qualification-only | gnome-keyring-daemon --unlock
+            flutter test --no-pub integration_test/restart_test.dart -d linux --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=seed
+            flutter test --no-pub integration_test/restart_test.dart -d linux --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=same-boot
+          '
+  restart-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 085f3874a984e9ca6e6db50f0f7527e307f7317c
+          persist-credentials: false
+      - uses: actions/setup-java@v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.47.9'
+      - name: Resolve and prepare Android virtual target
+        run: |
+          flutter pub get
+          flutter config --jdk-dir "$JAVA_HOME"
+          dart run tool/configure_android.dart current
+      - name: Run seed and restore on the same virtual installation
+        working-directory: example
+        env:
+          RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/restart-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sudo chmod a+rw /dev/kvm
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' 'ndk;28.2.13676358'
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name restart-test --device pixel --package 'system-images;android-35;google_apis;x86_64'
+          emulator -avd restart-test -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/restart-emulator.log" 2>&1 &
+          trap 'adb -s emulator-5554 emu kill || true' EXIT
+          timeout 300 adb -s emulator-5554 wait-for-device
+          timeout 300 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]]; do sleep 2; done'
+          adb -s emulator-5554 shell input keyevent 82
+          flutter test integration_test/restart_test.dart -d emulator-5554 --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=seed
+          flutter test integration_test/restart_test.dart -d emulator-5554 --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=same-boot
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: virtual-restart-android-log
+          path: ${{ runner.temp }}/restart-emulator.log
