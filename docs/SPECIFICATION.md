@@ -1,4 +1,4 @@
-# flutter_true_time specification — revision 0.3
+# flutter_true_time specification - revision 0.3
 
 Status: implementation specification for 0.1.0-dev.1. Date: 12 November 2026.
 
@@ -15,6 +15,12 @@ An anchor consists of UTC, a paired monotonic instant, uncertainty, accepted sou
 Include network precision, round-trip bounds, local sample/reference quantization, sampling overhead, and drift. The offline drift increment is elapsed microseconds multiplied by driftPpm / 1,000,000, rounded upward. Local clock capabilities expose domain, resolution, sleep continuity, and whether a boot-epoch provider can be used.
 
 Uncertainty is supported from zero through 9007199254740991 microseconds (`TrueTimeConfig.maximumUncertainty`), inclusive. Engine construction rejects a higher configured maximum. Check contributions and sums before addition; reject nonfinite or unsupported drift before integer conversion. Read/estimate/now fail with `TrueTimeException` code `uncertain` if the computed bound exceeds this range, rather than wrapping, rounding away integer bits, or reporting ready. Representable uncertainty above the configured policy still yields a stale estimate. Consensus uses exact integer endpoints, spans, and midpoints on native and JavaScript targets. Record construction/decoding rejects unsupported uncertainty, and restore rejects a base uncertainty above the current policy before projection; rejected records do not advance write sequences.
+
+A source whose combined projection uncertainty or drift exceeds the portable
+range is excluded and reported by source ID in `SyncOutcome.failures`.
+Only usable intervals can claim a resolved endpoint. An invalid common
+reference fails the cycle. The remaining intervals must independently form
+a valid quorum to replace the current anchor.
 
 Windows uses QPC/frequency with overflow-safe tick conversion; Android/Linux use CLOCK_BOOTTIME; Apple uses mach_continuous_time. Unknown native capabilities fall back conservatively to a session-only Stopwatch, with a documented portable uncertainty allowance. Physical sleep/resume qualification is mandatory before support claims.
 
@@ -36,7 +42,7 @@ One cycle runs per engine. Calls normally coalesce; invalidating an active cycle
 
 Cancellation wrappers observe supplied operation futures even if their signal is already cancelled. They retain synchronous cancellation in that case, without registering a listener or creating a deadline timer; opaque underlying work is not stopped by the wrapper alone.
 
-NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020–2100. HTTPS Date is a coarse fallback requiring valid TLS, fresh no-store responses, usable headers, and browser CORS access. No response receives an authenticated/NTS label.
+NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020-2100. HTTPS Date is a coarse fallback requiring valid TLS, fresh no-store responses, usable headers, and browser CORS access. No response receives an authenticated/NTS label.
 
 Synchronous receive and packet-validation failures settle the NTP query with the original error and stack, then release its owned listener and socket. Queued callbacks cannot complete a response twice if cancellation has already settled it; failures do not escape into the callback zone or wait for the source deadline.
 

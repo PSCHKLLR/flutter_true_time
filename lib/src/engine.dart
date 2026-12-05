@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math';
+
 import 'cancellation.dart';
 import 'clock.dart';
 import 'diagnostics.dart';
@@ -655,8 +656,8 @@ class TrueTimeEngine {
       () => cycle.signal.cancel('deadline'),
     );
     final failures = <String, String>{};
-    final samples = <({TimeSource source, TimeSample sample})>[];
-    final endpoints = <String>{};
+    final samples =
+        <({TimeSource source, TimeSample sample, String endpoint})>[];
     try {
       final epochLookup = _ensureEpoch();
       final initial = _snapshot();
@@ -690,15 +691,12 @@ class TrueTimeEngine {
                 'Sample violates clock or uncertainty policy',
               );
             }
-            if (!endpoints.add(
-              (sample.endpointIdentity ?? source.endpoint).toLowerCase(),
-            )) {
-              throw const TrueTimeException(
-                'duplicateEndpoint',
-                'Resolved endpoint already contributed',
-              );
-            }
-            samples.add((source: source, sample: sample));
+            samples.add((
+              source: source,
+              sample: sample,
+              endpoint: (sample.endpointIdentity ?? source.endpoint)
+                  .toLowerCase(),
+            ));
           } catch (e) {
             failures[source.id] = e.toString();
           }
@@ -729,7 +727,7 @@ class TrueTimeEngine {
           'Clock continuity changed during synchronization',
         );
       }
-      final anchor = _consensus(samples, reference, checkDeadline);
+      final anchor = _consensus(samples, reference, failures, checkDeadline);
       _anchor = anchor;
       _lastError = null;
       estimate();
@@ -813,26 +811,50 @@ class TrueTimeEngine {
   }
 
   _Anchor _consensus(
-    List<({TimeSource source, TimeSample sample})> samples,
+    List<({TimeSource source, TimeSample sample, String endpoint})> samples,
     ClockSnapshot reference,
+    Map<String, String> failures,
     void Function() checkDeadline,
   ) {
+    final referenceFloor = _uncertainty([
+      reference.uncertainty,
+      clock.capabilities.resolution,
+    ]);
+    if (referenceFloor > config.maxUncertainty) {
+      throw const TrueTimeException(
+        'uncertain',
+        'Reference clock exceeds uncertainty policy',
+      );
+    }
+    final endpoints = <String>{};
     final intervals = <({BigInt low, BigInt high, TimeSource source})>[];
     for (final item in samples) {
       checkDeadline();
       final elapsed = reference.elapsed - item.sample.at.elapsed;
       if (elapsed < Duration.zero) continue;
-      final center =
-          BigInt.from(item.sample.utc.microsecondsSinceEpoch) +
-          BigInt.from(elapsed.inMicroseconds);
-      final width = BigInt.from(
-        _uncertainty([
+      final Duration uncertainty;
+      try {
+        uncertainty = _uncertainty([
           item.sample.uncertainty,
           item.sample.at.uncertainty,
           reference.uncertainty,
           _drift(elapsed),
-        ]).inMicroseconds,
-      );
+        ]);
+      } on TrueTimeException catch (error) {
+        failures[item.source.id] = error.toString();
+        continue;
+      }
+      if (!endpoints.add(item.endpoint)) {
+        failures[item.source.id] = const TrueTimeException(
+          'duplicateEndpoint',
+          'Resolved endpoint already contributed',
+        ).toString();
+        continue;
+      }
+      final center =
+          BigInt.from(item.sample.utc.microsecondsSinceEpoch) +
+          BigInt.from(elapsed.inMicroseconds);
+      final width = BigInt.from(uncertainty.inMicroseconds);
       intervals.add((
         low: center - width,
         high: center + width,
@@ -913,12 +935,7 @@ class TrueTimeEngine {
     BigInt larger(BigInt a, BigInt b) => a > b ? a : b;
     final width = larger(
       (high! - low! + BigInt.one) ~/ BigInt.two,
-      BigInt.from(
-        _uncertainty([
-          reference.uncertainty,
-          clock.capabilities.resolution,
-        ]).inMicroseconds,
-      ),
+      BigInt.from(referenceFloor.inMicroseconds),
     );
     final center = (low + high) ~/ BigInt.two;
     if (width > BigInt.from(config.maxUncertainty.inMicroseconds) ||
