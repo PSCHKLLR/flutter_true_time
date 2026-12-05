@@ -489,7 +489,7 @@ void main() {
         final evidence = utf8.encode(
           jsonEncode({
             'candidateDigest': digest,
-            if (exception != null) 'publicationException': exception,
+            'publicationException': ?exception,
           }),
         );
         final path = 'docs/evidence/$gate.json';

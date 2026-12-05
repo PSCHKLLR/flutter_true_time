@@ -4,14 +4,13 @@
 
 - Exclude sources with unsupported projected uncertainty from consensus and report their failures without rejecting a healthy independent quorum (#49).
 - Contain injected scheduler cancellation failures so synchronization, lifecycle transitions, and disposal can complete (#51).
-
 - **Breaking:** Use opaque HTTPS source IDs and sanitize transport diagnostics. Existing HTTPS anchor evidence requires a fresh sync after upgrade (#59).
-
 - **Breaking:** Require an explicit browser-visible `Age: 0` from cross-origin HTTPS time sources (#60).
 - Continue waiting for a valid NTP reply after discarding invalid datagrams, within the original deadline (#61).
-
 - Add an opt-in `retryBootEpoch()` API to recover boot evidence without discarding healthy live time (#53).
 - Reject time samples whose monotonic pairing is ahead of receipt and identify the source without excluding a healthy alias (#50).
+- Bind future publication exceptions to hash-verified owner approval for the exact version, candidate digest, and explicitly waived gates; preserve the historical 2.0.7 scope (#63).
+- Pin external actions in the OIDC publication job and reconcile release documentation with the historical exception (#62, #54).
 
 ## 2.0.7
 

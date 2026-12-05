@@ -18,6 +18,10 @@ Source-specific projection overflow is isolated in the shared Dart consensus
 path. An invalid common reference or an insufficient healthy quorum still
 fails synchronization.
 
+Receipt validation rejects future monotonic pairings before source deduplication
+on every platform; a valid alias can still contribute once. Injected clock
+regressions exercise this shared Dart path without adding device qualification.
+
 HTTPS source IDs and transport diagnostics omit the configured request URI
 on native and Web. Previously stored HTTPS policy evidence requires fresh
 synchronization once after this identity change.

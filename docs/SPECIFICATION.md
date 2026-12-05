@@ -119,7 +119,7 @@ Version 2.0.0 exposes TrueTime initialize/now/read/estimate/waitUntilReady/force
 
 The initial target is all six Flutter platforms. Minimum declared SDK is Flutter 3.41.0/Dart 3.11.0; current qualification is pinned to Flutter 3.47.9. Android API 24, iOS 15, and macOS 12 are deployment floors. Android AGP/KGP/Gradle host combinations and Xcode 27.2 builds require recorded evidence. A passing core compiler check does not qualify an app build or device behavior.
 
-NTS, timezone formatting helpers, OS background workers, private boot-identity APIs, and approximate wall-clock restart estimates are deferred. Publishing remains disabled until the all-platform, provenance, privacy, namespace, repository, and owner-approval gates pass.
+NTS, timezone formatting helpers, OS background workers, private boot-identity APIs, and approximate wall-clock restart estimates are deferred. Normal publication requires the all-platform, provenance, privacy, namespace, repository, and owner-approval gates to pass, subject only to the documented historical and candidate-bound exception policies below.
 
 ## First-release corrections
 
@@ -133,3 +133,9 @@ The [historical 2.0.7 publication-only exception](PUBLISHING.md#owner-exception-
 skips recorded qualification and exact candidate digest selection in publication
 preflight. Source and manifest integrity, the default registry target, and the
 automated release workflow checks still apply.
+
+Later publication exceptions require hash-verified owner archive approval tied
+to the exact version and freshly selected candidate digest, a nonempty approval
+reference, and an explicit list of waived gates. The owner approval gate cannot
+waive itself. Only publication mode applies these waivers; ordinary candidate
+verification remains strict. See [candidate-bound publication exceptions](PUBLISHING.md#candidate-bound-publication-exceptions).
