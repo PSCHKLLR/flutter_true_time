@@ -1,0 +1,32 @@
+name: Inspect 3.0.0 publication candidate
+on:
+  pull_request:
+    paths: ['.github/workflows/inspect-3-0-0-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f46c2acd6db886a47796e1245048f8d2408712c5
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.47.9'
+      - name: Freeze the upload candidate in this isolated checkout
+        run: |
+          test "$(grep -xc 'publish_to: none' pubspec.yaml)" = 1
+          sed -i '/^publish_to: none$/d' pubspec.yaml
+          git add -- pubspec.yaml
+          git -c user.name='Qualification' -c user.email='qualification@localhost' commit -m 'Prepare candidate for dry run'
+          dart pub get --example
+      - name: Compute the exact archive digest
+        run: |
+          dart run tool/release_check.dart --candidate-manifest > "${RUNNER_TEMP}/candidate-manifest.json"
+          jq '{dartVersion,candidateDigest,fileCount:(.files|length)}' "${RUNNER_TEMP}/candidate-manifest.json"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: flutter-true-time-3.0.0-candidate-manifest
+          path: ${{ runner.temp }}/candidate-manifest.json
