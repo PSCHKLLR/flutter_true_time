@@ -1,0 +1,40 @@
+{
+  "version": "3.0.0",
+  "sourceCommit": "7acf1cc7c492bcbe915754dd2aa89c9f0356b964",
+  "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537883822",
+  "providers": [
+    "httpbin.org",
+    "httpbingo.org"
+  ],
+  "jobs": [
+    {
+      "name": "browser (3.41.0)",
+      "attempt": 1,
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537883822/job/145729306577",
+      "conclusion": "failure",
+      "chromeValidation": "failure"
+    },
+    {
+      "name": "browser (3.47.9)",
+      "attempt": 1,
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537883822/job/145729306743",
+      "conclusion": "success",
+      "chromeValidation": "success"
+    },
+    {
+      "name": "browser (3.41.0)",
+      "attempt": 2,
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537883822/job/145730479193",
+      "conclusion": "success",
+      "chromeValidation": "success"
+    },
+    {
+      "name": "browser (3.47.9)",
+      "attempt": 2,
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537883822/job/145730480890",
+      "conclusion": "success",
+      "chromeValidation": "success"
+    }
+  ]
+}

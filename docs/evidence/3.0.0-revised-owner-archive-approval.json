@@ -1,0 +1,10 @@
+{
+  "version": "3.0.0",
+  "sourceCommit": "7acf1cc7c492bcbe915754dd2aa89c9f0356b964",
+  "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85",
+  "candidateDigest": "89e9a26ecc5eedcb65e2267c50869e79493f362b24e6a93719a710aa8f116a08",
+  "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123",
+  "candidateArtifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/artifacts/15940356048",
+  "selectedFileCount": 184,
+  "approval": "The maintainer selected \u201cApprove this exact archive\u201d in response to the explicit 184-file candidate digest and artifact in the release conversation."
+}

@@ -1,0 +1,156 @@
+{
+  "version": "3.0.0",
+  "commit": "7acf1cc7c492bcbe915754dd2aa89c9f0356b964",
+  "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323",
+  "gates": {
+    "minimum_sdk": [
+      {
+        "job": "core (macos-latest, 3.41.0)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445940",
+        "steps": [
+          "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter analyze --no-pub",
+          "Run flutter test test test_flutter --no-pub --coverage",
+          "Run flutter test --no-pub",
+          "Verify tests preserved the reviewed source"
+        ]
+      },
+      {
+        "job": "core (windows-latest, 3.41.0)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728446112",
+        "steps": [
+          "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter analyze --no-pub",
+          "Run flutter test test test_flutter --no-pub --coverage",
+          "Run flutter test --no-pub",
+          "Verify tests preserved the reviewed source"
+        ]
+      },
+      {
+        "job": "core (ubuntu-24.04, 3.41.0)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728446042",
+        "steps": [
+          "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter analyze --no-pub",
+          "Run flutter test test test_flutter --no-pub --coverage",
+          "Run flutter test --no-pub",
+          "Verify tests preserved the reviewed source"
+        ]
+      }
+    ],
+    "current_sdk": [
+      {
+        "job": "core (windows-latest, 3.47.9)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445845",
+        "steps": [
+          "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter analyze --no-pub",
+          "Run flutter test test test_flutter --no-pub --coverage",
+          "Run flutter test --no-pub",
+          "Verify tests preserved the reviewed source"
+        ]
+      },
+      {
+        "job": "core (macos-latest, 3.47.9)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445848",
+        "steps": [
+          "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter analyze --no-pub",
+          "Run flutter test test test_flutter --no-pub --coverage",
+          "Run flutter test --no-pub",
+          "Verify tests preserved the reviewed source"
+        ]
+      },
+      {
+        "job": "core (ubuntu-24.04, 3.47.9)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445899",
+        "steps": [
+          "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter analyze --no-pub",
+          "Run flutter test test test_flutter --no-pub --coverage",
+          "Run flutter test --no-pub",
+          "Verify tests preserved the reviewed source"
+        ]
+      }
+    ],
+    "android_baseline": [
+      {
+        "job": "android (3.41.0, baseline)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445946",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/apk -- flutter build apk --release",
+          "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release",
+          "Verify warm dependency contents without network resolution"
+        ]
+      }
+    ],
+    "android_current": [
+      {
+        "job": "android (3.47.9, current)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445781",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/apk -- flutter build apk --release",
+          "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release",
+          "Verify warm dependency contents without network resolution"
+        ]
+      }
+    ],
+    "android_builtin_kotlin": [
+      {
+        "job": "android (3.47.9, builtin)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445759",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/apk -- flutter build apk --release",
+          "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release",
+          "Verify warm dependency contents without network resolution"
+        ]
+      }
+    ],
+    "windows_release": [
+      {
+        "job": "desktop (windows-latest, windows, 3.47.9)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445832",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter build windows --release"
+        ]
+      },
+      {
+        "job": "desktop (windows-latest, windows, 3.41.0)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728446051",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter build windows --release"
+        ]
+      }
+    ],
+    "linux_release": [
+      {
+        "job": "desktop (ubuntu-24.04, linux, 3.47.9)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728446055",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter build linux --release"
+        ]
+      },
+      {
+        "job": "desktop (ubuntu-24.04, linux, 3.41.0)",
+        "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537609323/job/145728445891",
+        "steps": [
+          "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+          "Run flutter build linux --release"
+        ]
+      }
+    ]
+  }
+}

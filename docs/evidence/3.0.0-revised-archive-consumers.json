@@ -1,0 +1,136 @@
+{
+  "version": "3.0.0",
+  "sourceCommit": "7acf1cc7c492bcbe915754dd2aa89c9f0356b964",
+  "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85",
+  "dartVersion": "3.13.7",
+  "candidateDigest": "89e9a26ecc5eedcb65e2267c50869e79493f362b24e6a93719a710aa8f116a08",
+  "selectedFileCount": 184,
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123",
+  "jobs": [
+    {
+      "name": "select",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145728924252",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Select and verify the revised archive bytes",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "consumer (windows-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145729310781",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Verify every file and prepare an isolated consumer",
+          "success"
+        ],
+        [
+          "Resolve and test the external consumer",
+          "success"
+        ],
+        [
+          "Build Windows consumer",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "consumer (macos-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145729310813",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Verify every file and prepare an isolated consumer",
+          "success"
+        ],
+        [
+          "Resolve and test the external consumer",
+          "success"
+        ],
+        [
+          "Build Apple consumers",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "consumer (windows-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145729310838",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Verify every file and prepare an isolated consumer",
+          "success"
+        ],
+        [
+          "Resolve and test the external consumer",
+          "success"
+        ],
+        [
+          "Build Windows consumer",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145729310851",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Verify every file and prepare an isolated consumer",
+          "success"
+        ],
+        [
+          "Resolve and test the external consumer",
+          "success"
+        ],
+        [
+          "Build Android, Linux, and Web consumers",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "consumer (macos-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145729310864",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Verify every file and prepare an isolated consumer",
+          "success"
+        ],
+        [
+          "Resolve and test the external consumer",
+          "success"
+        ],
+        [
+          "Build Apple consumers",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/job/145729310879",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Verify every file and prepare an isolated consumer",
+          "success"
+        ],
+        [
+          "Resolve and test the external consumer",
+          "success"
+        ],
+        [
+          "Build Android, Linux, and Web consumers",
+          "success"
+        ]
+      ]
+    }
+  ]
+}
