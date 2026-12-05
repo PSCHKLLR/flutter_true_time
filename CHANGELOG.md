@@ -4,6 +4,8 @@
 
 - Exclude sources with unsupported projected uncertainty from consensus and report their failures without rejecting a healthy independent quorum (#49).
 
+- Reject time samples whose monotonic pairing is ahead of receipt and identify the source without excluding a healthy alias (#50).
+
 ## 2.0.7
 
 - Apply the owner's recorded-qualification exception only to 2.0.7 publication; preserve source integrity and all automated release builds/tests without changing pending evidence to passed.
