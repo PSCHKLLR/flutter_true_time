@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/android-reboot-qualification.yml'
+      - '.github/scripts/android_build.py'
       - 'android/**'
       - 'example/android/**'
       - 'example/integration_test/restart_test.dart'
@@ -22,6 +23,8 @@ jobs:
         instance: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.instance }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -38,10 +41,22 @@ jobs:
           flutter pub get
           flutter config --jdk-dir "$JAVA_HOME"
           dart run tool/configure_android.dart current
+      - name: Prepare the SDK and build debug APKs
+        working-directory: example
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' 'ndk;28.2.13676358'
+          mkdir -p "$RUNNER_TEMP/restart-apks"
+          for phase in seed same-boot changed-boot; do
+            python3 ../.github/scripts/android_build.py --logs "$RUNNER_TEMP/restart-build/$phase" -- \
+              flutter build apk --debug --no-pub --target-platform=android-x64 \
+              --target=integration_test/restart_test.dart \
+              --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" \
+              --dart-define=TRUE_TIME_RESTART_PHASE="$phase"
+            cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/restart-apks/$phase.apk"
+          done
       - name: Verify seed, offline restore and reboot rejection
         working-directory: example
-        env:
-          RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.instance }}
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
@@ -91,19 +106,16 @@ jobs:
           run_phase() {
             local status=0
             # Flutter drive otherwise uninstalls a known APK during cleanup.
-            flutter drive --debug --keep-app-running -d "$device" \
+            flutter drive --debug --no-pub --keep-app-running -d "$device" \
               --driver=integration_test/support/benchmark_driver.dart \
               --target=integration_test/restart_test.dart \
-              --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" \
-              --dart-define=TRUE_TIME_RESTART_PHASE="$1" 2>&1 |
+              --use-application-binary="$RUNNER_TEMP/restart-apks/$1.apk" 2>&1 |
               sed -u -E 's|http://127\.0\.0\.1:[0-9]+/[^ /]+/|[local VM service]|g' || status=$?
             on_device shell am force-stop --user 0 "$app"
             return "$status"
           }
 
           sudo chmod a+rw /dev/kvm
-          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          "$sdkmanager" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' 'ndk;28.2.13676358'
           "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name restart-test --device pixel --package 'system-images;android-35;google_apis;x86_64' <<< no
           emulator -avd restart-test -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/restart-emulator.log" 2>&1 &
           trap 'on_device emu kill || true' EXIT
