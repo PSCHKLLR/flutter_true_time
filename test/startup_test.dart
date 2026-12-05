@@ -23,28 +23,97 @@ class StartupEpoch implements BootEpochProvider {
   }
 }
 
+class _BudgetConsumingEpoch extends FakeEpochProvider {
+  @override
+  Future<BootEpoch?> currentEpoch(ClockCapabilities clock) {
+    // Restoration measures elapsed time with a real Stopwatch. Consume more
+    // than the one-microsecond test budget before returning any boot evidence.
+    final elapsed = Stopwatch()..start();
+    while (elapsed.elapsed < const Duration(milliseconds: 2)) {}
+    return super.currentEpoch(clock);
+  }
+}
+
+const _fixtureTimeout = Duration(seconds: 5);
+
 void main() {
   test(
     'load timeout completes initialization while fresh time stays ready',
     () async {
+      const sourceTimeout = Duration(seconds: 30);
+      final expireLoad = Completer<void Function()>();
+      final errors = await captureAsyncErrors(() async {
+        await runZoned(
+          () async {
+            final store = StartupStore();
+            final engine = TrueTimeEngine(
+              clock: FakeClock(),
+              sources: [FakeSource('a', 'a'), FakeSource('b', 'b')],
+              store: store,
+              epochProvider: _BudgetConsumingEpoch(),
+              autoRefresh: false,
+              config: const TrueTimeConfig(sourceTimeout: sourceTimeout),
+            );
+            addTearDown(engine.dispose);
+            var initialized = false;
+            final initialization = engine.initialize().then((_) {
+              initialized = true;
+            });
+            final expire = await expireLoad.future.timeout(
+              _fixtureTimeout,
+              onTimeout: () =>
+                  throw StateError('Restore never armed the load timeout'),
+            );
+            expect(
+              (await engine.waitUntilReady()).restoredFromStorage,
+              isFalse,
+            );
+            expect(initialized, isFalse);
+            await store.started.future.timeout(_fixtureTimeout);
+            expire();
+            await initialization.timeout(_fixtureTimeout);
+            store.loaded.completeError(StateError('late failed load'));
+            await Future<void>.delayed(Duration.zero);
+            expect(engine.isTrusted, isTrue);
+          },
+          zoneSpecification: ZoneSpecification(
+            createTimer: (self, parent, zone, duration, callback) {
+              final timer = parent.createTimer(zone, duration, callback);
+              // Epoch and query timers use the full source timeout. Only the
+              // load timer uses the remaining part of that budget.
+              if (!expireLoad.isCompleted &&
+                  duration > const Duration(seconds: 5) &&
+                  duration < sourceTimeout) {
+                expireLoad.complete(() {
+                  timer.cancel();
+                  zone.run(callback);
+                });
+              }
+              return timer;
+            },
+          ),
+        );
+      });
+      expect(errors, isEmpty);
+    },
+  );
+
+  test(
+    'an exhausted epoch budget skips load and permits fresh readiness',
+    () async {
       final store = StartupStore();
-      final e = TrueTimeEngine(
+      final engine = TrueTimeEngine(
         clock: FakeClock(),
         sources: [FakeSource('a', 'a'), FakeSource('b', 'b')],
         store: store,
-        epochProvider: FakeEpochProvider(),
+        epochProvider: _BudgetConsumingEpoch(),
         autoRefresh: false,
-        config: const TrueTimeConfig(sourceTimeout: Duration(milliseconds: 40)),
+        config: const TrueTimeConfig(sourceTimeout: Duration(microseconds: 1)),
       );
-      addTearDown(e.dispose);
-      final initialization = e.initialize();
-      await store.started.future;
-      expect((await e.waitUntilReady()).restoredFromStorage, isFalse);
-      await initialization;
-      expect(e.isTrusted, isTrue);
-      store.loaded.completeError(StateError('late failed load'));
-      await Future<void>.delayed(Duration.zero);
-      expect(e.isTrusted, isTrue);
+      addTearDown(engine.dispose);
+      await engine.initialize().timeout(_fixtureTimeout);
+      expect(store.started.isCompleted, isFalse);
+      expect((await engine.waitUntilReady()).restoredFromStorage, isFalse);
     },
   );
 
@@ -97,7 +166,7 @@ void main() {
       final initialization = engine.initialize().then(
         (_) => initialized = true,
       );
-      await store.started.future;
+      await store.started.future.timeout(_fixtureTimeout);
       expect((await engine.sync()).success, isTrue);
       expect(a.calls, 1);
       expect(b.calls, 1);
@@ -130,7 +199,7 @@ void main() {
           autoRefresh: false,
         );
         final initialization = e.initialize();
-        await store.started.future;
+        await store.started.future.timeout(_fixtureTimeout);
         await e.sync();
         await e.dispose();
         await initialization;
