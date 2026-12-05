@@ -156,6 +156,7 @@ class TrueTimeEngine {
   Completer<SyncOutcome>? _replacement;
   _Cycle? _active;
   ScheduledTask? _refresh, _diagnostic;
+  int _refreshToken = 0, _diagnosticToken = 0;
   ScheduledTask? _expiry;
   _Anchor? _expiryAnchor;
   Duration? _expiryError;
@@ -518,7 +519,7 @@ class TrueTimeEngine {
   }
 
   Future<SyncOutcome> _launch() {
-    _refresh?.cancel();
+    _cancelRefresh();
     final cycle = _Cycle(_generation), completion = Completer<SyncOutcome>();
     _active = cycle;
     _inFlight = completion.future;
@@ -969,10 +970,11 @@ class TrueTimeEngine {
 
   void _cancelExpiry() {
     _expiryToken++;
-    _expiry?.cancel();
+    final task = _expiry;
     _expiry = null;
     _expiryAnchor = null;
     _expiryError = null;
+    _cancelTask(task, 'Availability expiry');
   }
 
   void _scheduleExpiry(
@@ -1030,6 +1032,7 @@ class TrueTimeEngine {
     _expiry = _registerTask(Duration(microseconds: scheduledDelay.toInt()), () {
       if (_disposed || !_foreground || token != _expiryToken) return;
       _expiry = null;
+      _expiryToken++;
       try {
         estimate();
       } catch (error) {
@@ -1046,11 +1049,36 @@ class TrueTimeEngine {
   }
 
   void _schedule(Duration delay) {
-    _refresh?.cancel();
+    _cancelRefresh();
     if (autoRefresh && !_disposed && _foreground) {
+      final token = _refreshToken;
       _refresh = _registerTask(delay, () {
-        if (!_disposed && _foreground) unawaited(sync());
+        if (_disposed || !_foreground || token != _refreshToken) return;
+        _cancelRefresh();
+        unawaited(sync());
       }, 'Automatic refresh');
+    }
+  }
+
+  void _cancelRefresh() {
+    _refreshToken++;
+    final task = _refresh;
+    _refresh = null;
+    _cancelTask(task, 'Automatic refresh');
+  }
+
+  void _cancelDiagnostics() {
+    _diagnosticToken++;
+    final task = _diagnostic;
+    _diagnostic = null;
+    _cancelTask(task, 'Diagnostic poll');
+  }
+
+  void _cancelTask(ScheduledTask? task, String purpose) {
+    try {
+      task?.cancel();
+    } catch (_) {
+      _emit(TimeEventKind.schedulingFailed, '$purpose cancellation failed');
     }
   }
 
@@ -1106,22 +1134,22 @@ class TrueTimeEngine {
   }
 
   void _startDiagnostics() {
-    _diagnostic?.cancel();
+    _cancelDiagnostics();
     if (_disposed || !_foreground || wallClock == null) return;
     pollDiagnostics();
-    _diagnostic = _registerTask(
-      diagnosticInterval,
-      _startDiagnostics,
-      'Diagnostic poll',
-    );
+    final token = _diagnosticToken;
+    _diagnostic = _registerTask(diagnosticInterval, () {
+      if (_disposed || !_foreground || token != _diagnosticToken) return;
+      _startDiagnostics();
+    }, 'Diagnostic poll');
   }
 
   void suspend() {
     _checkOpen();
     _foreground = false;
     _cancelExpiry();
-    _refresh?.cancel();
-    _diagnostic?.cancel();
+    _cancelRefresh();
+    _cancelDiagnostics();
     _previousWall = null;
     _previousWallMono = null;
     if (!clock.includesSleep) _loseContinuity('Session-only clock suspended');
@@ -1153,8 +1181,8 @@ class TrueTimeEngine {
     _cancelExpiry();
     _generation++;
     _anchor = null;
-    _refresh?.cancel();
-    _diagnostic?.cancel();
+    _cancelRefresh();
+    _cancelDiagnostics();
     _lifetime.cancel('disposed');
     _active?.signal.cancel('disposed');
     // A paused external subscriber must not block releasing engine resources.
