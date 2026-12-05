@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -32,11 +34,27 @@ class FixtureSource implements TimeSource {
   }
 }
 
-AnchorRecord requireQualificationSeed(Map<String, Object?>? stored) {
-  if (stored == null) {
-    throw StateError('Missing seed for this qualification run');
+enum SeedReadStatus { empty, timeout, storageError, malformed, readable }
+
+Future<({SeedReadStatus status, AnchorRecord? record})> readQualificationSeed(
+  Future<Map<String, Object?>?> Function() load, {
+  Duration timeout = const Duration(seconds: 3),
+}) async {
+  try {
+    final stored = await load().timeout(timeout);
+    if (stored == null) return (status: SeedReadStatus.empty, record: null);
+    return (status: SeedReadStatus.readable, record: AnchorRecord.fromMap(stored));
+  } on TimeoutException {
+    return (status: SeedReadStatus.timeout, record: null);
+  } on FormatException {
+    return (status: SeedReadStatus.malformed, record: null);
+  } on TypeError {
+    return (status: SeedReadStatus.malformed, record: null);
+  } on ArgumentError {
+    return (status: SeedReadStatus.malformed, record: null);
+  } catch (_) {
+    return (status: SeedReadStatus.storageError, record: null);
   }
-  return AnchorRecord.fromMap(stored);
 }
 
 void main() {
@@ -85,20 +103,22 @@ void main() {
       autoRefresh: false,
     );
     addTearDown(engine.dispose);
+    Future<({SeedReadStatus status, AnchorRecord? record})> readSeed() async {
+      final result = await readQualificationSeed(store.load);
+      debugPrint('Restart qualification: phase=$phase seed=${result.status.name}');
+      return result;
+    }
+
     await tester.runAsync(() async {
       final proof = await epoch.currentEpoch(clock.capabilities);
       expect(proof?.isValid ?? false, expectsBootProof);
       if (phase == 'seed') {
-        expect(await store.load(), isNull, reason: 'Run ID already has a seed');
+        expect((await readSeed()).status, SeedReadStatus.empty);
         final start = clock.snapshot().elapsed;
         expect((await engine.sync()).success, isTrue);
-        final stored = await store.load();
-        expect(
-          stored,
-          isNotNull,
-          reason: 'Seed must persist, not merely synchronize in memory',
-        );
-        final record = requireQualificationSeed(stored);
+        final seed = await readSeed();
+        expect(seed.status, SeedReadStatus.readable);
+        final record = seed.record!;
         expect(record.epoch == proof, isTrue);
         expect(record.monotonic, greaterThanOrEqualTo(start));
         expect(record.monotonic, lessThanOrEqualTo(clock.snapshot().elapsed));
@@ -115,27 +135,18 @@ void main() {
           isTrue,
         );
       }
-      Object? storageError;
-      Map<String, Object?>? stored;
-      try {
-        stored = await store.load().timeout(const Duration(seconds: 3));
-      } catch (error) {
-        storageError = error;
-      }
+      final seed = await readSeed();
       if (phase == 'unavailable-storage') {
         expect(
-          storageError != null,
-          isTrue,
+          seed.status,
+          anyOf(SeedReadStatus.timeout, SeedReadStatus.storageError),
           reason: 'Storage must actually fail',
         );
       } else if (phase == 'backup-restore' && unreadableBackup) {
-        expect(
-          stored,
-          isNull,
-          reason: 'Expected the backup seed to be unreadable',
-        );
+        expect(seed.status, isNot(SeedReadStatus.readable));
       } else {
-        final saved = requireQualificationSeed(stored);
+        expect(seed.status, SeedReadStatus.readable);
+        final saved = seed.record!;
         if (phase == 'same-boot') {
           expect(saved.epoch == proof, isTrue);
         } else {
@@ -150,7 +161,8 @@ void main() {
             final elapsed = clock.snapshot().elapsed;
             expect(elapsed, greaterThan(saved.monotonic));
             debugPrint(
-              'Reboot proof differs; elapsed microseconds: ${elapsed.inMicroseconds}',
+              'Restart qualification: installation scope matched, boot epoch '
+              'changed, elapsed microseconds: ${elapsed.inMicroseconds}',
             );
           } else {
             expect(
@@ -171,9 +183,11 @@ void main() {
         if (shouldRestore) {
           expect(engine.read().restoredFromStorage, isTrue);
           expect(engine.now().isUtc, isTrue);
+          debugPrint('Restart qualification: same-boot offline restore passed');
         } else {
           expect(engine.estimate(), isNull);
           expect(engine.now, throwsA(isA<TrueTimeException>()));
+          debugPrint('Restart qualification: phase=$phase offline engine unavailable');
         }
         if (phase == 'unavailable-storage') {
           expect(events, contains(TimeEventKind.storageFailed));

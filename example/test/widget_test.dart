@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_true_time/flutter_true_time.dart';
 import 'package:flutter_true_time_example/main.dart';
 
-import '../integration_test/restart_test.dart' show requireQualificationSeed;
+import '../integration_test/restart_test.dart' show readQualificationSeed, SeedReadStatus;
 
 class DemoSource implements TimeSource {
   const DemoSource(this.id);
@@ -28,8 +30,20 @@ class DemoSource implements TimeSource {
 }
 
 void main() {
-  test('restart qualification requires a readable seed', () {
-    expect(() => requireQualificationSeed(null), throwsStateError);
+  test('restart qualification distinguishes failed seed reads', () async {
+    final empty = await readQualificationSeed(() async => null);
+    final timeout = await readQualificationSeed(
+      () => Completer<Map<String, Object?>?>().future,
+      timeout: Duration.zero,
+    );
+    final unavailable = await readQualificationSeed(
+      () async => throw StateError('private backend error'),
+    );
+    final malformed = await readQualificationSeed(() async => {'version': 2});
+    expect(empty.status, SeedReadStatus.empty);
+    expect(timeout.status, SeedReadStatus.timeout);
+    expect(unavailable.status, SeedReadStatus.storageError);
+    expect(malformed.status, SeedReadStatus.malformed);
   });
   testWidgets('demo renders UTC without public network requests', (
     tester,
