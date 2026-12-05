@@ -60,10 +60,34 @@
       "job": 145682064057,
       "sameBoot": "passed",
       "changedBoot": "Fixture failed before the changed-boot rejection assertion because the saved seed could not be read after emulator reboot.",
-      "diagnostic": "Bad state: Missing seed for this qualification run"
+      "diagnostic": "Bad state: Missing seed for this qualification run",
+      "launcherDiagnosis": {
+        "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47533105675/job/145714470525",
+        "observation": "The same-boot phase restored the seed offline. Immediately afterward, before reboot, run-as reported that the package was unknown.",
+        "cause": "Flutter 3.47.9 drive cleanup uninstalled the app after the same-boot phase. On the initial run it had no resolved APK before building, so the seed installation survived that phase.",
+        "flutterSource": "https://github.com/flutter/flutter/blob/3.47.9/packages/flutter_tools/lib/src/drive/drive_service.dart#L279-L288"
+      },
+      "rebootQualification": {
+        "pullRequestHead": "140d1f072d7688bfe5a43c269011247680f8037a",
+        "checkoutCommit": "9904261c03ad5147ad21d648c57bbb5d4385be74",
+        "flutter": "3.47.9",
+        "environment": "Two fresh Android API 35 Google APIs x86_64 emulators on GitHub-hosted Ubuntu 24.04",
+        "result": "Both jobs restored the seed offline on the same boot, preserved app data and installation scope through reboot, and read the original seed with a changed boot epoch and elapsed time greater than the saved sample. The engine stayed unavailable with all fixture sources offline.",
+        "jobs": [
+          {
+            "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47534499313/job/145718803966",
+            "seedElapsedUs": 55762838,
+            "changedBootElapsedUs": 70372897
+          },
+          {
+            "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47534499313/job/145718804249",
+            "seedElapsedUs": 65294342,
+            "changedBootElapsedUs": 81489379
+          }
+        ]
+      }
     },
     "remaining": [
-      "Investigate Android seed loss after reboot",
       "Android backup/restore evidence",
       "Linux changed-boot and Apple/Windows restart behavior on the current release"
     ]
