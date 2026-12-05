@@ -831,49 +831,64 @@
   },
   "gates": {
     "minimum_sdk": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
         "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "current_sdk": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
         "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "android_baseline": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-android-workflow-rebuilds.json",
         "sha256": "e857130f743272c16537dbce599ae8b8f39550fb1b84cb207c9057f20f94b363",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "android_current": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-android-workflow-rebuilds.json",
         "sha256": "e857130f743272c16537dbce599ae8b8f39550fb1b84cb207c9057f20f94b363",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "android_builtin_kotlin": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-android-workflow-rebuilds.json",
         "sha256": "e857130f743272c16537dbce599ae8b8f39550fb1b84cb207c9057f20f94b363",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "apple_xcode": {
       "status": "blocked",
@@ -885,22 +900,28 @@
       }
     },
     "windows_release": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
         "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "linux_release": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
         "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "web_js_wasm_browser": {
       "status": "pending",
