@@ -43,7 +43,10 @@ Future<({SeedReadStatus status, AnchorRecord? record})> readQualificationSeed(
   try {
     final stored = await load().timeout(timeout);
     if (stored == null) return (status: SeedReadStatus.empty, record: null);
-    return (status: SeedReadStatus.readable, record: AnchorRecord.fromMap(stored));
+    return (
+      status: SeedReadStatus.readable,
+      record: AnchorRecord.fromMap(stored),
+    );
   } on TimeoutException {
     return (status: SeedReadStatus.timeout, record: null);
   } on FormatException {
@@ -105,7 +108,9 @@ void main() {
     addTearDown(engine.dispose);
     Future<({SeedReadStatus status, AnchorRecord? record})> readSeed() async {
       final result = await readQualificationSeed(store.load);
-      debugPrint('Restart qualification: phase=$phase seed=${result.status.name}');
+      debugPrint(
+        'Restart qualification: phase=$phase seed=${result.status.name}',
+      );
       return result;
     }
 
@@ -143,7 +148,15 @@ void main() {
           reason: 'Storage must actually fail',
         );
       } else if (phase == 'backup-restore' && unreadableBackup) {
-        expect(seed.status, isNot(SeedReadStatus.readable));
+        expect(
+          seed.status,
+          anyOf(
+            SeedReadStatus.empty,
+            SeedReadStatus.timeout,
+            SeedReadStatus.storageError,
+          ),
+          reason: 'Expected the backup seed to be unreadable',
+        );
       } else {
         expect(seed.status, SeedReadStatus.readable);
         final saved = seed.record!;
@@ -187,10 +200,16 @@ void main() {
         } else {
           expect(engine.estimate(), isNull);
           expect(engine.now, throwsA(isA<TrueTimeException>()));
-          debugPrint('Restart qualification: phase=$phase offline engine unavailable');
+          debugPrint(
+            'Restart qualification: phase=$phase offline engine unavailable',
+          );
         }
         if (phase == 'unavailable-storage') {
           expect(events, contains(TimeEventKind.storageFailed));
+        }
+        if (phase == 'changed-boot') {
+          expect(events, isNot(contains(TimeEventKind.storageFailed)));
+          expect(events, isNot(contains(TimeEventKind.restored)));
         }
       } finally {
         await subscription.cancel();

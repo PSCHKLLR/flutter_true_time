@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_true_time/flutter_true_time.dart';
 import 'package:flutter_true_time_example/main.dart';
 
-import '../integration_test/restart_test.dart' show readQualificationSeed, SeedReadStatus;
+import '../integration_test/restart_test.dart'
+    show readQualificationSeed, SeedReadStatus;
 
 class DemoSource implements TimeSource {
   const DemoSource(this.id);

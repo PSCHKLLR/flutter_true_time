@@ -1,12 +1,25 @@
 name: Android reboot qualification
 on:
-  push:
-    branches: [codex/android-reboot-qualification]
+  pull_request:
+    paths:
+      - '.github/workflows/android-reboot-qualification.yml'
+      - 'android/**'
+      - 'example/android/**'
+      - 'example/integration_test/restart_test.dart'
+      - 'example/integration_test/support/benchmark_driver.dart'
+      - 'lib/**'
+      - '**/pubspec.*'
+      - 'tool/configure_android.dart'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   restart-android:
+    name: Android API 35 reboot (instance ${{ matrix.instance }})
+    strategy:
+      fail-fast: false
+      matrix:
+        instance: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -25,81 +38,96 @@ jobs:
           flutter pub get
           flutter config --jdk-dir "$JAVA_HOME"
           dart run tool/configure_android.dart current
-      - name: Run seed and restore on the same virtual installation
+      - name: Verify seed, offline restore and reboot rejection
         working-directory: example
         env:
-          RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
+          RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.instance }}
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          export ANDROID_AVD_HOME="$RUNNER_TEMP/restart-avd"
-          mkdir -p "$ANDROID_AVD_HOME"
+          export ANDROID_AVD_HOME
+          ANDROID_AVD_HOME=$(mktemp -d "$RUNNER_TEMP/restart-avd.XXXXXX")
+          device=emulator-5554
+          app=dev.pschkllr.flutter_true_time_example
+          marker=files/restart-qualification-marker
+
+          wait_for() {
+            local failure=$1 deadline=$((SECONDS + $2))
+            shift 2
+            until "$@"; do
+              if ((SECONDS >= deadline)); then
+                echo "::error::$failure"
+                return 1
+              fi
+              sleep 2
+            done
+          }
+          on_device() { timeout 10 adb -s "$device" "$@"; }
+          boot_id() { on_device shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r'; }
+          boot_completed() {
+            [[ "$(on_device shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]
+          }
+          new_boot_completed() {
+            local current
+            current=$(boot_id) && [[ -n "$current" && "$current" != "$previous_boot" ]] && boot_completed
+          }
+          user_unlocked() {
+            [[ "$(on_device shell am get-started-user-state 0 2>/dev/null | tr -d '\r')" == RUNNING_UNLOCKED ]]
+          }
+          uptime_exceeds_seed() {
+            local uptime_seconds
+            uptime_seconds=$(on_device shell cat /proc/uptime | cut -d . -f 1)
+            [[ "$uptime_seconds" =~ ^[0-9]+$ ]] && ((uptime_seconds > seed_us / 1000000))
+          }
+          verify_app_data() {
+            local saved_marker
+            saved_marker=$(on_device shell run-as "$app" cat "$marker" 2>/dev/null | tr -d '\r') || true
+            if [[ "$saved_marker" != "$RUN_ID" ]]; then
+              echo "::error::App data was lost at $1"
+              return 1
+            fi
+            echo "Restart launcher: app data preserved ($1)"
+          }
+          run_phase() {
+            local status=0
+            # Flutter drive otherwise uninstalls a known APK during cleanup.
+            flutter drive --debug --keep-app-running -d "$device" \
+              --driver=integration_test/support/benchmark_driver.dart \
+              --target=integration_test/restart_test.dart \
+              --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" \
+              --dart-define=TRUE_TIME_RESTART_PHASE="$1" 2>&1 |
+              sed -u -E 's|http://127\.0\.0\.1:[0-9]+/[^ /]+/|[local VM service]|g' || status=$?
+            on_device shell am force-stop --user 0 "$app"
+            return "$status"
+          }
+
           sudo chmod a+rw /dev/kvm
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           "$sdkmanager" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' 'ndk;28.2.13676358'
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name restart-test --device pixel --package 'system-images;android-35;google_apis;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name restart-test --device pixel --package 'system-images;android-35;google_apis;x86_64' <<< no
           emulator -avd restart-test -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/restart-emulator.log" 2>&1 &
-          trap 'adb -s emulator-5554 emu kill || true' EXIT
-          timeout 300 adb -s emulator-5554 wait-for-device
-          timeout 300 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]]; do sleep 2; done'
-          adb -s emulator-5554 shell input keyevent 82
-          app=dev.pschkllr.flutter_true_time_example
-          data_marker=files/restart-qualification-marker
-          verify_app_data() {
-            [[ "$(adb -s emulator-5554 shell run-as "$app" cat "$data_marker" | tr -d '\r')" == "$RUN_ID" ]]
-            echo "Restart launcher: app data preserved ($1)"
-          }
-          flutter drive --debug -d emulator-5554 --driver=integration_test/support/benchmark_driver.dart --target=integration_test/restart_test.dart --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=seed | tee "$RUNNER_TEMP/restart-seed.log"
-          adb -s emulator-5554 shell "run-as $app mkdir -p files && run-as $app sh -c 'echo $RUN_ID > $data_marker'"
-          flutter drive --debug -d emulator-5554 --driver=integration_test/support/benchmark_driver.dart --target=integration_test/restart_test.dart --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=same-boot
+          trap 'on_device emu kill || true' EXIT
+          wait_for 'Initial Android boot did not complete' 300 boot_completed
+          on_device shell input keyevent 82
+          wait_for 'Initial Android user did not unlock' 120 user_unlocked
+          [[ "$(on_device shell getprop ro.build.version.sdk | tr -d '\r')" == 35 ]]
+
+          run_phase seed | tee "$RUNNER_TEMP/restart-seed.log"
+          seed_us=$(sed -n 's/.*Seed elapsed microseconds: \([0-9][0-9]*\).*/\1/p' "$RUNNER_TEMP/restart-seed.log")
+          [[ "$seed_us" =~ ^[0-9]+$ ]]
+          on_device shell "run-as $app mkdir -p files && run-as $app sh -c 'echo $RUN_ID > $marker'"
+          run_phase same-boot
           verify_app_data same-boot
-          store_file="shared_prefs/dev.pschkllr.flutter_true_time.qualification.$RUN_ID.true_time.xml"
-          store_fingerprint() {
-            adb -s emulator-5554 shell run-as "$app" sha256sum "$store_file" 2>/dev/null | awk '{print $1}'
-          }
-          previous_store=$(store_fingerprint)
-          test -n "$previous_store"
-          seed_us=$(sed -n 's/.*Seed elapsed microseconds: \([0-9][0-9]*\).*/\1/p' "$RUNNER_TEMP/restart-seed.log" | tail -n 1)
-          test -n "$seed_us"
-          previous_boot=$(adb -s emulator-5554 shell cat /proc/sys/kernel/random/boot_id | tr -d '\r')
-          adb -s emulator-5554 reboot
-          for attempt in {1..120}; do
-            boot=$(adb -s emulator-5554 shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r' || true)
-            ready=$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
-            if [[ -n "$boot" && "$boot" != "$previous_boot" && "$ready" = 1 ]]; then break; fi
-            sleep 3
-          done
-          test -n "$boot"
-          test "$boot" != "$previous_boot"
-          test "$ready" = 1
-          adb -s emulator-5554 shell input keyevent 82
-          timeout 120 bash -c 'until [[ "$(adb -s emulator-5554 shell am get-started-user-state 0 | tr -d "\r")" == RUNNING_UNLOCKED ]]; do sleep 2; done'
-          echo 'Restart launcher: reboot completed and Android user unlocked'
+
+          previous_boot=$(boot_id)
+          test -n "$previous_boot"
+          on_device reboot
+          wait_for 'Android reboot did not complete' 360 new_boot_completed
+          on_device shell input keyevent 82
+          wait_for 'Android user did not unlock after reboot' 120 user_unlocked
           verify_app_data after-reboot
-          current_store=$(store_fingerprint || true)
-          if [[ -z "$current_store" ]]; then
-            echo 'Restart launcher: encrypted preferences missing before changed-boot launch'
-          elif [[ "$current_store" == "$previous_store" ]]; then
-            echo 'Restart launcher: encrypted preferences unchanged before changed-boot launch'
-          else
-            echo 'Restart launcher: encrypted preferences changed before changed-boot launch'
-          fi
-          target_seconds=$((seed_us / 1000000 + 3))
-          elapsed_seconds=$(adb -s emulator-5554 shell cat /proc/uptime | cut -d . -f 1)
-          if ((elapsed_seconds < target_seconds)); then sleep "$((target_seconds - elapsed_seconds))"; fi
-          status=0
-          flutter drive --debug -d emulator-5554 --driver=integration_test/support/benchmark_driver.dart --target=integration_test/restart_test.dart --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=changed-boot || status=$?
+          wait_for 'Post-reboot uptime did not exceed the seed sample' "$((seed_us / 1000000 + 30))" uptime_exceeds_seed
+          echo 'Restart launcher: reboot completed, user unlocked, uptime exceeded seed sample'
+
+          run_phase changed-boot
           verify_app_data changed-boot
-          adb -s emulator-5554 logcat -d -s FlutterSecureStorage | awk '
-            /Failed to initialize storage cipher/ { cipher = 1 }
-            /resetOnError is enabled/ { reset = 1 }
-            /KeyStoreException/ { keystore = 1 }
-            /BadPaddingException|AEADBadTagException/ { decrypt = 1 }
-            END { printf "Restart launcher: storage cipher error=%d reset=%d keystore error=%d decryption error=%d\n", cipher, reset, keystore, decrypt }
-          '
-          exit "$status"
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: virtual-restart-android-log
-          path: ${{ runner.temp }}/restart-emulator.log
