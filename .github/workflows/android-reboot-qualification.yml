@@ -53,6 +53,12 @@ jobs:
           adb -s emulator-5554 shell "run-as $app mkdir -p files && run-as $app sh -c 'echo $RUN_ID > $data_marker'"
           flutter drive --debug -d emulator-5554 --driver=integration_test/support/benchmark_driver.dart --target=integration_test/restart_test.dart --dart-define=TRUE_TIME_RESTART_RUN_ID="$RUN_ID" --dart-define=TRUE_TIME_RESTART_PHASE=same-boot
           verify_app_data same-boot
+          store_file="shared_prefs/dev.pschkllr.flutter_true_time.qualification.$RUN_ID.true_time.xml"
+          store_fingerprint() {
+            adb -s emulator-5554 shell run-as "$app" sha256sum "$store_file" 2>/dev/null | awk '{print $1}'
+          }
+          previous_store=$(store_fingerprint)
+          test -n "$previous_store"
           seed_us=$(sed -n 's/.*Seed elapsed microseconds: \([0-9][0-9]*\).*/\1/p' "$RUNNER_TEMP/restart-seed.log" | tail -n 1)
           test -n "$seed_us"
           previous_boot=$(adb -s emulator-5554 shell cat /proc/sys/kernel/random/boot_id | tr -d '\r')
@@ -67,9 +73,17 @@ jobs:
           test "$boot" != "$previous_boot"
           test "$ready" = 1
           adb -s emulator-5554 shell input keyevent 82
-          timeout 120 bash -c 'until [[ "$(adb -s emulator-5554 shell cmd user is-user-unlocked 0 | tr -d "\r")" == true ]]; do sleep 2; done'
+          timeout 120 bash -c 'until [[ "$(adb -s emulator-5554 shell am get-started-user-state 0 | tr -d "\r")" == RUNNING_UNLOCKED ]]; do sleep 2; done'
           echo 'Restart launcher: reboot completed and Android user unlocked'
           verify_app_data after-reboot
+          current_store=$(store_fingerprint || true)
+          if [[ -z "$current_store" ]]; then
+            echo 'Restart launcher: encrypted preferences missing before changed-boot launch'
+          elif [[ "$current_store" == "$previous_store" ]]; then
+            echo 'Restart launcher: encrypted preferences unchanged before changed-boot launch'
+          else
+            echo 'Restart launcher: encrypted preferences changed before changed-boot launch'
+          fi
           target_seconds=$((seed_us / 1000000 + 3))
           elapsed_seconds=$(adb -s emulator-5554 shell cat /proc/uptime | cut -d . -f 1)
           if ((elapsed_seconds < target_seconds)); then sleep "$((target_seconds - elapsed_seconds))"; fi
