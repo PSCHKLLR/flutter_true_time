@@ -991,8 +991,11 @@
       "note": "Source changed; fresh qualification evidence required."
     },
     "owner_archive_approval": {
-      "status": "blocked",
-      "note": "Source changed; fresh qualification evidence required."
+      "status": "passed",
+      "note": "Owner approved the exact 3.0.0 publication candidate and waived physical lifecycle qualification for this release.",
+      "evidence": "docs/evidence/3.0.0-owner-archive-approval.json",
+      "sha256": "5cd3c1eb7fa2d5baccb8d199a3041260e888dec23757417f4faba08badeb78a2",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "read_performance": {
       "status": "pending",
