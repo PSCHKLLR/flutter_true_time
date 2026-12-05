@@ -1,0 +1,432 @@
+{
+  "version": "3.0.0",
+  "sourceCommit": "fcb583ca24cb27ac89eb59e3731f3498e06e593e",
+  "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47502974938",
+  "providers": [
+    "httpbin.org",
+    "httpbingo.org"
+  ],
+  "runs": [
+    {
+      "flutter": "3.41.0",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47502974938/job/145620916708",
+      "ready": {
+        "availability": "ready",
+        "syncing": false,
+        "error": null,
+        "utc": "2026-12-05T09:14:22.325350Z",
+        "groups": [
+          "httpbin-org",
+          "httpbingo-org"
+        ],
+        "restored": false
+      },
+      "offline": {
+        "availability": "unavailable",
+        "syncing": false,
+        "error": "noConsensus",
+        "utc": null,
+        "groups": null,
+        "restored": null
+      },
+      "failures": [
+        {
+          "label": "Date hidden by CORS",
+          "accepted": false,
+          "code": "invalidDate",
+          "elapsedMs": 4
+        },
+        {
+          "label": "CORS origin denied",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 30
+        },
+        {
+          "label": "nonzero Age",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 37
+        },
+        {
+          "label": "redirect",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 40
+        },
+        {
+          "label": "cancellation",
+          "accepted": false,
+          "code": "cancelled",
+          "elapsedMs": 301
+        },
+        {
+          "label": "Age missing",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 35
+        },
+        {
+          "label": "Age hidden by CORS",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 35
+        }
+      ],
+      "transportAbort": {
+        "started": true,
+        "aborted": true
+      },
+      "savedBeforeReload": true,
+      "savedAfterReload": true,
+      "network": [
+        {
+          "host": "httpbin.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:22 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:46005",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        },
+        {
+          "host": "httpbingo.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:22 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:46005",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        }
+      ]
+    },
+    {
+      "flutter": "3.41.0",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47502974938/job/145620916708",
+      "ready": {
+        "availability": "ready",
+        "syncing": false,
+        "error": null,
+        "utc": "2026-12-05T09:14:24.296950Z",
+        "groups": [
+          "httpbin-org",
+          "httpbingo-org"
+        ],
+        "restored": false
+      },
+      "offline": {
+        "availability": "unavailable",
+        "syncing": false,
+        "error": "noConsensus",
+        "utc": null,
+        "groups": null,
+        "restored": null
+      },
+      "failures": [
+        {
+          "label": "Date hidden by CORS",
+          "accepted": false,
+          "code": "invalidDate",
+          "elapsedMs": 3
+        },
+        {
+          "label": "CORS origin denied",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 22
+        },
+        {
+          "label": "nonzero Age",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 39
+        },
+        {
+          "label": "redirect",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 36
+        },
+        {
+          "label": "cancellation",
+          "accepted": false,
+          "code": "cancelled",
+          "elapsedMs": 300
+        },
+        {
+          "label": "Age missing",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 36
+        },
+        {
+          "label": "Age hidden by CORS",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 35
+        }
+      ],
+      "transportAbort": {
+        "started": true,
+        "aborted": true
+      },
+      "savedBeforeReload": true,
+      "savedAfterReload": true,
+      "network": [
+        {
+          "host": "httpbin.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:24 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:43775",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        },
+        {
+          "host": "httpbingo.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:24 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:43775",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        }
+      ]
+    },
+    {
+      "flutter": "3.47.9",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47502974938/job/145620916967",
+      "ready": {
+        "availability": "ready",
+        "syncing": false,
+        "error": null,
+        "utc": "2026-12-05T09:14:14.309299Z",
+        "groups": [
+          "httpbin-org",
+          "httpbingo-org"
+        ],
+        "restored": false
+      },
+      "offline": {
+        "availability": "unavailable",
+        "syncing": false,
+        "error": "noConsensus",
+        "utc": null,
+        "groups": null,
+        "restored": null
+      },
+      "failures": [
+        {
+          "label": "Date hidden by CORS",
+          "accepted": false,
+          "code": "invalidDate",
+          "elapsedMs": 72
+        },
+        {
+          "label": "CORS origin denied",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 322
+        },
+        {
+          "label": "nonzero Age",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 66
+        },
+        {
+          "label": "redirect",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 65
+        },
+        {
+          "label": "cancellation",
+          "accepted": false,
+          "code": "cancelled",
+          "elapsedMs": 300
+        },
+        {
+          "label": "Age missing",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 68
+        },
+        {
+          "label": "Age hidden by CORS",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 62
+        }
+      ],
+      "transportAbort": {
+        "started": true,
+        "aborted": true
+      },
+      "savedBeforeReload": true,
+      "savedAfterReload": true,
+      "network": [
+        {
+          "host": "httpbin.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:14 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:43353",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        },
+        {
+          "host": "httpbingo.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:14 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:43353",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        }
+      ]
+    },
+    {
+      "flutter": "3.47.9",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47502974938/job/145620916967",
+      "ready": {
+        "availability": "ready",
+        "syncing": false,
+        "error": null,
+        "utc": "2026-12-05T09:14:17.260500Z",
+        "groups": [
+          "httpbin-org",
+          "httpbingo-org"
+        ],
+        "restored": false
+      },
+      "offline": {
+        "availability": "unavailable",
+        "syncing": false,
+        "error": "noConsensus",
+        "utc": null,
+        "groups": null,
+        "restored": null
+      },
+      "failures": [
+        {
+          "label": "Date hidden by CORS",
+          "accepted": false,
+          "code": "invalidDate",
+          "elapsedMs": 68
+        },
+        {
+          "label": "CORS origin denied",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 99
+        },
+        {
+          "label": "nonzero Age",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 66
+        },
+        {
+          "label": "redirect",
+          "accepted": false,
+          "code": "httpTransport",
+          "elapsedMs": 68
+        },
+        {
+          "label": "cancellation",
+          "accepted": false,
+          "code": "cancelled",
+          "elapsedMs": 300
+        },
+        {
+          "label": "Age missing",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 64
+        },
+        {
+          "label": "Age hidden by CORS",
+          "accepted": false,
+          "code": "cachedResponse",
+          "elapsedMs": 66
+        }
+      ],
+      "transportAbort": {
+        "started": true,
+        "aborted": true
+      },
+      "savedBeforeReload": true,
+      "savedAfterReload": true,
+      "network": [
+        {
+          "host": "httpbin.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:17 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:42577",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        },
+        {
+          "host": "httpbingo.org",
+          "path": "/response-headers",
+          "method": "HEAD",
+          "status": 200,
+          "tls": "TLS 1.3",
+          "headers": {
+            "date": "Sat, 05 Dec 2026 09:14:17 GMT",
+            "cache-control": "no-store",
+            "age": "0",
+            "access-control-allow-origin": "http://127.0.0.1:42577",
+            "access-control-expose-headers": "Date, Cache-Control, Age"
+          }
+        }
+      ]
+    }
+  ]
+}

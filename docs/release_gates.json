@@ -924,13 +924,16 @@
       "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "web_js_wasm_browser": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified live HTTPS and offline reload in Chrome JavaScript and Wasm on both pinned Flutter SDKs.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-web-live.json",
         "sha256": "faccde24058dc9d7284ca96ebcacb88f92a0afc7b9eebbe78c20c71655bf9137",
         "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-web-live.json",
+      "sha256": "324f80cdeff309f277344ddc311e90760df75e4e4876da90b85a50131643b995",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "physical_lifecycle": {
       "status": "pending",
@@ -978,13 +981,16 @@
       }
     },
     "name_availability": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified the existing package identity and exact version availability against pub.dev.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-name-availability.json",
         "sha256": "afbc77a67da8e18916563cfb9ad14793cf28f787b66109aec9b4b25cef442e9f",
         "sourceDigest": "e023d652ff6c1b62d240b784ab2b8c38b173306c7d96df11f01dafef5440d1f2"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-registry-availability.json",
+      "sha256": "087397315771c4221c28006290f21e9b303771eb300aaef2d3d6b7392b965096",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "archive_consumer": {
       "status": "blocked",
