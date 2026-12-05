@@ -1,0 +1,79 @@
+{
+  "version": "3.0.0",
+  "sourceCommit": "085f3874a984e9ca6e6db50f0f7527e307f7317c",
+  "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2",
+  "scope": "Partial release qualification. This record does not change a gate's release status.",
+  "virtualAndHostPerformance": {
+    "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47521931211",
+    "flutter": "3.47.9",
+    "coverage": [
+      {
+        "environment": "Ubuntu and macOS hosted",
+        "mode": "Dart AOT latency and GC",
+        "jobs": [
+          145679978034,
+          145679978160
+        ],
+        "artifacts": [
+          15933382029,
+          15933007981
+        ]
+      },
+      {
+        "environment": "Android API 35 virtual device and iOS simulator",
+        "mode": "Debug execution of the native clock fixture",
+        "jobs": [
+          145679977782,
+          145679977995
+        ],
+        "artifacts": [
+          15933368899,
+          15932839171
+        ]
+      }
+    ],
+    "windowsHostSmoke": {
+      "mode": "Dart 3.14.0 Windows x64 AOT",
+      "clock": "windows.qpc.us.v1",
+      "warmupReads": 10000,
+      "batches": 25,
+      "readsPerBatch": 10000,
+      "nowMedianUs": 0.329,
+      "nowP95Us": 0.5,
+      "readMedianUs": 0.37,
+      "readP95Us": 0.498
+    },
+    "remaining": "Representative mobile release-mode timing and allocation evidence, and fresh browser performance measurements."
+  },
+  "nativePersistence": {
+    "sameBootRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47521931211",
+    "sameBootJobs": {
+      "android": 145679977977,
+      "linux": 145679978118
+    },
+    "followUpRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47522604199",
+    "linux": {
+      "job": 145682063974,
+      "result": "Seeded and restored across processes, rejected restoration with an unavailable keyring, then restored the same anchor once keyring access returned."
+    },
+    "android": {
+      "job": 145682064057,
+      "sameBoot": "passed",
+      "changedBoot": "Fixture failed before the changed-boot rejection assertion because the saved seed could not be read after emulator reboot.",
+      "diagnostic": "Bad state: Missing seed for this qualification run"
+    },
+    "remaining": [
+      "Investigate Android seed loss after reboot",
+      "Android backup/restore evidence",
+      "Linux changed-boot and Apple/Windows restart behavior on the current release"
+    ]
+  },
+  "dependencyProvenance": {
+    "checkedCatalogedNoticeFiles": 112,
+    "noticeHashMismatches": 0,
+    "pinnedUpstreamCommit": "b6173c0eb54ce5946e10115b26b2b40296d37862",
+    "upstreamLicenseSha256": "03cefa9d3041362776626ffb43166cb2ba82c9dec8713bb2b02f96ff00d90005",
+    "upstreamNoticeSha256": "48c9d56444388782f82bb871a5ba0f9ed65e24f1a149794459fc0db4c9e9259c",
+    "remaining": "Review the current native artifacts and dependency redistribution obligations."
+  }
+}
