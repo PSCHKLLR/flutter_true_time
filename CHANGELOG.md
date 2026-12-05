@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Exclude sources with unsupported projected uncertainty from consensus and report their failures without rejecting a healthy independent quorum (#49).
 - Contain injected scheduler cancellation failures so synchronization, lifecycle transitions, and disposal can complete (#51).
 
 ## 2.0.7

@@ -14,6 +14,10 @@ Consensus scaling, source-count validation, starved-timer deadline handling, and
 
 Checked uncertainty arithmetic and exact consensus intervals share a portable maximum of 2^53 - 1 microseconds. Overflow, drift, restore, and scheduler-registration regressions run in the core lanes and Chrome on both pinned SDKs. Native ownership tests also cover synchronous receive failure, original stack propagation, and cancellation races. These checks do not add platform or physical-device qualification; see the [uncertainty contract](SPECIFICATION.md#anchor-and-uncertainty) and [scheduling failure behavior](SPECIFICATION.md#lifecycle-and-diagnostics).
 
+Source-specific projection overflow is isolated in the shared Dart consensus
+path. An invalid common reference or an insufficient healthy quorum still
+fails synchronization.
+
 Cancellation failures from injected refresh, diagnostic, and expiry tasks
 are contained in the shared engine. Stale callbacks cannot resume cancelled
 maintenance, and disposal still releases pending work.
