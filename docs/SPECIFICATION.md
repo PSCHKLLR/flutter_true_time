@@ -76,6 +76,11 @@ If an injected scheduler throws while registering refresh/retry or diagnostic po
 
 ## Foreground availability expiry
 
+If a scheduled task throws during cancellation, the engine releases its
+ownership and ignores stale callbacks. While the engine is open, it emits
+`schedulingFailed` with the task purpose. Disposal attempts each cancellation
+and closes the event stream so pending readiness and sync calls can settle.
+
 For a live or restored ready anchor, a separate task on the injected `TimeScheduler` publishes `availabilityChanged` when deterministic anchor-age or drift uncertainty exceeds policy, even with `autoRefresh: false` and no external reads. Equality remains ready: the scheduled crossing is the first invalid integer microsecond, using the same ceil-rounded drift and latest sampled clock-error bound as reads. Early callbacks rearm; delayed callbacks resample current monotonic time and emit only changed availability. Delays longer than one day use one-day checkpoints to stay within browser/native timer limits. Refresh and diagnostic tasks remain independent.
 
 New anchors and changed sampled error bounds recompute expiry; repeated reads with the same anchor/error reuse one task. Continuity loss, suspension, and disposal cancel expiry and make old callbacks inert. Continuous anchors can remain readable while suspended, but background event delivery is not guaranteed; resume immediately resamples before starting fresh synchronization. Session-only suspension still invalidates continuity. OS timer suspension can delay delivery until the event loop resumes.

@@ -22,7 +22,135 @@ class TestWall implements WallClockReader {
       WallClockSample(DateTime.utc(2026), Duration.zero, 'UTC');
 }
 
+class _ThrowingCancellationScheduler implements TimeScheduler {
+  final tasks = <_ThrowingTask>[];
+
+  @override
+  ScheduledTask schedule(Duration delay, void Function() callback) {
+    final task = _ThrowingTask(callback);
+    tasks.add(task);
+    return task;
+  }
+}
+
+class _ThrowingTask implements ScheduledTask {
+  _ThrowingTask(this.callback);
+
+  final void Function() callback;
+  int cancellations = 0;
+
+  @override
+  void cancel() {
+    cancellations++;
+    callback();
+    throw StateError('cancellation unavailable');
+  }
+}
+
 void main() {
+  test(
+    'disposal attempts every task and closes events if cancels throw',
+    () async {
+      final scheduler = _ThrowingCancellationScheduler();
+      final engine = TrueTimeEngine(
+        sources: [FakeSource('a', 'a'), FakeSource('b', 'b')],
+        clock: FakeClock(),
+        scheduler: scheduler,
+        wallClock: TestWall(),
+      );
+      addTearDown(engine.dispose);
+      final eventsClosed = engine.events.drain<void>();
+      await engine.initialize();
+      expect((await engine.sync()).success, isTrue);
+      expect(scheduler.tasks, hasLength(3));
+      await engine.dispose();
+      await engine.dispose();
+      await eventsClosed.timeout(const Duration(seconds: 2));
+      expect(scheduler.tasks.map((task) => task.cancellations), [1, 1, 1]);
+      for (final task in scheduler.tasks) {
+        task.callback();
+      }
+      expect(scheduler.tasks, hasLength(3));
+    },
+  );
+
+  test(
+    'disposal settles active synchronization and pending readiness',
+    () async {
+      final scheduler = _ThrowingCancellationScheduler();
+      final gate = Completer<void>();
+      final engine = TrueTimeEngine(
+        sources: [FakeSource('a', 'a')..gate = gate, FakeSource('b', 'b')],
+        clock: FakeClock(),
+        scheduler: scheduler,
+        wallClock: TestWall(),
+      );
+      addTearDown(engine.dispose);
+      final eventsClosed = engine.events.drain<void>();
+      await engine.initialize();
+      final active = engine.sync();
+      final waiting = expectLater(
+        engine.waitUntilReady(),
+        throwsA(isA<TrueTimeException>()),
+      );
+      await engine.dispose();
+      expect(
+        (await active.timeout(const Duration(seconds: 2))).success,
+        isFalse,
+      );
+      await waiting.timeout(const Duration(seconds: 2));
+      await eventsClosed.timeout(const Duration(seconds: 2));
+      expect(scheduler.tasks.single.cancellations, 1);
+      gate.complete();
+    },
+  );
+
+  test(
+    'manual sync and resume ignore stale callbacks after cancellation fails',
+    () async {
+      final scheduler = _ThrowingCancellationScheduler();
+      final a = FakeSource('a', 'a');
+      final engine = TrueTimeEngine(
+        sources: [a, FakeSource('b', 'b')],
+        clock: FakeClock(),
+        scheduler: scheduler,
+        wallClock: TestWall(),
+      );
+      addTearDown(engine.dispose);
+      final events = <TimeEvent>[];
+      final subscription = engine.events.listen(events.add);
+      addTearDown(subscription.cancel);
+      await engine.initialize();
+      expect((await engine.sync()).success, isTrue);
+      final originalTasks = scheduler.tasks.toList();
+      expect((await engine.forceResync()).success, isTrue);
+      engine.suspend();
+      engine.resume();
+      expect((await engine.forceResync()).success, isTrue);
+      final calls = a.calls;
+      final taskCount = scheduler.tasks.length;
+      for (final task in originalTasks) {
+        task.callback();
+      }
+      await Future<void>.delayed(Duration.zero);
+      expect(a.calls, calls);
+      expect(scheduler.tasks, hasLength(taskCount));
+      expect(engine.isTrusted, isTrue);
+      for (final purpose in [
+        'Availability expiry',
+        'Automatic refresh',
+        'Diagnostic poll',
+      ]) {
+        expect(
+          events
+              .where((event) => event.kind == TimeEventKind.schedulingFailed)
+              .map((event) => event.detail),
+          contains('$purpose cancellation failed'),
+        );
+      }
+    },
+  );
+
   for (final success in [false, true]) {
     test(
       'scheduler failure preserves network success=$success and settles callers',

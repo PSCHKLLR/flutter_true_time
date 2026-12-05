@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Exclude sources with unsupported projected uncertainty from consensus and report their failures without rejecting a healthy independent quorum (#49).
+- Contain injected scheduler cancellation failures so synchronization, lifecycle transitions, and disposal can complete (#51).
 
 - **Breaking:** Use opaque HTTPS source IDs and sanitize transport diagnostics. Existing HTTPS anchor evidence requires a fresh sync after upgrade (#59).
 
