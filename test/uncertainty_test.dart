@@ -1,11 +1,40 @@
 import 'package:flutter_true_time/core.dart';
 import 'package:test/test.dart';
+
 import 'helpers.dart';
 
 const maximumErrorUs = 9007199254740991;
 final uncertain = throwsA(
   isA<TrueTimeException>().having((error) => error.code, 'code', 'uncertain'),
 );
+
+class _MaximumPairingUncertaintySource extends FakeSource {
+  _MaximumPairingUncertaintySource()
+    : super('wide', 'wide', width: const Duration(microseconds: 1));
+
+  @override
+  Future<TimeSample> query(
+    MonotonicClock clock,
+    Duration timeout, {
+    CancellationSignal? cancellation,
+  }) async {
+    final sample = await super.query(
+      clock,
+      timeout,
+      cancellation: cancellation,
+    );
+    return TimeSample(
+      utc: sample.utc,
+      at: ClockSnapshot(
+        sample.at.elapsed,
+        sample.at.sessionId,
+        uncertainty: TrueTimeConfig.maximumUncertainty,
+      ),
+      uncertainty: sample.uncertainty,
+      endpointIdentity: sample.endpointIdentity,
+    );
+  }
+}
 
 void main() {
   late FakeClock clock;
@@ -136,6 +165,55 @@ void main() {
       DateTime.utc(2026, 11, 11).add(const Duration(microseconds: 1)),
     );
   });
+
+  for (final badFirst in [true, false]) {
+    test(
+      'unsupported interval cannot exclude a healthy alias (first: $badFirst)',
+      () async {
+        final alias = FakeSource('alias', 'a')..resolvedIdentity = 'shared';
+        final bad = _MaximumPairingUncertaintySource()
+          ..resolvedIdentity = 'shared';
+        final other = FakeSource('b', 'b');
+        final current = TrueTimeEngine(
+          sources: [if (badFirst) bad, alias, other, if (!badFirst) bad],
+          clock: clock,
+          config: const TrueTimeConfig(maxConcurrentSources: 1),
+          autoRefresh: false,
+        );
+        addTearDown(current.dispose);
+        final outcome = await current.sync();
+        expect(outcome.success, isTrue);
+        expect(outcome.failures, {'wide': contains('uncertain')});
+        expect(current.read().sourceIds, ['alias', 'b']);
+      },
+    );
+  }
+
+  test(
+    'an insufficient healthy refresh quorum preserves the previous anchor',
+    () async {
+      final other = FakeSource('b', 'b');
+      final current = TrueTimeEngine(
+        sources: [
+          FakeSource('a', 'a'),
+          other,
+          _MaximumPairingUncertaintySource(),
+        ],
+        clock: clock,
+        autoRefresh: false,
+      );
+      addTearDown(current.dispose);
+      expect((await current.sync()).success, isTrue);
+      final previous = current.read();
+      other.error = StateError('offline');
+      final outcome = await current.forceResync();
+      expect(outcome.success, isFalse);
+      expect(outcome.error?.code, 'noConsensus');
+      expect(outcome.failures['wide'], contains('uncertain'));
+      expect(current.read().utc, previous.utc);
+      expect(current.read().sourceIds, previous.sourceIds);
+    },
+  );
 
   test('oversized local uncertainty cannot create a live anchor', () async {
     clock.samplingError = const Duration(microseconds: maximumErrorUs);
