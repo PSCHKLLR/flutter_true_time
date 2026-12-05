@@ -1,0 +1,15 @@
+{
+  "version": "3.0.0",
+  "candidateDigest": "fbdb110e69a571336ceca4cd50d6aad75010fb3e82652ef4a858c18b2ce34922",
+  "sourceCommit": "f46c2acd6db886a47796e1245048f8d2408712c5",
+  "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2",
+  "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47495394983",
+  "approval": "The maintainer approved publication of flutter_true_time 3.0.0 and explicitly directed that physical-device testing be dropped in the 5 December 2026 release conversation (Malaysia time).",
+  "publicationException": {
+    "version": "3.0.0",
+    "approvalReference": "https://github.com/PSCHKLLR/flutter_true_time/pull/75",
+    "waivedGates": [
+      "physical_lifecycle"
+    ]
+  }
+}
