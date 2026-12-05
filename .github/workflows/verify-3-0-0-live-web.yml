@@ -1,0 +1,60 @@
+name: Verify 3.0.0 live Web qualification
+on:
+  pull_request:
+    paths: ['.github/workflows/verify-3-0-0-live-web.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ['3.41.0', '3.47.9']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fcb583ca24cb27ac89eb59e3731f3498e06e593e
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ matrix.flutter }}
+      - name: Prepare existing live fixtures for Chrome and TrueTime 3.0.0
+        run: |
+          flutter pub get
+          mkdir -p example/.dart_tool
+          sed 's/TrustedTime/TrueTime/g' docs/evidence/web-live-fixture.dart.txt > example/.dart_tool/qualification_live.dart
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urlencode
+          source = Path('docs/evidence/web-live-driver.mjs').read_text()
+          source = source.replace("C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome").replace("'--headless=new',", "'--headless=new', '--no-sandbox',")
+          before = "    const transportAbort = await evaluate('globalThis.qualificationAbort');"
+          additions = '''    failures.push(await probe('Age missing', probeUrl('httpbingo.org', {'Cache-Control':'no-store', 'Access-Control-Expose-Headers':'Date, Cache-Control, Age'})));
+              failures.push(await probe('Age hidden by CORS', probeUrl('httpbingo.org', {'Cache-Control':'no-store', 'Access-Control-Expose-Headers':'Date, Cache-Control', 'Age':'0'})));
+              if (failures[5].code !== 'cachedResponse' || failures[6].code !== 'cachedResponse') throw Error(`Unexpected Age rejection: ${JSON.stringify(failures)}`);
+          '''
+          assert before in source
+          Path('example/.dart_tool/web-live-driver.mjs').write_text(source.replace(before, additions + before))
+          params = urlencode({'Cache-Control': 'no-store', 'Access-Control-Expose-Headers': 'Date, Cache-Control, Age', 'Age': '0'})
+          Path('example/.dart_tool/live-defines.json').write_text(json.dumps({
+              'TRUE_TIME_HTTPS_A': 'https://httpbin.org/response-headers?' + params,
+              'TRUE_TIME_HTTPS_B': 'https://httpbingo.org/response-headers?' + params,
+              'TRUE_TIME_PROVIDER_A': 'httpbin-org', 'TRUE_TIME_PROVIDER_B': 'httpbingo-org',
+          }))
+          PY
+      - name: Build and verify JavaScript and WebAssembly in Chrome
+        working-directory: example
+        run: |
+          set -o pipefail
+          lane="$RUNNER_TEMP/${{ matrix.flutter }}"
+          flutter build web --release --no-pub --no-web-resources-cdn --target .dart_tool/qualification_live.dart --dart-define-from-file=.dart_tool/live-defines.json --output "$lane/js"
+          flutter build web --release --wasm --no-pub --no-web-resources-cdn --target .dart_tool/qualification_live.dart --dart-define-from-file=.dart_tool/live-defines.json --output "$lane/wasm"
+          node .dart_tool/web-live-driver.mjs "$lane/js" "$lane/wasm" | tee "$RUNNER_TEMP/web-live.json"
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: live-web-${{ matrix.flutter }}
+          path: ${{ runner.temp }}/web-live.json
