@@ -1,0 +1,23 @@
+{
+  "version": "3.0.0",
+  "checkedDate": "2026-12-05",
+  "sourceCommit": "cd9fb1d29eee9b35fe353c765bfb2cb86210b986",
+  "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2",
+  "repository": "https://github.com/PSCHKLLR/flutter_true_time",
+  "maintainer": {
+    "account": "PSCHKLLR",
+    "verifiedRepositoryPermission": "admin"
+  },
+  "privateVulnerabilityReporting": {
+    "enabled": true,
+    "settings": "https://github.com/PSCHKLLR/flutter_true_time/settings/security_analysis"
+  },
+  "pubDev": {
+    "administration": "https://pub.dev/packages/flutter_true_time/admin",
+    "uploaderAccessVerified": true,
+    "githubActionsEnabled": true,
+    "repository": "PSCHKLLR/flutter_true_time",
+    "tagPattern": "v{{version}}",
+    "pushEventsEnabled": true
+  }
+}

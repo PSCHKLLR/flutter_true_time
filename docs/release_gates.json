@@ -972,13 +972,16 @@
       }
     },
     "owned_repository_security": {
-      "status": "blocked",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified repository administration, enabled GitHub private vulnerability reporting, and verified the pub.dev GitHub Actions publisher.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-qualification.json",
         "sha256": "ae7852f900838323a2f57618c51d72ecfdcff5607c1ccfcf5dc186808bbe188e",
         "sourceDigest": "ef242f7236cb364bbe5c6967228a1ea898776e3639ef46d272f6215f8c988246"
-      }
+      },
+      "evidence": "docs/evidence/3.0.0-repository-security.json",
+      "sha256": "a77ad54646e1bb32a0e43c97822b55b31f7c5306fb02e7f4629c1ca56341501d",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "name_availability": {
       "status": "passed",
@@ -993,8 +996,11 @@
       "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "archive_consumer": {
-      "status": "blocked",
-      "note": "Source changed; fresh qualification evidence required."
+      "status": "passed",
+      "note": "Validated the hash-verified Pub-selected package in clean consumers across all six advertised platforms.",
+      "evidence": "docs/evidence/3.0.0-archive-consumers.json",
+      "sha256": "92c542038a5c37a2764087768e4afba045d55190ada4ecd946de44ccf66ae367",
+      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
     },
     "owner_archive_approval": {
       "status": "passed",
