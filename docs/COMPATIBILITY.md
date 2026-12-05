@@ -18,6 +18,10 @@ Source-specific projection overflow is isolated in the shared Dart consensus
 path. An invalid common reference or an insufficient healthy quorum still
 fails synchronization.
 
+Cancellation failures from injected refresh, diagnostic, and expiry tasks
+are contained in the shared engine. Stale callbacks cannot resume cancelled
+maintenance, and disposal still releases pending work.
+
 Persisted sequences use the same bounded exact integer range on native and JavaScript targets. The sequence regressions run in the core SDK/OS lanes and in Chrome on both pinned SDKs. Older version-2 records above `AnchorRecord.maxSequence` are rejected and require fresh synchronization; see the [persistence contract](SPECIFICATION.md#persistence-and-restart-policy).
 
 The bounded persistence queue is shared Dart code on all platforms. Core and Chrome lanes on both pinned SDKs cover stalled-backend coalescing, explicit superseded-call failures, load barriers, snapshots, shared engines, and late-failure ownership. These injected-backend tests do not establish physical storage or cross-process qualification.
