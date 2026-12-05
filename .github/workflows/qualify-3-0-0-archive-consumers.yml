@@ -1,0 +1,151 @@
+name: Qualify clean 3.0.0 archive consumers
+on:
+  pull_request:
+    paths: ['.github/workflows/qualify-3-0-0-archive-consumers.yml']
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cd9fb1d29eee9b35fe353c765bfb2cb86210b986
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.47.9'
+      - name: Select and verify the approved archive bytes
+        run: |
+          set -euo pipefail
+          test "$(grep -xc 'publish_to: none' pubspec.yaml)" = 1
+          sed -i '/^publish_to: none$/d' pubspec.yaml
+          git add -- pubspec.yaml
+          git -c user.name='Qualification' -c user.email='qualification@localhost' commit -m 'Prepare isolated archive selection'
+          dart pub get --example
+          dart run tool/release_check.dart --candidate-manifest > "$RUNNER_TEMP/manifest.json"
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json, os, zipfile
+          from pathlib import Path
+          temp = Path(os.environ['RUNNER_TEMP'])
+          manifest_path = temp / 'manifest.json'
+          manifest = json.loads(manifest_path.read_text())
+          expected = 'fbdb110e69a571336ceca4cd50d6aad75010fb3e82652ef4a858c18b2ce34922'
+          assert manifest['dartVersion'] == '3.13.7'
+          assert manifest['candidateDigest'] == expected
+          assert len(manifest['files']) == 184
+          with zipfile.ZipFile(temp / 'candidate.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+              archive.write(manifest_path, 'manifest.json')
+              for item, digest in manifest['files'].items():
+                  raw = Path(item).read_bytes()
+                  assert sha256(raw).hexdigest() == digest, item
+                  archive.writestr('package/' + item, raw)
+          print(f'Verified 184 candidate files: {expected}')
+          PY
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: approved-3.0.0-candidate
+          path: ${{ runner.temp }}/candidate.zip
+  consumer:
+    needs: select
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+        flutter: ['3.41.0', '3.47.9']
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cd9fb1d29eee9b35fe353c765bfb2cb86210b986
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-3.0.0-candidate
+          path: ${{ runner.temp }}
+      - uses: actions/setup-java@v6.2.0
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ matrix.flutter }}
+      - name: Verify every file and prepare an isolated consumer
+        run: |
+          python - <<'PY'
+          from hashlib import sha256
+          import json, os, shutil, zipfile
+          from pathlib import Path
+          temp = Path(os.environ['RUNNER_TEMP'])
+          root = temp / 'archive-input'
+          root.mkdir()
+          with zipfile.ZipFile(temp / 'candidate.zip') as archive:
+              manifest = json.loads(archive.read('manifest.json'))
+              files = manifest['files']
+              expected = 'fbdb110e69a571336ceca4cd50d6aad75010fb3e82652ef4a858c18b2ce34922'
+              assert sha256(json.dumps(files, separators=(',', ':'), sort_keys=True, ensure_ascii=False).encode()).hexdigest() == expected
+              assert set(archive.namelist()) == {'manifest.json', *('package/' + path for path in files)}
+              for path, digest in files.items():
+                  relative = Path(path)
+                  assert not relative.is_absolute() and '..' not in relative.parts
+                  data = archive.read('package/' + path)
+                  assert sha256(data).hexdigest() == digest, path
+                  target = root / 'package' / path
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+          consumer = root / 'example'
+          shutil.copytree(root / 'package' / 'example', consumer)
+          pubspec = consumer / 'pubspec.yaml'
+          value = pubspec.read_text()
+          assert value.count('    path: ../\n') == 1
+          pubspec.write_text(value.replace('    path: ../\n', '    path: ../package\n'))
+          print(f'Consumer uses only the verified 3.0.0 candidate: {expected}')
+          PY
+      - name: Configure Linux and Android build requirements
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}/archive-input
+        env:
+          FLUTTER_VERSION: ${{ matrix.flutter }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;28.2.13676358'
+          flutter config --jdk-dir "$JAVA_HOME"
+          lane=baseline
+          if [[ "$FLUTTER_VERSION" != 3.41.0 ]]; then lane=current; fi
+          dart "$GITHUB_WORKSPACE/tool/configure_android.dart" "$lane"
+      - name: Resolve and test the external consumer
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter pub deps --json > resolved.json
+          python -c "import json; j=json.load(open('resolved.json')); assert any(p['name']=='flutter_true_time' and p['version']=='3.0.0' and p['source']=='path' for p in j['packages'])"
+          flutter test --no-pub --reporter expanded
+      - name: Build Android, Linux, and Web consumers
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/.github/scripts/android_build.py" --logs "$RUNNER_TEMP/archive-apk" -- flutter build apk --release
+          python3 "$GITHUB_WORKSPACE/.github/scripts/android_build.py" --logs "$RUNNER_TEMP/archive-aab" -- flutter build appbundle --release
+          flutter build linux --release
+          flutter build web --release
+          flutter build web --release --wasm
+      - name: Build Windows consumer
+        if: runner.os == 'Windows'
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: flutter build windows --release
+      - name: Build Apple consumers
+        if: runner.os == 'macOS'
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: |
+          set -euo pipefail
+          flutter build ios --simulator --debug
+          flutter build ios --release --no-codesign
+          flutter build macos --release
