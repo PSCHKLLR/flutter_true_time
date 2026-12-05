@@ -1,8 +1,8 @@
 {
   "schema": 2,
-  "version": "2.0.7",
+  "version": "3.0.0",
   "developmentInputs": false,
-  "sourceDigest": "ddeb36acfb6c5115469ff84696b36f77826188e2db450b432e119f84efa353b5",
+  "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -42,7 +42,7 @@
     },
     ".github/workflows/compatibility.yml": {
       "mode": "utf8-lf",
-      "sha256": "b442c6564d5d7c8436dea153068845ea5a22b06e2cfc26ff8cdf949d958d4534"
+      "sha256": "002a42a09ddfe8ae92447d51469c7e5cfdf808ebe15895b6dc3691fdc8c1e0ad"
     },
     ".github/workflows/native-read-validation.yml": {
       "mode": "utf8-lf",
@@ -50,7 +50,7 @@
     },
     ".github/workflows/publish.yml": {
       "mode": "utf8-lf",
-      "sha256": "fdc57894f01fdccdf2dfae87f6f3bc0a5eb4aac67e9dd9e77b7e972dbc1628df"
+      "sha256": "28e745b0f9ea59169fd0f1564ca63306cf53939251b739a77b2a9d5b0721a5cc"
     },
     ".github/workflows/published-package.yml": {
       "mode": "utf8-lf",
@@ -490,7 +490,7 @@
     },
     "example/pubspec.yaml": {
       "mode": "utf8-lf",
-      "sha256": "000238810b71de840531cfe4c2f768f5e7a7ad1518fb123a9430a467cb979400"
+      "sha256": "8174fd0bf2e49c32abc26c26727c3c06f2e6d89e46c02cfa14461995ede375ac"
     },
     "example/test/widget_test.dart": {
       "mode": "utf8-lf",
@@ -622,7 +622,7 @@
     },
     "lib/src/engine.dart": {
       "mode": "utf8-lf",
-      "sha256": "6b1a9ed3cc62893718db9811fa0bc2662cf8cdb472c87d5e95f3596ec7a7286c"
+      "sha256": "15bdce19e6f69c266fc973d360059733f620e084f14a80d0d6d83929d12e3de6"
     },
     "lib/src/epoch_io.dart": {
       "mode": "utf8-lf",
@@ -638,7 +638,7 @@
     },
     "lib/src/facade.dart": {
       "mode": "utf8-lf",
-      "sha256": "7bb327811fbb5dfdf9d1d21338a1ac000d17b4f018f935197292e3e764e18115"
+      "sha256": "580af2e1722eb7392218aece35af003a15ea824d2c3e9cea83d8eb4273dde111"
     },
     "lib/src/models.dart": {
       "mode": "utf8-lf",
@@ -650,7 +650,7 @@
     },
     "lib/src/ntp_io.dart": {
       "mode": "utf8-lf",
-      "sha256": "9c6b97da4ccb415b0cccec45722e9f21200936327fa9124a1d97546464e90b43"
+      "sha256": "00d1e9e496a39bc061a751a6562a137671d7bb9b073527fe2d0f79c2350483c8"
     },
     "lib/src/ntp_stub.dart": {
       "mode": "utf8-lf",
@@ -670,11 +670,11 @@
     },
     "lib/src/sources.dart": {
       "mode": "utf8-lf",
-      "sha256": "f57a4c66b270110394b7072b2bf88675a7e96671ca4922d3fb2e8b5f0fe3c86d"
+      "sha256": "8528a9bd32e5c9a9574c8d17b3a2c072d7b2c24d0032dea7074a9e98fc092844"
     },
     "pubspec.yaml": {
       "mode": "utf8-lf-development-guard",
-      "sha256": "2384d7b2456460e8c226cd1f2778dffe0ee76988b383f8b1c3016da2e32b59c2"
+      "sha256": "993400703894ca12f0b1f0bdd886841ebc03bb93b1931a5fac5204e172cc16e3"
     },
     "test/availability_expiry_test.dart": {
       "mode": "utf8-lf",
@@ -698,7 +698,7 @@
     },
     "test/engine_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "d9801af2e542213c447bc8d69ec2fa947db64451aba0357ab0c18b39012693ca"
+      "sha256": "2d04282ff5f0acdad17e8981601a06c48cbc70acc38b074ff980a47e69cfa77f"
     },
     "test/enhancements_test.dart": {
       "mode": "utf8-lf",
@@ -707,6 +707,10 @@
     "test/epoch_lookup_test.dart": {
       "mode": "utf8-lf",
       "sha256": "ee42d3673c2cf367930bd80b6e0bd906235a1652cfc9831ceb93fc4c43f0748f"
+    },
+    "test/epoch_retry_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "e86129819f82c49bacfbc0e91b0dd46a9220243475db16a9f687976cced0319c"
     },
     "test/first_release_test.dart": {
       "mode": "utf8-lf",
@@ -726,7 +730,7 @@
     },
     "test/native_sources_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "d4e787157f1ea2ef8991e979e14a716a2c889743344a0b7a65601ea1c7cb07c2"
+      "sha256": "8a3d07e92c25d943888c397c088ef413ef40e167599842fd551aa3cddec26c58"
     },
     "test/ntp_ownership_test.dart": {
       "mode": "utf8-lf",
@@ -754,23 +758,23 @@
     },
     "test/release_verification_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "a4692a167e6ce2104d92d3fcaab28edb89242638d533ef97d5e2bd1f332d442b"
+      "sha256": "3d154d4e4d55898a75ab914889e9b0702b1126c7bc5f010fcae080ad7789a5d9"
     },
     "test/scheduler_failure_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "84eec5e5f5e18944d8fd481fa435758f6ebc680f276aa9ab1e627ca798b84d89"
+      "sha256": "7c674052c1518d4ce8229172bbb15e8590631feb59eddd0df833b65098388cd8"
     },
     "test/sources_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "36cf6f5b2ecd0af9707e8005ee3fc4a1a4c6abeb99ee7af8b8dcfb1eebc0fdde"
+      "sha256": "b92bd1f67555309e2fef20f3a9269721d4be23d828a5ef55f11f1141004c0aed"
     },
     "test/startup_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "360a2d56a93df97175120906ce563337c1a7cd419453d9cb0229a28925ff69d2"
+      "sha256": "6fbdda55c1b7b103fc63987ae2d5f83638cfb3c783092489167bbb70ce4e303e"
     },
     "test/uncertainty_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "ebadb2e8a147df847c3cb303323e91cd83c784e220181bb156fe5371d1c6108e"
+      "sha256": "1b4f485f04a3d2013882d29f8dc2d4411e4fa605c35fc766f0e86ffcc6485153"
     },
     "test_flutter/facade_test.dart": {
       "mode": "utf8-lf",
@@ -798,7 +802,7 @@
     },
     "tool/release.dart": {
       "mode": "utf8-lf",
-      "sha256": "f8ed6f446e800a6d2012c532b3cac8bbcd99523f0569463c666651615b4a5b01"
+      "sha256": "d9e89090fc6eeb45d86d6aac1f98a2ccc96ee01e41696725556538e524e74c04"
     },
     "tool/release_check.dart": {
       "mode": "utf8-lf",
@@ -806,7 +810,7 @@
     },
     "tool/release_support.dart": {
       "mode": "utf8-lf",
-      "sha256": "ab285d00f834e57cb574ad16ef5590dfc13fdc12529d492fd39118dc2e8b90d0"
+      "sha256": "124634d8a0db9686809b96568a3fefb3b25e80714ba5ac5425bc14f1c3c26248"
     },
     "tool/source_digest.dart": {
       "mode": "utf8-lf",

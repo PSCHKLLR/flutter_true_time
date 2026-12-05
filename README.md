@@ -9,13 +9,10 @@ This is an independently maintained rebuild of the trusted_time design/API basel
 
 ## Use in a Flutter app
 
-Version 2.0.0 uses the `TrueTime` API. Versions through 1.0.0 use `TrustedTime`, `TrustedTimeEngine`, `TrustedTimeConfig`, and `TrustedTimeException`. See the [migration guide](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/MIGRATION.md) for the breaking rename.
+Install the latest published version from pub.dev.
 
-Add the package to your Flutter app:
-
-```yaml
-dependencies:
-  flutter_true_time: ^2.0.0
+```sh
+flutter pub add flutter_true_time
 ```
 
 ```dart
@@ -44,6 +41,14 @@ Omit persistence for an in-memory clock. Use an application-specific namespace a
 Foreground startup attempts restoration and fresh synchronization concurrently. Fresh readiness does not wait for epoch/storage I/O, and valid restored state can also satisfy readiness early. Initialization completes after its bounded restoration attempt and does not imply readiness; use `waitUntilReady()` for the independent readiness wait.
 
 Native defaults query time.cloudflare.com and ntp.netnod.se (distinct configured provider labels). Network/server policies may prevent consensus. These servers are external services, and the labels do not cryptographically prove operational independence. See [Cloudflare](https://developers.cloudflare.com/time-services/ntp/usage/) and [Netnod](https://www.netnod.se/ntp/connect-to-ntp-servers).
+
+## Upgrading to 3.0.0
+
+- HTTPS source IDs are opaque. Update code that compares or displays the old URL-based IDs.
+- Previously saved HTTPS anchors need one fresh sync after upgrading before offline restoration can resume.
+- For cross-origin Web requests, configure each HTTPS endpoint to send `Age: 0` and expose `Age` through CORS. See [Browser setup](#browser-setup).
+
+If upgrading from 1.x, see the [TrueTime API migration](docs/MIGRATION.md#version-200-truetime-api-rename).
 
 ## Read contract
 
