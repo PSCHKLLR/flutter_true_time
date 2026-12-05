@@ -125,7 +125,7 @@ flutter run -d windows
 
 The Flutter-independent engine is exported from core.dart. Inject MonotonicClock, TimeSource, BootEpochProvider, AnchorStore, TimeScheduler, and WallClockReader for deterministic tests. Custom sources must expose an immutable configurationKey and honor CancellationSignal to release resources promptly.
 
-No NTS authentication, TLS bypass, system-clock modification, untrusted wall-clock fallback, or OS-managed background worker is included. See the [specification, migration guidance, and release procedures](https://github.com/PSCHKLLR/flutter_true_time/tree/main/docs).
+No NTS authentication, TLS bypass, system-clock modification, untrusted wall-clock fallback, or OS-managed background worker is included. See the [threat model](SECURITY.md#threat-model) and the [specification, migration guidance, and release procedures](https://github.com/PSCHKLLR/flutter_true_time/tree/main/docs).
 
 Release tooling lives in the repository. `dart run tool/release.dart patch` previews a version bump. Create a release branch and add `--write` to prepare the four release files, then review, commit, push the branch, and open a PR to main. Pass the required checks, resolve conversations, and merge. After explicit publication authorization, run `dart run tool/release.dart current --publish` from clean, updated main to tag the merged version. See the [release procedure](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/PUBLISHING.md). See the [issue workflow](docs/ISSUE_WORKFLOW.md) for planning, validation, and merging.
 
