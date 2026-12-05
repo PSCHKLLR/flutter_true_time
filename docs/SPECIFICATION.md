@@ -1,4 +1,4 @@
-# flutter_true_time specification - revision 0.3
+# flutter_true_time specification — revision 0.3
 
 Status: implementation specification for 0.1.0-dev.1. Date: 12 November 2026.
 
@@ -34,7 +34,10 @@ waitUntilReady samples one candidate per check and completes normally only with 
 
 If a readiness check fails while sampling the monotonic clock, waitUntilReady completes with that original error and stack trace, including checks triggered by events or initialization completion. The wait subscription is cancelled on success, failure, disposal, or timeout.
 
-Sources return intervals paired to a monotonic reference. Query in bounded concurrency, deduplicate configured and resolved endpoints, require named provider diversity, and select deterministic maximum-support interval consensus. Equally supported disjoint results fail. A provider label is an application assertion, not proof of independence.
+Sources return intervals paired to a monotonic reference. A pairing must be
+within the cycle's monotonic session and at or before the engine's receipt
+snapshot. Pairings beyond receipt are reported as `invalidSample` even if
+elapsed time catches up before consensus. Query in bounded concurrency, deduplicate configured and resolved endpoints, require named provider diversity, and select deterministic maximum-support interval consensus. Equally supported disjoint results fail. A provider label is an application assertion, not proof of independence.
 
 Construction rejects source lists above `TrueTimeEngine.maximumSources` (1,024) with `ArgumentError`; no source is silently dropped. Consensus uses O(n log n) endpoint processing and O(n) retained state, with exact closed-interval boundary and provider-diversity semantics. Collection uses a separate monotonic Stopwatch budget, checked before transport invocation and after a query returns. Results observed at or after the budget expire are rejected even if the deadline Timer has not run. Each worker yields after 32 attempts so queued lifecycle/timer callbacks can run. Already accepted evidence may finalize and queue persistence after expiry; this bounded finalization and at most one synchronous injected callback/check step are deadline overhead. Synchronous application code and platform scheduling cannot be preempted, so the deadline is not a hard real-time return guarantee. No additional storage wait begins after the budget expires.
 

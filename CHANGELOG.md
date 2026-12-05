@@ -10,6 +10,7 @@
 - Continue waiting for a valid NTP reply after discarding invalid datagrams, within the original deadline (#61).
 
 - Add an opt-in `retryBootEpoch()` API to recover boot evidence without discarding healthy live time (#53).
+- Reject time samples whose monotonic pairing is ahead of receipt and identify the source without excluding a healthy alias (#50).
 
 ## 2.0.7
 
