@@ -11,7 +11,8 @@ manifest integrity, the default publication target, metadata, Pub dry runs,
 all strict compatibility builds/tests, registry confirmation, and consumer tests
 still run. Qualification records remain pending or blocked; this exception does
 not claim physical-device qualification or archive approval. Normal candidate
-checks remain strict, and every other version still requires full evidence.
+checks remain strict. The 2.0.7 authorization applies only to that version.
+Any later exception requires [candidate-bound owner approval](#candidate-bound-publication-exceptions).
 
 Version bumps prepare source changes; they do not publish. The README's pub.dev badge shows the latest published package, and the GitHub Release badge links to the latest completed GitHub Release.
 
@@ -135,6 +136,27 @@ The owner waived the physical lifecycle gate for `0.1.0-dev.1` only. Simulator, 
 1. Finish fixes and stage the intended source changes using normal contributor review. Run dart run tool/update_release_manifest.dart. Before staging, --development can capture new files for implementation checks, but the release checker always rejects development mode. No command stages files automatically.
 2. Inputs come from tracked runtime, host, tests, workflow and release-tool sources. UTF-8 text uses LF; binary bytes remain exact. Generated wrappers/registrants are excluded. Every passed gate must reference the same sourceDigest and a hashed file under docs/evidence/. Changing an input requires manifest regeneration and fresh affected qualification evidence. Historical records do not constitute current passes.
 3. Run dart run tool/release_check.dart --technical. This checks all prerequisites except archive-consumer and final-owner approval. Pending/partial/blocked results are failures. Complete the exact SDK/platform/device matrix in COMPATIBILITY.md and DEVICE_QUALIFICATION.md; manually review CI artifacts before recording passes.
+
+### Candidate-bound publication exceptions
+
+For publication, the owner may explicitly authorize selected qualification
+exceptions in the existing hashed `owner_archive_approval` evidence file.
+Keep the fresh `candidateDigest` and include a `publicationException` object:
+
+```json
+{
+  "version": "2.0.8",
+  "approvalReference": "Link to the maintainer's explicit approval",
+  "waivedGates": ["physical_lifecycle"]
+}
+```
+
+Use the exact release version and only the gates the owner approved.
+The owner archive approval gate itself must pass. `--publication` verifies the
+fresh candidate digest before honoring the exception. Other required gates
+still apply, and the exception does not change recorded gate statuses. If the
+candidate version or bytes change, obtain fresh approval. Use the recorded
+approval to distinguish a publication decision from executed qualification.
 
 ## Rights, metadata and accounts
 

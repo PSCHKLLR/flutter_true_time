@@ -466,11 +466,11 @@ void main() {
   test(
     'candidate check requires a fresh exact selection and both approvals',
     () {
-      final manifest = readyManifest();
       put(
         'pubspec.yaml',
-        utf8.encode('name: flutter_true_time\nversion: 0.1.0-dev.1\n'),
+        utf8.encode('name: flutter_true_time\nversion: 2.0.8\n'),
       );
+      final manifest = readyManifest();
       final selected = {...requiredCandidateFiles};
       for (final path in selected.difference({'pubspec.yaml'})) {
         put(path, utf8.encode('$path\n'));
@@ -485,8 +485,13 @@ void main() {
         record['sourceDigest'] = runtimeDigest;
       }
       final approved = sourceDigest(readCandidate(root, selected));
-      void approve(String gate, String digest) {
-        final evidence = utf8.encode(jsonEncode({'candidateDigest': digest}));
+      void approve(String gate, String digest, {Object? exception}) {
+        final evidence = utf8.encode(
+          jsonEncode({
+            'candidateDigest': digest,
+            if (exception != null) 'publicationException': exception,
+          }),
+        );
         final path = 'docs/evidence/$gate.json';
         put(path, evidence);
         gates[gate]['evidence'] = path;
@@ -504,6 +509,53 @@ void main() {
       );
 
       expect(check(), isEmpty);
+      final original = gates['physical_lifecycle'];
+      gates['physical_lifecycle'] = {'status': 'pending'};
+      final exception = {
+        'version': manifest['version'],
+        'approvalReference': 'Fixture owner authorization',
+        'waivedGates': ['physical_lifecycle'],
+      };
+      List<String> publication() {
+        put('docs/release_gates.json', utf8.encode(jsonEncode(manifest)));
+        return checkPublication(root, selectFiles: (_) => selected.toList());
+      }
+
+      expect(publication(), contains('Pending gate: physical_lifecycle'));
+      approve('owner_archive_approval', approved, exception: exception);
+      expect(publication(), isEmpty);
+      expect(check(), contains('Pending gate: physical_lifecycle'));
+      approve('owner_archive_approval', 'stale', exception: exception);
+      expect(
+        publication(),
+        containsAll([
+          'Stale candidate evidence: owner_archive_approval',
+          'Pending gate: physical_lifecycle',
+        ]),
+      );
+      for (final invalid in [
+        {...exception, 'version': '2.0.9'},
+        {...exception, 'approvalReference': ''},
+        {
+          ...exception,
+          'waivedGates': ['owner_archive_approval'],
+        },
+      ]) {
+        approve('owner_archive_approval', approved, exception: invalid);
+        expect(
+          publication(),
+          containsAll([
+            'Invalid candidate-bound publication exception',
+            'Pending gate: physical_lifecycle',
+          ]),
+        );
+      }
+      approve('owner_archive_approval', approved, exception: exception);
+      final other = gates['read_performance'];
+      gates['read_performance'] = {'status': 'pending'};
+      expect(publication(), ['Pending gate: read_performance']);
+      gates['read_performance'] = other;
+      gates['physical_lifecycle'] = original;
       approve('owner_archive_approval', 'stale');
       expect(check(), ['Stale candidate evidence: owner_archive_approval']);
       approve('owner_archive_approval', approved);
