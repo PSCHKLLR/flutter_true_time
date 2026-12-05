@@ -31,6 +31,7 @@ jobs:
           from urllib.parse import urlencode
           source = Path('docs/evidence/web-live-driver.mjs').read_text()
           source = source.replace("C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome").replace("'--headless=new',", "'--headless=new', '--no-sandbox',")
+          source = source.replace("'Access-Control-Expose-Headers':'Cache-Control'}", "'Access-Control-Expose-Headers':'Cache-Control, Age', 'Age':'0'}")
           before = "    const transportAbort = await evaluate('globalThis.qualificationAbort');"
           additions = '''    failures.push(await probe('Age missing', probeUrl('httpbingo.org', {'Cache-Control':'no-store', 'Access-Control-Expose-Headers':'Date, Cache-Control, Age'})));
               failures.push(await probe('Age hidden by CORS', probeUrl('httpbingo.org', {'Cache-Control':'no-store', 'Access-Control-Expose-Headers':'Date, Cache-Control', 'Age':'0'})));
