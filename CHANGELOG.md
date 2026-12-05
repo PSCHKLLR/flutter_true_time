@@ -7,6 +7,7 @@
 - **Breaking:** Use opaque HTTPS source IDs and sanitize transport diagnostics. Existing HTTPS anchor evidence requires a fresh sync after upgrade (#59).
 
 - **Breaking:** Require an explicit browser-visible `Age: 0` from cross-origin HTTPS time sources (#60).
+- Continue waiting for a valid NTP reply after discarding invalid datagrams, within the original deadline (#61).
 
 ## 2.0.7
 
