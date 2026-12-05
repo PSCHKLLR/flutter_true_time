@@ -21,3 +21,10 @@ Install `flutter_true_time: 0.1.0-dev.1` from pub.dev when migrating from `trust
 No NTS authLevel, timezone helper, legacy testing override, or OS background-sync API is emulated. isAuthenticated remains false. Use independent injected engines in tests, and dispose every facade instance in tearDown.
 
 First-release fixes preserve public APIs and anchor schema v2. Repository release metadata moves to schema 2; regenerate it with dart run tool/update_release_manifest.dart (use --development only for untracked implementation inputs). Old test evidence remains historical until requalified against the new source digest. Real provider labels remain case sensitive; any casing of unknown is excluded from group evidence.
+
+## HTTPS source identities
+
+HTTPS source IDs now use an opaque origin digest. Update any code that
+matches or displays the old URL-based IDs. An anchor written with an older
+HTTPS configuration needs a fresh sync after upgrading before it can be
+restored on a later launch.
