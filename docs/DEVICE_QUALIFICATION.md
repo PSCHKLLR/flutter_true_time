@@ -31,7 +31,7 @@ Measure synchronous `now()` and `read()` on representative release builds. Recor
 
 ## Browser
 
-Use two independently operated HTTPS endpoints and distinct provider labels with the example dart-defines. Verify HEAD, TLS, no-store, exposed Date/Cache-Control/Age headers, CORS failure, redirects, cancellation, and offline behavior. Run both JavaScript and WebAssembly builds in Chrome and record the browser version. Reload offline and verify the previous anchor is unavailable.
+Use two independently operated HTTPS endpoints and distinct provider labels with the example dart-defines. Verify HEAD, TLS, no-store, an exposed Date header and Age: 0, rejection when CORS hides Age, CORS failure, redirects, cancellation, and offline behavior. Run both JavaScript and WebAssembly builds in Chrome and record the browser version. Reload offline and verify the previous anchor is unavailable.
 
 ## Apple archives
 

@@ -83,7 +83,7 @@ Storage keeps one active write and at most one pending complete record per share
 
 ## Browser setup
 
-Supply at least two independently operated HttpsDateSource endpoints. Each must support HEAD, normal TLS verification, a Date header, Cache-Control: no-store, absent/zero Age, and CORS-exposed Date/Cache-Control/Age headers. Redirects, cached replies, and missing evidence are excluded.
+Supply at least two independently operated HttpsDateSource endpoints. Each must support HEAD, normal TLS verification, a browser-visible `Date` header and `Cache-Control: no-store`. For cross-origin requests, the server must send and expose `Age: 0` through CORS. Native and same-origin responses may omit `Age`. Redirects, cached replies, and missing evidence are excluded.
 
 The demo accepts TRUE_TIME_HTTPS_A, TRUE_TIME_HTTPS_B, TRUE_TIME_PROVIDER_A, and TRUE_TIME_PROVIDER_B dart-defines. Missing browser configuration reports sourcesRequired instead of inventing trusted time.
 

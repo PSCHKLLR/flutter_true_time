@@ -42,7 +42,7 @@ One cycle runs per engine. Calls normally coalesce; invalidating an active cycle
 
 Cancellation wrappers observe supplied operation futures even if their signal is already cancelled. They retain synchronous cancellation in that case, without registering a listener or creating a deadline timer; opaque underlying work is not stopped by the wrapper alone.
 
-NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020-2100. HTTPS Date is a coarse fallback requiring valid TLS, fresh no-store responses, usable headers, and browser CORS access. No response receives an authenticated/NTS label.
+NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020–2100. HTTPS Date is a coarse fallback requiring valid TLS, a usable Date header, and Cache-Control: no-store. Cross-origin browser requests also require a visible Age: 0 header. Native and same-origin responses accept absent or zero Age. No response receives an authenticated/NTS label.
 
 HTTPS readings, diagnostic keys, and new records identify sources by an
 opaque digest of their normalized origin. Transport errors use fixed

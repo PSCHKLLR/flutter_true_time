@@ -59,7 +59,8 @@ class NtpSource implements TimeSource {
   }) => ntp.queryNtp(host, port, clock, timeout, cancellation: cancellation);
 }
 
-/// Coarse HTTPS Date time. Requires HEAD, no-store, and CORS-exposed headers.
+/// Coarse HTTPS Date time from a HEAD response with no-store.
+/// Cross-origin browser responses must expose Date and an explicit Age: 0.
 class HttpsDateSource implements TimeSource {
   HttpsDateSource(
     this.url, {
@@ -103,6 +104,14 @@ class HttpsDateSource implements TimeSource {
         ),
       )
       .toString();
+
+  bool get _requiresExplicitAge {
+    if (!const bool.fromEnvironment('dart.library.js_interop')) return false;
+    final page = Uri.base;
+    return !page.hasAuthority ||
+        (page.scheme != 'http' && page.scheme != 'https') ||
+        page.origin != url.origin;
+  }
 
   void _checkCancellation(CancellationSignal? cancellation) {
     if (cancellation?.isCancelled ?? false) {
@@ -158,11 +167,17 @@ class HttpsDateSource implements TimeSource {
     }
     final age = response.headers['age'];
     final cache = response.headers['cache-control']?.toLowerCase() ?? '';
+    final requireAge = _requiresExplicitAge;
+    final ageAccepted = requireAge
+        ? age?.trim() == '0'
+        : age == null || int.tryParse(age) == 0;
     if (!cache.split(',').map((s) => s.trim()).contains('no-store') ||
-        (age != null && int.tryParse(age) != 0)) {
-      throw const TrueTimeException(
+        !ageAccepted) {
+      throw TrueTimeException(
         'cachedResponse',
-        'Require no-store and absent/zero Age',
+        requireAge
+            ? 'Require no-store and visible Age: 0 for cross-origin HTTPS'
+            : 'Require no-store and absent/zero Age',
       );
     }
     final utc = parseHttpDate(response.headers['date']);
