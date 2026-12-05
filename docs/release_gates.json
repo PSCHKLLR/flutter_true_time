@@ -1010,14 +1010,14 @@
     },
     "owner_archive_approval": {
       "status": "passed",
-      "note": "Owner approved the exact revised candidate archive digest.",
+      "note": "The owner approved this exact archive and authorized seven named publication exceptions. The original qualification outcomes are retained.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.0.0-owner-archive-approval.json",
         "sha256": "5cd3c1eb7fa2d5baccb8d199a3041260e888dec23757417f4faba08badeb78a2",
         "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
       "evidence": "docs/evidence/3.0.0-revised-owner-archive-approval.json",
-      "sha256": "b7e7dba46721c8c01f3679d6ca2760191c8a77971c1daddb4b0f5696e2085853",
+      "sha256": "16b8e30de5d7d9650dee6924dc67b2622133e247f8153db44bff869855d3c878",
       "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "read_performance": {

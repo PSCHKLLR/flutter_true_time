@@ -6,5 +6,19 @@
   "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123",
   "candidateArtifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/47537765123/artifacts/15940356048",
   "selectedFileCount": 184,
-  "approval": "The maintainer selected \u201cApprove this exact archive\u201d in response to the explicit 184-file candidate digest and artifact in the release conversation."
+  "approval": "The maintainer selected \u201cApprove this exact archive\u201d in response to the explicit 184-file candidate digest and artifact in the release conversation.",
+  "publicationException": {
+    "version": "3.0.0",
+    "approvalReference": "https://github.com/PSCHKLLR/flutter_true_time/pull/81",
+    "waivedGates": [
+      "apple_xcode",
+      "apple_privacy_archive",
+      "physical_lifecycle",
+      "persistence_native",
+      "read_performance",
+      "provenance_dependencies",
+      "owned_repository_security"
+    ]
+  },
+  "publicationAuthorization": "The maintainer explicitly chose to waive the seven named gates for this archive and publish 3.0.0 when shown the digest and the outstanding checks."
 }
