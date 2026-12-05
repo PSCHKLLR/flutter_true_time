@@ -52,6 +52,13 @@ HTTPS configuration identity require fresh synchronization.
 
 Invalid NTP replies are discarded while waiting for valid evidence within the original query deadline. Clock continuity loss and transport failures end the query. Synchronous receive failures retain their original error and stack, and release the owned listener and socket. Queued callbacks cannot complete a response twice if cancellation has already settled it; failures do not escape into the callback zone or wait for the source deadline.
 
+With persistence configured, `retryBootEpoch()` explicitly retries unavailable
+boot evidence while preserving a usable live anchor. It returns whether
+verified evidence is available in the same continuity generation. Concurrent
+requests coalesce within the source timeout. A timed-out provider operation may
+finish later without changing the cached result. A later successful sync can
+include recovered evidence in a new record.
+
 Defaults: refresh 30 minutes; source timeout 3 seconds; cycle deadline 5 seconds; minimum two sources/two known provider groups; maximum anchor age 24 hours; maximum uncertainty 5 seconds; drift budget 100 ppm. Retry uses capped exponential backoff and jitter.
 
 ## Lifecycle and diagnostics

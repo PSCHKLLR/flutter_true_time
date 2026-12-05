@@ -150,7 +150,7 @@ class TrueTimeEngine {
   _Anchor? _anchor;
   ClockSnapshot? _lastSnapshot;
   BootEpoch? _epoch;
-  Future<void>? _epochLookup;
+  Completer<void>? _epochLookup;
   Future<void>? _initialization;
   Future<SyncOutcome>? _inFlight;
   Completer<SyncOutcome>? _replacement;
@@ -223,13 +223,31 @@ class TrueTimeEngine {
     }
   }
 
-  Future<void> _ensureEpoch() {
+  /// Retries unavailable boot evidence without starting a network sync.
+  /// Concurrent calls share a lookup bounded by the source timeout. A later
+  /// successful sync can persist the verified epoch. Returns false when
+  /// persistence is disabled, evidence is unavailable, or continuity is lost.
+  Future<bool> retryBootEpoch() async {
+    _checkOpen();
+    if (store == null) return false;
+    _snapshot();
+    final generation = _generation;
+    await _ensureEpoch(retryUnavailable: true);
+    if (_disposed || generation != _generation) return false;
+    _snapshot();
+    return generation == _generation && _epoch != null;
+  }
+
+  Future<void> _ensureEpoch({bool retryUnavailable = false}) {
     if (store == null || _disposed) return Future<void>.value();
     final existing = _epochLookup;
-    if (existing != null) return existing;
+    if (existing != null &&
+        (!retryUnavailable || !existing.isCompleted || _epoch != null)) {
+      return existing.future;
+    }
     // Publish the shared future before invoking injected provider code.
     final completion = Completer<void>();
-    _epochLookup = completion.future;
+    _epochLookup = completion;
     unawaited(
       _lookupEpoch(_generation).then<void>(
         (_) => completion.complete(),
