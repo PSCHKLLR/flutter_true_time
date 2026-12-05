@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'cancellation.dart';
 import 'dart:async';
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'clock.dart';
 import 'models.dart';
@@ -60,7 +61,8 @@ class NtpSource implements TimeSource {
   }) => ntp.queryNtp(host, port, clock, timeout, cancellation: cancellation);
 }
 
-/// Coarse HTTPS Date time. Requires HEAD, no-store, and CORS-exposed headers.
+/// Coarse HTTPS Date time from a HEAD response with no-store.
+/// Cross-origin browser responses must expose Date and an explicit Age: 0.
 class HttpsDateSource implements TimeSource {
   HttpsDateSource(
     this.url, {
@@ -85,75 +87,120 @@ class HttpsDateSource implements TimeSource {
   final String _configurationIdentity;
   @override
   final String providerGroup;
+
+  /// Stable opaque identity for this HTTPS origin in readings and records.
   @override
-  String get id => 'https:$url';
+  late final String id = 'https:${sha256.convert(utf8.encode(endpoint))}';
   @override
   String get endpoint => 'https://${url.host.toLowerCase()}:${url.port}';
   @override
-  String get configurationKey => jsonEncode([
-    'https-date',
-    url.toString(),
-    providerGroup.trim(),
-    _configurationIdentity,
-  ]);
+  late final String configurationKey = sha256
+      .convert(
+        utf8.encode(
+          jsonEncode([
+            'https-date',
+            url.toString(),
+            providerGroup.trim(),
+            _configurationIdentity,
+          ]),
+        ),
+      )
+      .toString();
+
+  bool get _requiresExplicitAge {
+    if (!const bool.fromEnvironment('dart.library.js_interop')) return false;
+    final page = Uri.base;
+    return !page.hasAuthority ||
+        (page.scheme != 'http' && page.scheme != 'https') ||
+        page.origin != url.origin;
+  }
+
+  void _checkCancellation(CancellationSignal? cancellation) {
+    if (cancellation?.isCancelled ?? false) {
+      throw const TrueTimeException('cancelled', 'HTTPS source cancelled');
+    }
+  }
+
+  Future<http.StreamedResponse> _send(
+    Duration timeout,
+    CancellationSignal? cancellation,
+  ) async {
+    try {
+      final client = _clientFactory();
+      void Function()? detach;
+      try {
+        _checkCancellation(cancellation);
+        detach = cancellation?.onCancel(client.close);
+        final request = http.Request('HEAD', url)..followRedirects = false;
+        final operation = client.send(request);
+        return await (cancellation == null
+                ? operation
+                : cancellation.race(operation))
+            .timeout(timeout);
+      } finally {
+        detach?.call();
+        client.close();
+      }
+    } on TimeoutException {
+      _checkCancellation(cancellation);
+      throw const TrueTimeException('sourceTimeout', 'HTTPS request timed out');
+    } catch (_) {
+      _checkCancellation(cancellation);
+      throw const TrueTimeException('httpTransport', 'HTTPS request failed');
+    }
+  }
+
   @override
   Future<TimeSample> query(
     MonotonicClock clock,
     Duration timeout, {
     CancellationSignal? cancellation,
   }) async {
-    cancellation?.throwIfCancelled();
-    final client = _clientFactory();
-    final detach = cancellation?.onCancel(client.close);
-    try {
-      final start = clock.snapshot();
-      final request = http.Request('HEAD', url)..followRedirects = false;
-      final operation = client.send(request);
-      final response =
-          await (cancellation == null
-                  ? operation
-                  : cancellation.race(operation))
-              .timeout(timeout);
-      cancellation?.throwIfCancelled();
-      final end = clock.snapshot();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw const TrueTimeException(
-          'httpStatus',
-          'HTTPS source did not succeed',
-        );
-      }
-      final age = response.headers['age'];
-      final cache = response.headers['cache-control']?.toLowerCase() ?? '';
-      if (!cache.split(',').map((s) => s.trim()).contains('no-store') ||
-          (age != null && int.tryParse(age) != 0)) {
-        throw const TrueTimeException(
-          'cachedResponse',
-          'Require no-store and absent/zero Age',
-        );
-      }
-      final utc = parseHttpDate(response.headers['date']);
-      if (start.sessionId != end.sessionId || end.elapsed < start.elapsed) {
-        throw const TrueTimeException(
-          'continuityLost',
-          'Clock changed during request',
-        );
-      }
-      final rtt = end.elapsed - start.elapsed;
-      return TimeSample(
-        utc: utc,
-        at: ClockSnapshot(
-          start.elapsed + rtt ~/ 2,
-          start.sessionId,
-          uncertainty: start.uncertainty > end.uncertainty
-              ? start.uncertainty
-              : end.uncertainty,
-        ),
-        uncertainty: const Duration(seconds: 1) + rtt ~/ 2,
+    _checkCancellation(cancellation);
+    final start = clock.snapshot();
+    final response = await _send(timeout, cancellation);
+    _checkCancellation(cancellation);
+    final end = clock.snapshot();
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw const TrueTimeException(
+        'httpStatus',
+        'HTTPS source did not succeed',
       );
-    } finally {
-      detach?.call();
-      client.close();
     }
+    final age = response.headers['age'];
+    final cache = response.headers['cache-control']?.toLowerCase() ?? '';
+    final requireAge = _requiresExplicitAge;
+    final ageAccepted = requireAge
+        ? age?.trim() == '0'
+        : age == null || int.tryParse(age) == 0;
+    if (!cache.split(',').map((s) => s.trim()).contains('no-store') ||
+        !ageAccepted) {
+      throw TrueTimeException(
+        'cachedResponse',
+        requireAge
+            ? 'Require no-store and visible Age: 0 for cross-origin HTTPS'
+            : 'Require no-store and absent/zero Age',
+      );
+    }
+    final utc = parseHttpDate(response.headers['date']);
+    if (start.sessionId != end.sessionId || end.elapsed < start.elapsed) {
+      throw const TrueTimeException(
+        'continuityLost',
+        'Clock changed during request',
+      );
+    }
+    final rtt = end.elapsed - start.elapsed;
+    return TimeSample(
+      utc: utc,
+      at: ClockSnapshot(
+        start.elapsed + rtt ~/ 2,
+        start.sessionId,
+        uncertainty: start.uncertainty > end.uncertainty
+            ? start.uncertainty
+            : end.uncertainty,
+      ),
+      uncertainty: const Duration(seconds: 1) + rtt ~/ 2,
+    );
   }
 }
 

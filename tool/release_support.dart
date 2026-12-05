@@ -22,7 +22,8 @@ const requiredGates = <String>[
   'archive_consumer',
   'owner_archive_approval',
 ];
-const candidateGates = {'archive_consumer', 'owner_archive_approval'};
+const _ownerApprovalGate = 'owner_archive_approval';
+const candidateGates = {'archive_consumer', _ownerApprovalGate};
 const candidateDartVersion = '3.13.7';
 final _releaseVersion = RegExp(
   r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
@@ -454,8 +455,17 @@ List<String> checkRelease(
       problems.add('Candidate verification failed: $error');
     }
   }
-  for (final name in requiredGates) {
-    if (technicalOnly && candidateGates.contains(name)) {
+  // Inspect owner approval first when publication may honor an exception.
+  final gateNames = ownerQualificationWaiver
+      ? [
+          _ownerApprovalGate,
+          ...requiredGates.where((name) => name != _ownerApprovalGate),
+        ]
+      : requiredGates;
+  final waivedGates = <String>{};
+  for (final name in gateNames) {
+    if (waivedGates.contains(name) ||
+        (technicalOnly && candidateGates.contains(name))) {
       continue;
     }
     final gate = gates[name];
@@ -470,7 +480,8 @@ List<String> checkRelease(
       problems.add('Pending gate: $name');
       continue;
     }
-    if (gate['sourceDigest'] != manifest['sourceDigest']) {
+    final currentSource = gate['sourceDigest'] == manifest['sourceDigest'];
+    if (!currentSource) {
       problems.add('Stale source evidence: $name');
     }
     final evidence = gate['evidence'], hash = gate['sha256'];
@@ -495,6 +506,17 @@ List<String> checkRelease(
             record is! Map ||
             record['candidateDigest'] != candidateDigest) {
           problems.add('Stale candidate evidence: $name');
+        } else if (ownerQualificationWaiver &&
+            name == _ownerApprovalGate &&
+            currentSource &&
+            record.containsKey('publicationException')) {
+          final exception = record['publicationException'];
+          final approvedGates = _readApprovedWaivedGates(exception, version);
+          if (approvedGates == null) {
+            problems.add('Invalid candidate-bound publication exception');
+          } else {
+            waivedGates.addAll(approvedGates);
+          }
         }
       } on FormatException {
         problems.add('Invalid candidate evidence: $name');
@@ -502,4 +524,26 @@ List<String> checkRelease(
     }
   }
   return problems;
+}
+
+Set<String>? _readApprovedWaivedGates(Object? exception, String? version) {
+  if (version == null || exception is! Map || exception['version'] != version) {
+    return null;
+  }
+  final reference = exception['approvalReference'];
+  final gates = exception['waivedGates'];
+  if (reference is! String ||
+      reference.trim().isEmpty ||
+      gates is! List ||
+      gates.isEmpty ||
+      gates.any(
+        (gate) =>
+            gate is! String ||
+            gate == _ownerApprovalGate ||
+            !requiredGates.contains(gate),
+      )) {
+    return null;
+  }
+  final approved = gates.cast<String>().toSet();
+  return approved.length == gates.length ? approved : null;
 }

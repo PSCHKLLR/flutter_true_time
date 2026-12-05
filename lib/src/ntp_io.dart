@@ -37,7 +37,14 @@ Future<TimeSample> queryNtp(
       pending!.completeError(TrueTimeException('cancelled', signal.reason));
     }
   });
+  final budget = Stopwatch()..start();
   final timer = Timer(timeout, () => signal.cancel('sourceTimeout'));
+  bool deadlineReached() {
+    if (budget.elapsed < timeout) return false;
+    signal.cancel('sourceTimeout');
+    return true;
+  }
+
   Future<TimeSample> query() async {
     signal.throwIfCancelled();
     final addresses = await (lookupHost ?? InternetAddress.lookup)(host);
@@ -70,87 +77,55 @@ Future<TimeSample> queryNtp(
       result.future.then<void>((_) {}, onError: (Object _, StackTrace _) {}),
     );
     pending = result;
-    final subscription = bound.listen(
-      (event) {
-        if (event != RawSocketEvent.read || result.isCompleted) return;
-        try {
+    Timer? continuation;
+    void drainPackets() {
+      continuation = null;
+      try {
+        // One readiness notification can cover multiple queued datagrams.
+        // Yield between batches so cancellation can run during sustained input.
+        for (var count = 0; count < 32; count++) {
+          if (result.isCompleted || deadlineReached()) return;
           final packet = bound.receive();
-          if (result.isCompleted ||
-              packet == null ||
-              packet.address.address != address.address ||
+          if (result.isCompleted || packet == null) return;
+          if (packet.address.address != address.address ||
               packet.port != port) {
-            return;
+            continue;
           }
           final end = clock.snapshot();
-          final data = packet.data;
-          if (data.length < 48 ||
-              (data[0] & 7) != 4 ||
-              ((data[0] >> 3) & 7) < 3 ||
-              ((data[0] >> 3) & 7) > 4 ||
-              data[0] >> 6 == 3 ||
-              data[1] < 1 ||
-              data[1] > 15) {
-            throw const TrueTimeException('invalidNtp', 'Invalid NTP header');
-          }
-          for (var i = 0; i < 8; i++) {
-            if (data[24 + i] != bytes[40 + i]) {
-              throw const TrueTimeException('invalidNtp', 'Originate mismatch');
-            }
-          }
           if (start.sessionId != end.sessionId || end.elapsed < start.elapsed) {
             throw const TrueTimeException(
               'continuityLost',
               'Clock changed during query',
             );
           }
-          final receive = decodeNtpTimestamp(data, 32),
-              transmit = decodeNtpTimestamp(data, 40);
-          final rtt = end.elapsed - start.elapsed;
-          if (transmit.isBefore(receive) ||
-              transmit.difference(receive) >
-                  rtt + const Duration(milliseconds: 1)) {
-            throw const TrueTimeException(
-              'invalidNtp',
-              'Invalid processing interval',
+          final TimeSample sample;
+          try {
+            sample = _responseSample(
+              packet.data,
+              bytes,
+              start,
+              end,
+              'udp:${address.address}:$port',
             );
+          } on TrueTimeException catch (error) {
+            if (error.code != 'invalidNtp') rethrow;
+            continue;
           }
-          final fields = ByteData.sublistView(data);
-          final rootDelay = fields.getInt32(4) / 65536,
-              dispersion = fields.getUint32(8) / 65536;
-          final exponent = data[3] > 127 ? data[3] - 256 : data[3];
-          final precision = pow(2, exponent).toDouble();
-          if (rootDelay < 0 ||
-              rootDelay > 10 ||
-              dispersion > 10 ||
-              precision > 1) {
-            throw const TrueTimeException(
-              'invalidNtp',
-              'Excessive server uncertainty',
-            );
+          if (!result.isCompleted && !deadlineReached()) {
+            result.complete(sample);
           }
-          final uncertainty =
-              Duration(
-                microseconds:
-                    ((rootDelay / 2 + dispersion + precision) * 1000000).ceil(),
-              ) +
-              rtt ~/ 2;
-          if (result.isCompleted) return;
-          result.complete(
-            TimeSample(
-              utc: receive.add(transmit.difference(receive) ~/ 2),
-              at: ClockSnapshot(
-                start.elapsed + rtt ~/ 2,
-                start.sessionId,
-                uncertainty: start.uncertainty > end.uncertainty
-                    ? start.uncertainty
-                    : end.uncertainty,
-              ),
-              uncertainty: uncertainty,
-              endpointIdentity: 'udp:${address.address}:$port',
-            ),
-          );
-        } catch (error, stack) {
-          if (!result.isCompleted) result.completeError(error, stack);
+          return;
+        }
+        continuation = Timer(Duration.zero, drainPackets);
+      } catch (error, stack) {
+        if (!result.isCompleted) result.completeError(error, stack);
+      }
+    }
+
+    final subscription = bound.listen(
+      (event) {
+        if (event == RawSocketEvent.read && continuation == null) {
+          drainPackets();
         }
       },
       onError: (Object error, StackTrace stack) {
@@ -163,6 +138,7 @@ Future<TimeSample> queryNtp(
       }
       return await result.future;
     } finally {
+      continuation?.cancel();
       await subscription.cancel();
     }
   }
@@ -179,6 +155,62 @@ Future<TimeSample> queryNtp(
     }
     socket?.close();
   }
+}
+
+TimeSample _responseSample(
+  Uint8List data,
+  Uint8List request,
+  ClockSnapshot start,
+  ClockSnapshot end,
+  String endpoint,
+) {
+  if (data.length < 48 ||
+      (data[0] & 7) != 4 ||
+      ((data[0] >> 3) & 7) < 3 ||
+      ((data[0] >> 3) & 7) > 4 ||
+      data[0] >> 6 == 3 ||
+      data[1] < 1 ||
+      data[1] > 15) {
+    throw const TrueTimeException('invalidNtp', 'Invalid NTP header');
+  }
+  for (var i = 0; i < 8; i++) {
+    if (data[24 + i] != request[40 + i]) {
+      throw const TrueTimeException('invalidNtp', 'Originate mismatch');
+    }
+  }
+  final receive = decodeNtpTimestamp(data, 32),
+      transmit = decodeNtpTimestamp(data, 40);
+  final rtt = end.elapsed - start.elapsed;
+  if (transmit.isBefore(receive) ||
+      transmit.difference(receive) > rtt + const Duration(milliseconds: 1)) {
+    throw const TrueTimeException('invalidNtp', 'Invalid processing interval');
+  }
+  final fields = ByteData.sublistView(data);
+  final rootDelay = fields.getInt32(4) / 65536,
+      dispersion = fields.getUint32(8) / 65536;
+  final exponent = data[3] > 127 ? data[3] - 256 : data[3];
+  final precision = pow(2, exponent).toDouble();
+  if (rootDelay < 0 || rootDelay > 10 || dispersion > 10 || precision > 1) {
+    throw const TrueTimeException('invalidNtp', 'Excessive server uncertainty');
+  }
+  final uncertainty =
+      Duration(
+        microseconds: ((rootDelay / 2 + dispersion + precision) * 1000000)
+            .ceil(),
+      ) +
+      rtt ~/ 2;
+  return TimeSample(
+    utc: receive.add(transmit.difference(receive) ~/ 2),
+    at: ClockSnapshot(
+      start.elapsed + rtt ~/ 2,
+      start.sessionId,
+      uncertainty: start.uncertainty > end.uncertainty
+          ? start.uncertainty
+          : end.uncertainty,
+    ),
+    uncertainty: uncertainty,
+    endpointIdentity: endpoint,
+  );
 }
 
 /// Unfold eras in a fixed 2020–2100 support window, without device wall time.

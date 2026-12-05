@@ -12,52 +12,82 @@ void main() {
     expect(second.sessionId, first.sessionId);
     expect(second.elapsed >= first.elapsed, isTrue);
   });
-  for (final badOrigin in [false, true]) {
-    test(
-      'loopback NTP ${badOrigin ? 'rejects nonce mismatch' : 'validates a complete response'}',
-      () async {
-        final server = await RawDatagramSocket.bind(
-          InternetAddress.loopbackIPv4,
-          0,
-        );
-        final subscription = server.listen((event) {
-          if (event != RawSocketEvent.read) return;
-          final request = server.receive();
-          if (request == null) return;
-          final bytes = Uint8List(48);
-          bytes[0] = 0x24;
-          bytes[1] = 2;
-          bytes[3] = 236;
-          bytes.setRange(24, 32, request.data.sublist(40, 48));
-          if (badOrigin) bytes[24] ^= 1;
-          final sec =
-              DateTime.utc(2026, 11, 11).millisecondsSinceEpoch ~/ 1000 +
-              2208988800;
-          final fields = ByteData.sublistView(bytes);
-          fields.setUint32(32, sec);
-          fields.setUint32(40, sec);
-          server.send(bytes, request.address, request.port);
-        });
-        try {
-          final source = NtpSource(
-            '127.0.0.1',
-            port: server.port,
-            providerGroup: 'loopback',
+  for (final (name, sendInvalid, sendValid) in [
+    ('accepts a valid response', false, true),
+    (
+      'waits after invalid response and accepts the next valid reply',
+      true,
+      true,
+    ),
+    ('times out when only an invalid reply arrives', true, false),
+  ]) {
+    test('loopback NTP $name', () async {
+      final server = await RawDatagramSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      final subscription = server.listen((event) {
+        if (event != RawSocketEvent.read) return;
+        final request = server.receive();
+        if (request == null) return;
+        final bytes = Uint8List(48);
+        bytes[0] = 0x24;
+        bytes[1] = 2;
+        bytes[3] = 236;
+        bytes.setRange(24, 32, request.data.sublist(40, 48));
+        final sec =
+            DateTime.utc(2026, 11, 11).millisecondsSinceEpoch ~/ 1000 +
+            2208988800;
+        final fields = ByteData.sublistView(bytes);
+        fields.setUint32(32, sec);
+        fields.setUint32(40, sec);
+        if (sendInvalid) {
+          final invalid = Uint8List.fromList(bytes)..[24] ^= 1;
+          expect(
+            server.send(invalid, request.address, request.port),
+            invalid.length,
           );
-          final future = source.query(FakeClock(), const Duration(seconds: 1));
-          if (badOrigin) {
-            await expectLater(future, throwsA(isA<TrueTimeException>()));
-          } else {
-            final sample = await future;
-            expect(sample.utc, DateTime.utc(2026, 11, 11));
-            expect(sample.endpointIdentity, contains('127.0.0.1'));
-          }
-        } finally {
-          server.close();
-          await subscription.cancel();
         }
-      },
-    );
+        if (sendValid) {
+          void reply() => expect(
+            server.send(bytes, request.address, request.port),
+            bytes.length,
+          );
+          if (sendInvalid) {
+            Timer.run(reply);
+          } else {
+            reply();
+          }
+        }
+      });
+      try {
+        final source = NtpSource(
+          '127.0.0.1',
+          port: server.port,
+          providerGroup: 'loopback',
+        );
+        final future = source.query(FakeClock(), const Duration(seconds: 1));
+        if (!sendValid) {
+          await expectLater(
+            future,
+            throwsA(
+              isA<TrueTimeException>().having(
+                (error) => error.toString(),
+                'deadline',
+                contains('sourceTimeout'),
+              ),
+            ),
+          );
+        } else {
+          final sample = await future;
+          expect(sample.utc, DateTime.utc(2026, 11, 11));
+          expect(sample.endpointIdentity, contains('127.0.0.1'));
+        }
+      } finally {
+        server.close();
+        await subscription.cancel();
+      }
+    });
   }
   test('silent loopback source times out', () async {
     final server = await RawDatagramSocket.bind(

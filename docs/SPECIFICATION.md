@@ -45,9 +45,22 @@ One cycle runs per engine. Calls normally coalesce; invalidating an active cycle
 
 Cancellation wrappers observe supplied operation futures even if their signal is already cancelled. They retain synchronous cancellation in that case, without registering a listener or creating a deadline timer; opaque underlying work is not stopped by the wrapper alone.
 
-NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020–2100. HTTPS Date is a coarse fallback requiring valid TLS, fresh no-store responses, usable headers, and browser CORS access. No response receives an authenticated/NTS label.
+NTP validates header, originate nonce, packet endpoint, server timestamp order, precision/dispersion, and eras within 2020–2100. HTTPS Date is a coarse fallback requiring valid TLS, a usable Date header, and Cache-Control: no-store. Cross-origin browser requests also require a visible Age: 0 header. Native and same-origin responses accept absent or zero Age. No response receives an authenticated/NTS label.
 
-Synchronous receive and packet-validation failures settle the NTP query with the original error and stack, then release its owned listener and socket. Queued callbacks cannot complete a response twice if cancellation has already settled it; failures do not escape into the callback zone or wait for the source deadline.
+HTTPS readings, diagnostic keys, and new records identify sources by an
+opaque digest of their normalized origin. Transport errors use fixed
+messages. The separate policy fingerprint still incorporates the full
+configured request URI through a digest. Existing records written with the old
+HTTPS configuration identity require fresh synchronization.
+
+Invalid NTP replies are discarded while waiting for valid evidence within the original query deadline. Clock continuity loss and transport failures end the query. Synchronous receive failures retain their original error and stack, and release the owned listener and socket. Queued callbacks cannot complete a response twice if cancellation has already settled it; failures do not escape into the callback zone or wait for the source deadline.
+
+With persistence configured, `retryBootEpoch()` explicitly retries unavailable
+boot evidence while preserving a usable live anchor. It returns whether
+verified evidence is available in the same continuity generation. Concurrent
+requests coalesce within the source timeout. A timed-out provider operation may
+finish later without changing the cached result. A later successful sync can
+include recovered evidence in a new record.
 
 Defaults: refresh 30 minutes; source timeout 3 seconds; cycle deadline 5 seconds; minimum two sources/two known provider groups; maximum anchor age 24 hours; maximum uncertainty 5 seconds; drift budget 100 ppm. Retry uses capped exponential backoff and jitter.
 
@@ -106,12 +119,23 @@ Version 2.0.0 exposes TrueTime initialize/now/read/estimate/waitUntilReady/force
 
 The initial target is all six Flutter platforms. Minimum declared SDK is Flutter 3.41.0/Dart 3.11.0; current qualification is pinned to Flutter 3.47.9. Android API 24, iOS 15, and macOS 12 are deployment floors. Android AGP/KGP/Gradle host combinations and Xcode 27.2 builds require recorded evidence. A passing core compiler check does not qualify an app build or device behavior.
 
-NTS, timezone formatting helpers, OS background workers, private boot-identity APIs, and approximate wall-clock restart estimates are deferred. Publishing remains disabled until the all-platform, provenance, privacy, namespace, repository, and owner-approval gates pass.
+NTS, timezone formatting helpers, OS background workers, private boot-identity APIs, and approximate wall-clock restart estimates are deferred. Normal publication requires the all-platform, provenance, privacy, namespace, repository, and owner-approval gates to pass, subject only to the documented historical and candidate-bound exception policies below.
 
 ## First-release corrections
 
 Valid restored state may complete readiness while a query is pending; it cannot replace a fresh network anchor or survive invalidated restoration continuity. The cycle deadline closes sample collection and cancels pending work, then consensus evaluates samples already accepted before that cutoff. Disposal/continuity cancellation still discards the cycle. Named provider evidence is trimmed and excludes unknown case-insensitively throughout live and stored state; real names retain case sensitivity. NTP validates arguments/cancellation before transport setup and observes every response future on send failure and cleanup.
 
-Release verification uses schema-2 repository metadata, canonical LF UTF-8 text and binary hashes, a tracked-input inventory, and evidence tied to the source digest. Generated wrappers and registrants are excluded. The runtime fingerprint ignores the exact development guard line when present. Candidate approval binds to the actual bytes selected by Pub. The published package workflow separately verifies that a clean consumer resolves the public version and passes the example tests on both pinned SDKs.
+Release verification uses schema-2 repository metadata, canonical LF UTF-8 text and binary hashes, a tracked-input inventory, and evidence tied to the source digest. Generated wrappers and registrants are excluded. The runtime fingerprint ignores the exact development guard line when present. Normal candidate approval binds to the actual bytes selected by Pub. The published package workflow separately verifies that a clean consumer resolves the public version and passes the example tests on both pinned SDKs.
 
 Full candidate verification reruns the pinned pub dry run and fingerprints the exact selected paths and bytes. Both candidate consumer evidence and owner approval must contain that digest. Representative release-build read latency and allocation measurements are required qualification evidence.
+
+The [historical 2.0.7 publication-only exception](PUBLISHING.md#owner-exception-for-207)
+skips recorded qualification and exact candidate digest selection in publication
+preflight. Source and manifest integrity, the default registry target, and the
+automated release workflow checks still apply.
+
+Later publication exceptions require hash-verified owner archive approval tied
+to the exact version and freshly selected candidate digest, a nonempty approval
+reference, and an explicit list of waived gates. The owner approval gate cannot
+waive itself. Only publication mode applies these waivers; ordinary candidate
+verification remains strict. See [candidate-bound publication exceptions](PUBLISHING.md#candidate-bound-publication-exceptions).
