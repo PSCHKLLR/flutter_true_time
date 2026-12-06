@@ -74,6 +74,8 @@ Up to 1,024 sources (`TrueTimeEngine.maximumSources`) are supported; larger list
 
 ## Persistence capability
 
+This table describes the implemented clocks and default restart policy. Physical sleep/resume and restart behavior remain unqualified. The 3.0.0 waiver covers the physical lifecycle gate for publication. [3.0.0 owner approval](docs/evidence/3.0.0-owner-archive-approval.json) · [Compatibility matrix](docs/COMPATIBILITY.md)
+
 | Platform | Clock | Offline restore after app restart |
 | --- | --- | --- |
 | Android API 24+ | CLOCK_BOOTTIME | Only with matching boot count, no-backup installation marker, clock domain, and trust policy |

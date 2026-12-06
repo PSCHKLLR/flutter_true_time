@@ -72,6 +72,8 @@ the first public prerelease, `0.1.0-dev.1`. See the [published prerelease](https
 
 Android API 24 remains the floor. The package bridge uses Java 17; Kotlin versions describe example hosts. Modern typed AGP extension configuration and compilerOptions replace deprecated DSL accessors. Built-in Kotlin alignment upgrades the AGP runtime compiler without applying the legacy Android Kotlin plugin; no dependency-validation bypass was used. [Android runtime KGP guidance](https://developer.android.com/build/releases/agp-9-0-0-release-notes#runtime-dependency-on-kotlin-gradle-plugin)
 
+The restart table describes the implemented default policy. Physical sleep/resume and restart behavior remain unqualified. The recorded Android API 35 emulator runs cover same-boot restore and reboot rejection. Representative Android and iOS release-build read measurements on physical devices remain pending. [Android emulator evidence](evidence/3.0.0-virtual-native-and-provenance.json) · [Device qualification procedure](DEVICE_QUALIFICATION.md)
+
 | Platform | Restore after app restart by default |
 | --- | --- |
 | Android | Only matching verified boot and installation |
