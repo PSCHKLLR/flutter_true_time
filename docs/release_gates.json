@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "3.0.0",
   "developmentInputs": false,
-  "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2",
+  "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -35,6 +35,10 @@
     ".github/scripts/release_test.py": {
       "mode": "utf8-lf",
       "sha256": "a55e34dfc678f6c8011497507b61cee59f66bf3de993783a8b13bdbbeeb38d54"
+    },
+    ".github/workflows/android-reboot-qualification.yml": {
+      "mode": "utf8-lf",
+      "sha256": "14ba545ed1a1091a660e222d4d4c1f602ee0c79e48fdbddae81a3e7219ce2110"
     },
     ".github/workflows/apple-qualification.yml": {
       "mode": "utf8-lf",
@@ -174,7 +178,7 @@
     },
     "example/integration_test/restart_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "cbddc21e942838885bb75016fe5644280388a9a6b08e18d525a46a49447fef9d"
+      "sha256": "9525d1483fb392b59f50a6d0e5d9c982d93bc571f5484ba9995acb0cb6489690"
     },
     "example/integration_test/support/benchmark_driver.dart": {
       "mode": "utf8-lf",
@@ -494,7 +498,7 @@
     },
     "example/test/widget_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "40bcb1279e56b270818cb64e720647f720af4a0594830e82b05bc52428428904"
+      "sha256": "6b7e60b5211448bb9b4c06d6b89c441ecfc5b164e62baf75d339cbe0017c0c0d"
     },
     "example/web/favicon.png": {
       "mode": "binary",
@@ -832,67 +836,67 @@
   "gates": {
     "minimum_sdk": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
-        "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "current_sdk": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
-        "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "android_baseline": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-android-workflow-rebuilds.json",
-        "sha256": "e857130f743272c16537dbce599ae8b8f39550fb1b84cb207c9057f20f94b363",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "android_current": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-android-workflow-rebuilds.json",
-        "sha256": "e857130f743272c16537dbce599ae8b8f39550fb1b84cb207c9057f20f94b363",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "android_builtin_kotlin": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-android-workflow-rebuilds.json",
-        "sha256": "e857130f743272c16537dbce599ae8b8f39550fb1b84cb207c9057f20f94b363",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "apple_xcode": {
       "status": "blocked",
-      "note": "Source changed; fresh qualification evidence required.",
+      "note": "The dedicated run is queued for a self-hosted ARM64 Mac with Xcode 27.2 (Actions run 47537799360).",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-qualification.json",
         "sha256": "ae7852f900838323a2f57618c51d72ecfdcff5607c1ccfcf5dc186808bbe188e",
@@ -901,43 +905,43 @@
     },
     "windows_release": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
-        "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "linux_release": {
       "status": "passed",
-      "note": "Verified on the merged 3.0.0 revision in the hosted compatibility matrix.",
+      "note": "Required steps passed on the merged Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-current-hosted-compatibility.json",
-        "sha256": "a8670ada3a6483184e1cbebbc7a8f633d89b94c5b094c0dd378d0c02fbc07dda",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
+        "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-hosted-compatibility.json",
-      "sha256": "5c54e82da8d668d13df1b9c3c5a2b38395f2ea0c8cd3322a05d24bc6d3b9bf87",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-hosted-compatibility.json",
+      "sha256": "02980d1a6c33b406651f89eead824c222974d456dc07b966cbaf6e25398b2849",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "web_js_wasm_browser": {
       "status": "passed",
-      "note": "Verified live HTTPS and offline reload in Chrome JavaScript and Wasm on both pinned Flutter SDKs.",
+      "note": "Live JavaScript and WebAssembly verification passed on both Flutter lanes.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-web-live.json",
-        "sha256": "faccde24058dc9d7284ca96ebcacb88f92a0afc7b9eebbe78c20c71655bf9137",
-        "sourceDigest": "b522fc1813e7af67bd53d370656226f1bdec0aacc4fa093dbb201b5fcf16c618"
+        "evidence": "docs/evidence/3.0.0-web-live.json",
+        "sha256": "324f80cdeff309f277344ddc311e90760df75e4e4876da90b85a50131643b995",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-web-live.json",
-      "sha256": "324f80cdeff309f277344ddc311e90760df75e4e4876da90b85a50131643b995",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-web-live.json",
+      "sha256": "8373cbac4b64dc0600dd29182e95de15f8aee106585bc056b483fe3a94b73fd5",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "physical_lifecycle": {
       "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "note": "Physical-device qualification remains pending. The revised archive approval covers the archive bytes.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-qualification.json",
         "sha256": "ae7852f900838323a2f57618c51d72ecfdcff5607c1ccfcf5dc186808bbe188e",
@@ -946,7 +950,7 @@
     },
     "persistence_native": {
       "status": "blocked",
-      "note": "Source changed; fresh qualification evidence required.",
+      "note": "The Android API 35 emulator reboot sequence passed twice. Android backup/restore and the remaining native restart coverage are separate work.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-qualification.json",
         "sha256": "ae7852f900838323a2f57618c51d72ecfdcff5607c1ccfcf5dc186808bbe188e",
@@ -955,7 +959,7 @@
     },
     "apple_privacy_archive": {
       "status": "blocked",
-      "note": "Source changed; fresh qualification evidence required.",
+      "note": "The dedicated Apple archive and privacy review remains pending.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-qualification.json",
         "sha256": "ae7852f900838323a2f57618c51d72ecfdcff5607c1ccfcf5dc186808bbe188e",
@@ -964,7 +968,7 @@
     },
     "provenance_dependencies": {
       "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "note": "Native artifact provenance and dependency redistribution review remain pending.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-native-provenance.json",
         "sha256": "5a3cbedc3ebc417bfb79d9500061eb5498458908ce2e23c0714b26c7e9667a0e",
@@ -972,46 +976,53 @@
       }
     },
     "owned_repository_security": {
-      "status": "passed",
-      "note": "Verified repository administration, enabled GitHub private vulnerability reporting, and verified the pub.dev GitHub Actions publisher.",
+      "status": "pending",
+      "note": "GitHub admin access and private vulnerability reporting were rechecked. Current pub.dev uploader and repository publishing settings remain to be verified.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-qualification.json",
-        "sha256": "ae7852f900838323a2f57618c51d72ecfdcff5607c1ccfcf5dc186808bbe188e",
-        "sourceDigest": "ef242f7236cb364bbe5c6967228a1ea898776e3639ef46d272f6215f8c988246"
-      },
-      "evidence": "docs/evidence/3.0.0-repository-security.json",
-      "sha256": "a77ad54646e1bb32a0e43c97822b55b31f7c5306fb02e7f4629c1ca56341501d",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+        "evidence": "docs/evidence/3.0.0-repository-security.json",
+        "sha256": "a77ad54646e1bb32a0e43c97822b55b31f7c5306fb02e7f4629c1ca56341501d",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      }
     },
     "name_availability": {
       "status": "passed",
-      "note": "Verified the existing package identity and exact version availability against pub.dev.",
+      "note": "Rechecked the package repository and exact version endpoint after merging the Android reboot fix.",
       "historicalEvidence": {
-        "evidence": "docs/evidence/first-release-name-availability.json",
-        "sha256": "afbc77a67da8e18916563cfb9ad14793cf28f787b66109aec9b4b25cef442e9f",
-        "sourceDigest": "e023d652ff6c1b62d240b784ab2b8c38b173306c7d96df11f01dafef5440d1f2"
+        "evidence": "docs/evidence/3.0.0-registry-availability.json",
+        "sha256": "087397315771c4221c28006290f21e9b303771eb300aaef2d3d6b7392b965096",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
       },
-      "evidence": "docs/evidence/3.0.0-registry-availability.json",
-      "sha256": "087397315771c4221c28006290f21e9b303771eb300aaef2d3d6b7392b965096",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "evidence": "docs/evidence/3.0.0-revised-registry-availability.json",
+      "sha256": "0b1d2420466f6f4caaeb17be3d6602aa69ff079532b13e59cff1ea430ec94b73",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "archive_consumer": {
       "status": "passed",
-      "note": "Validated the hash-verified Pub-selected package in clean consumers across all six advertised platforms.",
-      "evidence": "docs/evidence/3.0.0-archive-consumers.json",
-      "sha256": "92c542038a5c37a2764087768e4afba045d55190ada4ecd946de44ccf66ae367",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "note": "All six clean consumer lanes passed for the revised archive.",
+      "historicalEvidence": {
+        "evidence": "docs/evidence/3.0.0-archive-consumers.json",
+        "sha256": "92c542038a5c37a2764087768e4afba045d55190ada4ecd946de44ccf66ae367",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      },
+      "evidence": "docs/evidence/3.0.0-revised-archive-consumers.json",
+      "sha256": "d925d7e64f2b4f2f6172d1531f118a6cdb2c1f2c2176c637afb7f429c9af328a",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "owner_archive_approval": {
       "status": "passed",
-      "note": "Owner approved the exact 3.0.0 publication candidate and waived physical lifecycle qualification for this release.",
-      "evidence": "docs/evidence/3.0.0-owner-archive-approval.json",
-      "sha256": "5cd3c1eb7fa2d5baccb8d199a3041260e888dec23757417f4faba08badeb78a2",
-      "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      "note": "The owner approved this exact archive and authorized seven named publication exceptions. The original qualification outcomes are retained.",
+      "historicalEvidence": {
+        "evidence": "docs/evidence/3.0.0-owner-archive-approval.json",
+        "sha256": "5cd3c1eb7fa2d5baccb8d199a3041260e888dec23757417f4faba08badeb78a2",
+        "sourceDigest": "62ea02de1287d5a8d4df94c3569c2277f9077e1a6a71e578022960d4494bffc2"
+      },
+      "evidence": "docs/evidence/3.0.0-revised-owner-archive-approval.json",
+      "sha256": "16b8e30de5d7d9650dee6924dc67b2622133e247f8153db44bff869855d3c878",
+      "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
     },
     "read_performance": {
       "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "note": "Representative mobile release-mode timing and allocation evidence and fresh browser performance measurements remain pending.",
       "historicalEvidence": {
         "evidence": "docs/evidence/first-release-read-performance.json",
         "sha256": "a1472942127104d0ad9c281c20ee4753bf00d1d9fdff98a31d3bbdf1caf26dd7",
