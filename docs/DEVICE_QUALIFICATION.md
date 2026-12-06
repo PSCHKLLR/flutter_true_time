@@ -1,6 +1,6 @@
 # Native and browser qualification
 
-The owner historically deferred physical hardware testing for `0.1.0-dev.1` and approved a candidate-specific `physical_lifecycle` publication waiver for 3.0.0. [3.0.0 owner approval](evidence/3.0.0-owner-archive-approval.json)
+The owner historically deferred physical hardware testing for `0.1.0-dev.1` and approved a candidate-specific `physical_lifecycle` publication waiver for 3.0.0. [3.0.0 owner approval](evidence/3.0.0-revised-owner-archive-approval.json)
 
 Record simulator, emulator, and VM results with the OS and build versions, commands, observations, source digest, and logs. Identify the test environment in each result.
 

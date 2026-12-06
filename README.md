@@ -90,7 +90,7 @@ To share a saved anchor, configure the same `AnchorStore` namespace and boot-epo
 
 ## Persistence capability
 
-This table describes the implemented clocks and default restart policy. Physical sleep/resume and restart behavior remain unqualified. The 3.0.0 waiver covers the physical lifecycle gate for publication. [3.0.0 owner approval](docs/evidence/3.0.0-owner-archive-approval.json) · [Compatibility matrix](docs/COMPATIBILITY.md)
+This table describes the implemented clocks and default restart policy. Physical sleep/resume and restart behavior remain unqualified. The 3.0.0 waiver covers the physical lifecycle gate for publication. [3.0.0 owner approval](docs/evidence/3.0.0-revised-owner-archive-approval.json) · [Compatibility matrix](docs/COMPATIBILITY.md)
 
 | Platform | Clock | Offline restore after app restart |
 | --- | --- | --- |

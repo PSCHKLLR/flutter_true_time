@@ -10,7 +10,7 @@ The engine queues persistence for deadline-accepted anchors. The native harness 
 | --- | --- |
 | Runtime and release checks | Deadline persistence, native restart assertions, exact candidate selection, and digest-bound approval are implemented |
 | Builds and tests | See the [release manifest](release_gates.json) for gate status and source-digest-specific evidence. |
-| Native and performance qualification | The owner waived `physical_lifecycle` for the exact 3.0.0 publication candidate. Physical lifecycle qualification, outstanding native restart and storage scenarios, Apple archive inspection, and representative mobile read measurements remain open. See the [owner approval](evidence/3.0.0-owner-archive-approval.json) and [partial virtual native results](evidence/3.0.0-virtual-native-and-provenance.json). |
+| Native and performance qualification | The owner waived `physical_lifecycle` for the published 3.0.0 archive. Physical lifecycle qualification, outstanding native restart and storage scenarios, Apple archive inspection, and representative mobile read measurements remain open. See the [owner approval](evidence/3.0.0-revised-owner-archive-approval.json) and [partial virtual native results](evidence/3.0.0-virtual-native-and-provenance.json). |
 | Rights and qualification | Notice hashes were verified. Human and native dependency review remain open. See [3.0.0 provenance observations](evidence/3.0.0-virtual-native-and-provenance.json) and [repository security verification](evidence/3.0.0-repository-security.json). |
 
 See [validation](VALIDATION.md), [device qualification](DEVICE_QUALIFICATION.md), [Apple privacy audit](APPLE_PRIVACY_AUDIT.md), and [publishing](PUBLISHING.md).

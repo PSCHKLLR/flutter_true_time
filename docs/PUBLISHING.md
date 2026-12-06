@@ -195,9 +195,10 @@ still apply, and the exception does not change recorded gate statuses. If the
 candidate version or bytes change, obtain fresh approval. Use the recorded
 approval to distinguish a publication decision from executed qualification.
 
-For 3.0.0, the owner's candidate-bound approval waived only
-`physical_lifecycle` for the recorded archive. The release manifest records the
-gate as pending for that candidate. See the [3.0.0 owner approval](evidence/3.0.0-owner-archive-approval.json).
+The original 3.0.0 candidate approval waived only `physical_lifecycle`.
+The published 3.0.0 archive received a separate, candidate-bound approval for
+seven named gates, including `physical_lifecycle`. The release manifest records
+physical lifecycle qualification as pending. [Original approval](evidence/3.0.0-owner-archive-approval.json) · [Published archive approval](evidence/3.0.0-revised-owner-archive-approval.json)
 
 ## Rights, metadata and accounts
 

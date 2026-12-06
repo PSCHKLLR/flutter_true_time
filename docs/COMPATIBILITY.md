@@ -81,8 +81,7 @@ The restart table describes the implemented default policy. Physical sleep/resum
 | iOS/macOS and Windows | Unavailable without a separately qualified epoch provider |
 | Web | Never across page/browser restart |
 
-The owner waived `physical_lifecycle` for the exact 3.0.0 publication
-candidate. Physical sleep/resume qualification remains pending. Simulator,
+The owner waived `physical_lifecycle` for the published 3.0.0 archive. Physical sleep/resume qualification remains pending. Simulator,
 emulator, and VM evidence applies to the scenarios each environment exercises.
-See the [3.0.0 owner approval](evidence/3.0.0-owner-archive-approval.json) and
+See the [3.0.0 owner approval](evidence/3.0.0-revised-owner-archive-approval.json) and
 [virtual native results](evidence/3.0.0-virtual-native-and-provenance.json).
