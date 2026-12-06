@@ -154,11 +154,21 @@ These smoke-job names include lane and version for visibility; the compatibility
 
 The 2.0.0 release renames the public API to `TrueTime`, `TrueTimeEngine`, `TrueTimeConfig`, and `TrueTimeException`. Its release review and remaining qualification limits are recorded in [REVIEW_REPORT.md](REVIEW_REPORT.md). Historical qualification records do not establish qualification for later versions.
 
-`flutter_true_time 0.1.0-dev.1` was published on 14 November 2026. [Published package](https://pub.dev/packages/flutter_true_time/versions/0.1.0-dev.1) · [Smoke test workflow](../.github/workflows/published-package.yml)
+The first public prerelease, `flutter_true_time 0.1.0-dev.1`, was published on
+14 November 2026 with a physical lifecycle waiver specific to that prerelease.
+[Published prerelease](https://pub.dev/packages/flutter_true_time/versions/0.1.0-dev.1) · [First-release validation](VALIDATION.md)
 
 ## Canonical inputs and evidence
 
-The owner waived the physical lifecycle gate for `0.1.0-dev.1` only. Simulator, emulator, and VM runs can provide evidence for the behaviors they exercise. Use those environments for outstanding persistence and performance checks. The checker and manifest writer derive the package version from pubspec, accept stable and prerelease versions, and require the manifest and Pub dry-run header to match that version. Regeneration invalidates evidence when the version or inputs change; the original physical lifecycle waiver cannot carry forward to another version. Use `--technical --candidate` to review technical evidence on a checkout with publication enabled. Candidate archive selection still requires the pinned Dart SDK.
+Simulator, emulator, and VM runs can provide evidence for the behaviors they
+exercise. Use those environments for outstanding persistence and performance
+checks. The checker and manifest writer derive the package version from
+pubspec, accept stable and prerelease versions, and require the manifest and
+Pub dry-run header to match that version. Regeneration invalidates evidence
+when the version or inputs change. Each candidate-bound approval is limited to
+its recorded version and archive digest. Use `--technical --candidate` to
+review technical evidence on a checkout with publication enabled. Candidate
+archive selection still requires the pinned Dart SDK.
 
 1. Finish fixes and stage the intended source changes using normal contributor review. Run dart run tool/update_release_manifest.dart. Before staging, --development can capture new files for implementation checks, but the release checker always rejects development mode. No command stages files automatically.
 2. Inputs come from tracked runtime, host, tests, workflow and release-tool sources. UTF-8 text uses LF; binary bytes remain exact. Generated wrappers/registrants are excluded. Every passed gate must reference the same sourceDigest and a hashed file under docs/evidence/. Changing an input requires manifest regeneration and fresh affected qualification evidence. Historical records do not constitute current passes.
@@ -185,6 +195,10 @@ still apply, and the exception does not change recorded gate statuses. If the
 candidate version or bytes change, obtain fresh approval. Use the recorded
 approval to distinguish a publication decision from executed qualification.
 
+For 3.0.0, the owner's candidate-bound approval waived only
+`physical_lifecycle` for the recorded archive. The release manifest records the
+gate as pending for that candidate. See the [3.0.0 owner approval](evidence/3.0.0-owner-archive-approval.json).
+
 ## Rights, metadata and accounts
 
 4. Review the pinned upstream provenance, preserved LICENSE/NOTICE texts, and DEPENDENCY_LICENSES.json. All resolved Dart/Flutter package licenses are collected; native Maven/CocoaPods/binary obligations and substantial-similarity/redistribution rights still need human review. Automated collection is not legal clearance.
@@ -195,6 +209,6 @@ approval to distinguish a publication decision from executed qualification.
 6. Once prerequisites pass, prepare a clean isolated Git checkout with the intended version and publication enabled. Run `dart run tool/release_check.dart --technical --candidate` before generating the candidate manifest.
 7. With Flutter 3.47.9 / Dart 3.13.7, run `dart run tool/release_check.dart --candidate-manifest` and save its JSON output outside the package root. It uses a successful `dart pub publish --dry-run` and hashes every selected file byte-for-byte. Inspect the file list, top-level notices, platform sources and privacy resources. The package excludes `docs/`, `tool/` and the repository-only release tests. Keep the candidate frozen during selection, testing, and review. A clean Git status and matching runtime digest can still coexist with different line endings in selected files. Use the same frozen checkout to select and stage consumer inputs, and verify the staged bytes against its candidate manifest.
 8. Test clean consumers using the selected contents on both SDK lanes and every advertised platform. Record archive-consumer and owner-approval evidence as separate JSON files under `docs/evidence/`, each containing the manifest's `candidateDigest` plus the test results or approval details. Record each evidence file's hash and the runtime `sourceDigest` in its gate. Run `dart run tool/release_check.dart --candidate` using Dart 3.13.7. It reruns the pub dry run and checks the fresh digest against both evidence records. Any change to selected paths or bytes requires fresh validation and approval.
-9. Publish with explicit owner authorization and authorized credentials. Verify installation from pub.dev on both SDK lanes; standalone smoke checks automatically select the latest stable version. Close all six-platform gates before promoting to `0.1.0`.
+9. Publish with explicit owner authorization and authorized credentials. Verify installation from pub.dev on both SDK lanes. Standalone smoke checks automatically select the latest stable version.
 
 The checker verifies source/evidence integrity and recorded statuses; a human must verify the evidence's meaning. References: [Dart publishing](https://dart.dev/tools/pub/publishing), [pub.dev policy](https://pub.dev/policy).

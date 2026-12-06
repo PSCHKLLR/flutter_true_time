@@ -1,6 +1,6 @@
-# First-release validation
+# Historical first-release validation
 
-Pub.dev lists `0.1.0-dev.1` as published on 14 November 2026. The registry reports archive SHA-256 `524ffcb78f129eb48afb84de78761e88d0e7033661c899aa66162fd8e4265c54`. Local isolated consumers on Flutter 3.41.0 and 3.47.9 resolved that exact version from the registry and passed both example tests. The published package workflow repeats the smoke tests on GitHub Actions. [Registry metadata](https://pub.dev/api/packages/flutter_true_time)
+Pub.dev lists `0.1.0-dev.1` as published on 14 November 2026. The registry reports archive SHA-256 `524ffcb78f129eb48afb84de78761e88d0e7033661c899aa66162fd8e4265c54`. Local isolated consumers on Flutter 3.41.0 and 3.47.9 resolved that exact version from the registry and passed both example tests. See the publishing guide for the [current smoke-test selection policy](PUBLISHING.md#published-package-smoke-coverage). [Registry metadata](https://pub.dev/api/packages/flutter_true_time)
 
 A fresh checkout after the physical lifecycle waiver reproduced the 171-input manifest byte for byte. The Dart 3.13.7 guarded Pub dry run selected 165 files with zero warnings. Its selected-file digest matches the bytes used by the clean-checkout Android and Web consumer preflights. Formal candidate validation still requires selection from the isolated checkout after removing its development guard. [Post-waiver Pub selection](evidence/first-release-waiver-pub-selection.json)
 

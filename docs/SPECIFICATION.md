@@ -1,6 +1,6 @@
 # flutter_true_time specification — revision 0.3
 
-Status: implementation specification for 0.1.0-dev.1. Date: 12 November 2026.
+This is the current implementation specification. It was first drafted on 12 November 2026 for the historical `0.1.0-dev.1` prerelease.
 
 ## Purpose and limits
 
