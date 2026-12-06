@@ -72,7 +72,25 @@ Defaults remain: 30-minute foreground refresh, 3-second source timeout, 5-second
 
 Up to 1,024 sources (`TrueTimeEngine.maximumSources`) are supported; larger lists fail at construction. The sync deadline stops collection, including immediate-source chains. Previously accepted evidence may finish bounded consensus and queue persistence afterward; synchronous custom callbacks cannot be preempted. See the [deadline contract](docs/SPECIFICATION.md#state-and-synchronization) and [scaling measurements](docs/CONSENSUS_PERFORMANCE.md).
 
+## Keep time fresh
+
+Automatic refresh runs in the foreground, normally 30 minutes after a successful sync. On resume the Flutter facade resamples availability and starts or joins a fresh synchronization cycle. Recheck time when the app resumes or before a time-sensitive action. Use `forceResync()` for an explicit retry, such as a user tapping Synchronize or connectivity returning while the app is open. Calls coalesce within an engine. Inspect the outcome and sample again before proceeding.
+
+- **Ready** means the sampled reading meets your age and uncertainty limits. Take a new reading at the point of use.
+- **Stale** means `estimate()` can still project UTC but the anchor exceeds one of those limits. The defaults are 24 hours of age and 5 seconds of uncertainty. Label the estimate and show its uncertainty if your app can display it. Use `now()` for actions that require a ready reading.
+- **Unavailable** means there is no usable continuous anchor. Show unavailable when `estimate()` returns null or sampling fails. Avoid substituting the device wall clock.
+
+A live anchor can become stale during a long suspension. On a cold start, an expired saved anchor is rejected, so the app waits for a successful network sync to show UTC.
+
+Use `status` for current availability, synchronization activity, and the last sync error. Listen to `events` to refresh your display on changes such as `availabilityChanged`, `synchronized`, or `syncFailed`. Take a fresh snapshot on resume because event delivery can be delayed while the app is backgrounded. See the [example app](example/README.md).
+
+Apps can request background execution through their own scheduler, such as Android WorkManager through [Workmanager](https://pub.dev/packages/workmanager) or iOS [BGTaskScheduler](https://developer.apple.com/documentation/backgroundtasks/bgtaskscheduler). Execution times and network access depend on the OS. In the scheduled callback, initialize plugins for the headless Flutter engine and use a `TrueTimeEngine` with `foreground: false` and `autoRefresh: false`. Headless sync requires a clock that includes sleep. Pass the same source configuration and trust policy as the foreground app, initialize the engine, and explicitly await `forceResync()`. Handle the outcome and dispose the engine before finishing the OS task.
+
+To share a saved anchor, configure the same `AnchorStore` namespace and boot-epoch provider in both engines. In a headless engine you can use `SecureAnchorStore.open(persistence)` and `createPlatformEpochProvider(persistence)`. Enforce one writer per namespace across engines, isolates, and processes. The package serializes writes only for the same backend object within one isolate. Coordinate ownership until actual storage operations settle, including writes that outlive the sync deadline. Sync success describes the live clock. Track store completion separately for durability. If you cannot coordinate writers, use separate namespaces. The foreground engine attempts restoration during initialization. With the default providers, restored anchors require proven continuity on Android or Linux, and a fresh engine on iOS needs its own network sync. See the [persistence policy](#persistence-capability).
+
 ## Persistence capability
+
+This table describes the implemented clocks and default restart policy. Physical sleep/resume and restart behavior remain unqualified. The 3.0.0 waiver covers the physical lifecycle gate for publication. [3.0.0 owner approval](docs/evidence/3.0.0-revised-owner-archive-approval.json) · [Compatibility matrix](docs/COMPATIBILITY.md)
 
 | Platform | Clock | Offline restore after app restart |
 | --- | --- | --- |
@@ -107,7 +125,7 @@ flutter run -d windows
 
 The Flutter-independent engine is exported from core.dart. Inject MonotonicClock, TimeSource, BootEpochProvider, AnchorStore, TimeScheduler, and WallClockReader for deterministic tests. Custom sources must expose an immutable configurationKey and honor CancellationSignal to release resources promptly.
 
-No NTS authentication, TLS bypass, system-clock modification, untrusted wall-clock fallback, or OS-managed background worker is included. See the [specification, migration guidance, and release procedures](https://github.com/PSCHKLLR/flutter_true_time/tree/main/docs).
+No NTS authentication, TLS bypass, system-clock modification, untrusted wall-clock fallback, or OS-managed background worker is included. See the [threat model](SECURITY.md#threat-model) and the [specification, migration guidance, and release procedures](https://github.com/PSCHKLLR/flutter_true_time/tree/main/docs).
 
 Release tooling lives in the repository. `dart run tool/release.dart patch` previews a version bump. Create a release branch and add `--write` to prepare the four release files, then review, commit, push the branch, and open a PR to main. Pass the required checks, resolve conversations, and merge. After explicit publication authorization, run `dart run tool/release.dart current --publish` from clean, updated main to tag the merged version. See the [release procedure](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/PUBLISHING.md). See the [issue workflow](docs/ISSUE_WORKFLOW.md) for planning, validation, and merging.
 

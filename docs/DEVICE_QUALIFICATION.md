@@ -1,6 +1,8 @@
 # Native and browser qualification
 
-For `0.1.0-dev.1`, the owner directed us to skip testing on physical hardware. Record simulator, emulator, and VM results with the OS and build versions, commands, observations, source digest, and logs. Identify the test environment in each result.
+The owner historically deferred physical hardware testing for `0.1.0-dev.1` and approved a candidate-specific `physical_lifecycle` publication waiver for 3.0.0. [3.0.0 owner approval](evidence/3.0.0-revised-owner-archive-approval.json)
+
+Record simulator, emulator, and VM results with the OS and build versions, commands, observations, source digest, and logs. Identify the test environment in each result.
 
 ## Native persistence harness
 
@@ -21,9 +23,46 @@ For backup testing, seed, create an OS-supported backup, restore into a fresh An
 
 For unavailable storage/keyrings, seed while storage works, stop the app, deny access or stop the test keyring in a disposable environment, and run `unavailable-storage` with the same run ID. The harness requires an actual storage error or timeout, a diagnostic event, and no restored anchor. Restore access afterward and repeat `same-boot` to confirm the original record is still present.
 
-## Physical lifecycle deferred
+## Virtual lifecycle checks
 
-Physical sleep and resume testing is deferred for this release. For any lifecycle checks run in a virtual environment, record the UTC and uncertainty before and after the transition and identify the transition exercised.
+Run `example/integration_test/lifecycle_test.dart` on a dedicated Android emulator or iOS simulator. It seeds an in-memory anchor from offline fixtures and disables the fixtures before the transition, so the first reading after resume must continue from that anchor. Keep the guest's wall clock stable during the run. The test uses guest wall-clock samples solely to bracket elapsed time across the two UTC reads. It requires the full reference interval to fit within the projected UTC advance plus or minus the sum of the two reported uncertainties. It also requires at least five seconds between Flutter's `paused` and `resumed` events in the same running test. If the test reporter buffers device output, start `flutter logs -d <device-id>` in another terminal before launching the test and watch that stream for the ready marker.
+
+From `example/`, start the Android scenario in a terminal and save the log:
+
+```sh
+flutter test integration_test/lifecycle_test.dart -d <emulator-id> \
+  --dart-define=TRUE_TIME_LIFECYCLE_SCENARIO=android-sleep-idle
+```
+
+Once the log shows `NATIVE_LIFECYCLE_READY`, run the following commands from another terminal. Start with the emulator unlocked and wait at least ten seconds in deep idle before waking it. Save the `dumpsys` output and verify it reports a non-awake display state and `IDLE` for deep idle. Run `unforce` and wake the emulator even if the test fails. Dismiss the emulator lock screen if necessary, keeping the example app installed and running.
+
+```sh
+adb -s <emulator-id> shell input keyevent KEYCODE_SLEEP
+adb -s <emulator-id> shell dumpsys deviceidle force-idle
+adb -s <emulator-id> shell dumpsys power
+adb -s <emulator-id> shell dumpsys deviceidle get deep
+sleep 10
+adb -s <emulator-id> shell dumpsys deviceidle get deep
+adb -s <emulator-id> shell dumpsys deviceidle unforce
+adb -s <emulator-id> shell input keyevent KEYCODE_WAKEUP
+```
+
+From `example/`, start the iOS scenario on a booted simulator in a terminal and save the log:
+
+```sh
+flutter test integration_test/lifecycle_test.dart -d <simulator-udid> \
+  --dart-define=TRUE_TIME_LIFECYCLE_SCENARIO=ios-background
+```
+
+Once the log shows `NATIVE_LIFECYCLE_READY`, switch to Settings for ten seconds, then return to the same app process. Verify the foreground app actually changes in Simulator. Leave the test running and keep the app installed.
+
+```sh
+xcrun simctl launch <simulator-udid> com.apple.Preferences
+sleep 10
+xcrun simctl launch <simulator-udid> dev.pschkllr.flutterTrueTimeExample
+```
+
+Record each run with the environment type and device/runtime build, OS and Flutter versions, exact commands, source digest, observations, and test and launcher logs. Include the transition, both UTC readings and their uncertainties, the pause-to-resume duration, UTC advance, and reference bounds from `NATIVE_LIFECYCLE_REPORT`. The Android scenario exercises display sleep and forced device idle in the emulator. The iOS scenario exercises app background and foreground in the simulator. Physical sleep/resume qualification remains pending.
 
 ## Read performance
 

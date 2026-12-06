@@ -48,26 +48,31 @@ Android and iOS jobs block the compatibility workflow on failure. Hosted iOS job
 
 Standalone compatibility runs cover PRs (including forks), pushes to `main`, and manual requests. Feature-branch pushes and release tags do not start standalone matrices. Release tags use the publishing workflow's strict reusable matrix, where every job is required before upload. Only superseded standalone PR runs are cancelled. See the [event coverage and concurrency policy](PUBLISHING.md#compatibility-event-coverage).
 
-The first public prerelease is `0.1.0-dev.1`. The matrix below describes the available platform test evidence. [Published package](https://pub.dev/packages/flutter_true_time/versions/0.1.0-dev.1)
+The [release manifest](release_gates.json) records the qualification status for its source digest. See [device qualification](DEVICE_QUALIFICATION.md) for virtual, physical, and live-network procedures.
 
-The [release manifest](release_gates.json) records the status for the current source digest. See [validation](VALIDATION.md) for results and [device qualification](DEVICE_QUALIFICATION.md) for physical and live-network procedures.
+## Historical first-prerelease matrix
 
-The matrix records platform results before the release checker gained the physical lifecycle waiver. Consult the release manifest for gate status on the regenerated digest.
+The matrix records qualification from before the physical lifecycle waiver for
+the first public prerelease, `0.1.0-dev.1`. See the [published prerelease](https://pub.dev/packages/flutter_true_time/versions/0.1.0-dev.1) and [first-release validation](VALIDATION.md).
 
-| Lane | Pinned target | Current evidence |
+| Lane | Pinned target | Historical evidence |
 | --- | --- | --- |
 | Minimum SDK | Flutter 3.41.0 / Dart 3.11.0 | Formatting, analysis, core and facade tests, and example tests passed on Windows, Linux, and macOS. |
 | Current SDK | Flutter 3.47.9 / Dart 3.13.7 | Formatting, analysis, core and facade tests, and example tests passed on Windows, Linux, and macOS. |
-| Android baseline | AGP 8.11.1 / Gradle 8.14 / Kotlin 2.2.20 / JDK 17 | APK and AAB build qualification. See the current gate for evidence. |
-| Android current | AGP 9.1.0 / Gradle 9.3.1 / Kotlin 2.4.0 / JDK 17 | APK and AAB build qualification. See the current gate for evidence. |
+| Android baseline | AGP 8.11.1 / Gradle 8.14 / Kotlin 2.2.20 / JDK 17 | APK and AAB build qualification. |
+| Android current | AGP 9.1.0 / Gradle 9.3.1 / Kotlin 2.4.0 / JDK 17 | APK and AAB build qualification. |
 | Android built-in Kotlin | AGP 9.1.0 / Gradle 9.3.1 / Kotlin compiler 2.4.0 / JDK 17; no legacy plugin | APK/AAB passed; compiler alignment is in settings classpath |
 | Apple | Xcode 27.2 / Apple silicon, both SDKs; iOS 15+, macOS 12+ | Blocked; no Mac or archive/device evidence |
 | Windows | x64 / QPC, both SDKs | Both hosted release builds passed. Native suspend and storage qualification remain open. |
 | Linux | x64 / BOOTTIME, both SDKs | Both hosted release builds passed. Native suspend, keyring, and epoch qualification remain open. |
-| Web | JS/WASM on both SDKs | All four release builds passed live HTTPS/CORS and offline reload in Chrome on the current digest. |
+| Web | JS/WASM on both SDKs | All four release builds passed live HTTPS/CORS and offline reload in Chrome. |
 | Read performance | Representative release-build latency and allocations | Windows AOT and browser latency and allocation measurements are recorded. Representative mobile measurements remain open. |
 
+## Platform behavior
+
 Android API 24 remains the floor. The package bridge uses Java 17; Kotlin versions describe example hosts. Modern typed AGP extension configuration and compilerOptions replace deprecated DSL accessors. Built-in Kotlin alignment upgrades the AGP runtime compiler without applying the legacy Android Kotlin plugin; no dependency-validation bypass was used. [Android runtime KGP guidance](https://developer.android.com/build/releases/agp-9-0-0-release-notes#runtime-dependency-on-kotlin-gradle-plugin)
+
+The restart table describes the implemented default policy. Physical sleep/resume and restart behavior remain unqualified. The recorded Android API 35 emulator runs cover same-boot restore and reboot rejection. Representative Android and iOS release-build read measurements on physical devices remain pending. [Android emulator evidence](evidence/3.0.0-virtual-native-and-provenance.json) · [Device qualification procedure](DEVICE_QUALIFICATION.md)
 
 | Platform | Restore after app restart by default |
 | --- | --- |
@@ -76,4 +81,7 @@ Android API 24 remains the floor. The package bridge uses Java 17; Kotlin versio
 | iOS/macOS and Windows | Unavailable without a separately qualified epoch provider |
 | Web | Never across page/browser restart |
 
-Physical lifecycle testing is waived for `0.1.0-dev.1`. The native persistence gate can use simulator, emulator, or VM evidence for the scenarios those environments support.
+The owner waived `physical_lifecycle` for the published 3.0.0 archive. Physical sleep/resume qualification remains pending. Simulator,
+emulator, and VM evidence applies to the scenarios each environment exercises.
+See the [3.0.0 owner approval](evidence/3.0.0-revised-owner-archive-approval.json) and
+[virtual native results](evidence/3.0.0-virtual-native-and-provenance.json).

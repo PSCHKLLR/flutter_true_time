@@ -1,6 +1,6 @@
 # flutter_true_time specification — revision 0.3
 
-Status: implementation specification for 0.1.0-dev.1. Date: 12 November 2026.
+This is the current implementation specification. It was first drafted on 12 November 2026 for the historical `0.1.0-dev.1` prerelease.
 
 ## Purpose and limits
 
@@ -22,7 +22,7 @@ Only usable intervals can claim a resolved endpoint. An invalid common
 reference fails the cycle. The remaining intervals must independently form
 a valid quorum to replace the current anchor.
 
-Windows uses QPC/frequency with overflow-safe tick conversion; Android/Linux use CLOCK_BOOTTIME; Apple uses mach_continuous_time. Unknown native capabilities fall back conservatively to a session-only Stopwatch, with a documented portable uncertainty allowance. Physical sleep/resume qualification is mandatory before support claims.
+Windows uses QPC/frequency with overflow-safe tick conversion; Android/Linux use CLOCK_BOOTTIME; Apple uses mach_continuous_time. Unknown native capabilities fall back conservatively to a session-only Stopwatch, with a documented portable uncertainty allowance. Claims about sleep/resume or restart behavior on physical devices require recorded qualification for the relevant scenario. A candidate-bound physical lifecycle waiver applies only to publication eligibility. [Publication waiver policy](PUBLISHING.md#candidate-bound-publication-exceptions)
 
 Native sampling returns a new immutable snapshot and bounds local error by clock resolution plus the measured synchronous sampling duration. Internal scratch buffers and the overhead Stopwatch may be reused within one clock. Reentrant reads require separate scratch/watch state, and native pointer owners must not cross isolates. An engine does not free an injected clock when disposed; clock-owned native storage is finalized when unreachable. Buffer reuse must not change clock domains, continuity, tick conversion, or fallback behavior.
 
@@ -108,6 +108,8 @@ Engines sharing one backend share this single pending slot, including when their
 `load()` waits for writes preceding the call (or the replacement of a preceding pending record) to settle before invoking the backend read. Superseding a pending save cannot prematurely release that read barrier. Errors do not prevent a subsequent load of the last saved record. Later saves may already be active when the read occurs, so an atomic backend read may return a later complete record. Loads do not pin superseded snapshots or stop coalescing. The writer bounds retained pending snapshots, not record byte size or work/futures retained by external callers or backend implementations.
 
 Android uses public BOOT_COUNT and a persistent installation UUID stored in noBackupFilesDir. Linux uses the kernel boot UUID plus the application namespace. Their offline restoration is limited to the same proven boot/installation. Default Apple/Windows providers report unknown continuity and require fresh network time after restart. Web always requires fresh time after page/browser restart. A reboot, restored backup mismatch, unknown epoch, or inaccessible storage never fabricates trust.
+
+See the [offline restore design note](OFFLINE_RESTORE_DESIGN.md) for the Apple and Windows boot-continuity candidates and the decision to retain fresh synchronization after an app restart.
 
 Storage failures, timeouts, and superseded saves leave a valid in-memory anchor usable and emit `storageFailed` diagnostics. Restoring a usable anchor immediately completes readiness, without waiting for the network. Disposal cancels owned deadline timers while preserving ownership of already-running opaque backend writes and the newest queued snapshot.
 

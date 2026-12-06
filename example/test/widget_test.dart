@@ -9,9 +9,10 @@ import '../integration_test/restart_test.dart'
     show readQualificationSeed, SeedReadStatus;
 
 class DemoSource implements TimeSource {
-  const DemoSource(this.id);
+  const DemoSource(this.id, this.ready);
   @override
   final String id;
+  final Future<void> ready;
   @override
   String get endpoint => id;
   @override
@@ -23,11 +24,21 @@ class DemoSource implements TimeSource {
     MonotonicClock clock,
     Duration timeout, {
     CancellationSignal? cancellation,
-  }) async => TimeSample(
-    utc: DateTime.utc(2026, 11, 11),
-    at: clock.snapshot(),
-    uncertainty: const Duration(milliseconds: 50),
-  );
+  }) async {
+    await ready;
+    return TimeSample(
+      utc: DateTime.utc(2026, 11, 11),
+      at: clock.snapshot(),
+      uncertainty: const Duration(milliseconds: 50),
+    );
+  }
+}
+
+class DemoClock extends StopwatchClock {
+  Duration elapsed = Duration.zero;
+
+  @override
+  ClockSnapshot snapshot() => ClockSnapshot(elapsed, 'demo');
 }
 
 void main() {
@@ -46,28 +57,42 @@ void main() {
     expect(unavailable.status, SeedReadStatus.storageError);
     expect(malformed.status, SeedReadStatus.malformed);
   });
-  testWidgets('demo renders UTC without public network requests', (
+  testWidgets('demo distinguishes unavailable, ready and stale UTC', (
     tester,
   ) async {
+    final allowSync = Completer<void>();
+    final clock = DemoClock();
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: ClockDemo(
           enablePersistence: false,
-          sources: [DemoSource('a'), DemoSource('b')],
+          clock: clock,
+          sources: [
+            DemoSource('a', allowSync.future),
+            DemoSource('b', allowSync.future),
+          ],
         ),
       ),
     );
-    // Flush initialization, including the optional unavailable storage channel.
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 1));
-    }
-    expect(find.text('Trusted UTC clock'), findsOneWidget);
+    expect(find.text('UTC time unavailable'), findsOneWidget);
+    expect(find.text('Unavailable'), findsOneWidget);
+
+    allowSync.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('2026-11-11T00:00:00.000Z'), findsOneWidget);
     expect(
       find.text(
         'Network-derived estimate. Not cryptographically authenticated.',
       ),
       findsOneWidget,
     );
+
+    clock.elapsed = const Duration(hours: 25);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Stale estimate'), findsOneWidget);
+    expect(find.text('2026-11-12T01:00:00.000Z'), findsOneWidget);
+
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
