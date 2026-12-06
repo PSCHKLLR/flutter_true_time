@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_true_time/flutter_true_time.dart';
 
@@ -20,6 +21,7 @@ class ClockDemo extends StatefulWidget {
 }
 
 class _ClockDemoState extends State<ClockDemo> {
+  StreamSubscription<TimeEvent>? _events;
   Timer? _ticker;
   bool _started = false, _busy = false;
   String? _error;
@@ -59,7 +61,19 @@ class _ClockDemoState extends State<ClockDemo> {
             : null,
       );
       if (!mounted) return;
+      _events = TrueTime.events.listen((event) {
+        if (!mounted) return;
+        switch (event.kind) {
+          case TimeEventKind.synchronized:
+            setState(() => _error = null);
+          case TimeEventKind.availabilityChanged:
+            setState(() {});
+          default:
+            break;
+        }
+      });
       setState(() => _started = true);
+      // Update the displayed UTC and uncertainty between availability events.
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
       });
@@ -88,6 +102,7 @@ class _ClockDemoState extends State<ClockDemo> {
 
   @override
   void dispose() {
+    unawaited(_events?.cancel());
     _ticker?.cancel();
     unawaited(TrueTime.dispose());
     super.dispose();
@@ -95,7 +110,21 @@ class _ClockDemoState extends State<ClockDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final reading = _started ? TrueTime.estimate() : null;
+    TimeReading? reading;
+    String? samplingError;
+    if (_started) {
+      try {
+        reading = TrueTime.estimate();
+      } catch (error) {
+        samplingError = error.toString();
+      }
+    }
+    final label = switch (reading?.availability) {
+      TimeAvailability.ready => 'Ready',
+      TimeAvailability.stale => 'Stale estimate',
+      _ => 'Unavailable',
+    };
+    final error = samplingError ?? _error;
     return Scaffold(
       appBar: AppBar(title: const Text('Trusted UTC clock')),
       body: Padding(
@@ -108,7 +137,7 @@ class _ClockDemoState extends State<ClockDemo> {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
-            Text('Status: ${reading?.availability.name ?? 'unavailable'}'),
+            Text(label),
             if (reading != null) ...[
               Text(
                 'Estimated uncertainty: ±${reading.uncertainty.inMilliseconds} ms',
@@ -122,10 +151,10 @@ class _ClockDemoState extends State<ClockDemo> {
             const Text(
               'Network-derived estimate. Not cryptographically authenticated.',
             ),
-            if (_error != null)
+            if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: Text(_error!),
+                child: Text(error),
               ),
             const SizedBox(height: 24),
             FilledButton(

@@ -13,6 +13,8 @@ flutter test
 
 Native targets use two independent NTP providers. The demo enables optional secure persistence under dev.pschkllr.flutter_true_time_example. Android/Linux may restore within a proven boot epoch; other targets synchronize again after restart. A reboot requires network time. Android INTERNET permission and macOS network entitlements are included.
 
+The clock shows **Ready** while the latest reading meets policy, **Stale estimate** with the projected UTC and its uncertainty when the anchor exceeds policy, and **Unavailable** when it cannot sample a continuous anchor. Use **Synchronize** to request fresh network time. See [Keep time fresh](../README.md#keep-time-fresh) for app lifecycle and scheduler guidance.
+
 For web, supply two independent, caller-operated HTTPS Date endpoints and provider identities:
 
 ```sh
