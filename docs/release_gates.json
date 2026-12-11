@@ -1045,7 +1045,7 @@
         "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
       },
       "evidence": "docs/evidence/3.1.0-registry-availability.json",
-      "sha256": "5e553e872f6da4a72eb98003f9db61e12ce1e4f7723c4b41194827d3208ec3fd",
+      "sha256": "3470c2dd9d1070870ccac8677b463c2e1e0671aefd18cb7ebd6bc3dbc9763ee5",
       "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
     },
     "archive_consumer": {
