@@ -2,6 +2,8 @@
 
 **Decision.** Keep offline restore after an app restart unsupported on these platforms. The default epoch provider reports unknown continuity, so a new process requires a fresh network sync. The existing Apple and Windows clocks still project a live anchor within the process as described in the [specification](SPECIFICATION.md#persistence-and-restart-policy).
 
+The separate `loadAdvisoryHint()` API can expose compatible saved metadata without claiming restoration. It reports a conditional saved lower edge (UTC minus recorded uncertainty), original evidence, and false continuity/authentication/replay flags. It does not advance with elapsed or wall time and cannot establish readiness or authorize a decision. Old or faulty evidence can mislead, so this is only informational before fresh synchronization. The engine rejects incompatible records and discards results superseded by fresh sync, continuity loss, or disposal. This does not change the boot-proof decision below. See the [advisory contract](SPECIFICATION.md#advisory-saved-time-hint).
+
 Restore needs positive evidence that the record belongs to the current boot and installation, with a matching clock domain and valid age and uncertainty. Uptime regression can reject a record. Greater uptime can occur on a later boot. For example, an anchor saved 15 minutes after one boot can be loaded 20 minutes after the next boot and appear to be five minutes old. Multiple counters, an installation marker, and a tight age limit still allow that case when the counters overlap. The required boot token would stay stable through ordinary sleep, distinguish full restarts, and come with documented semantics for saved-system resumes.
 
 ## iOS and macOS

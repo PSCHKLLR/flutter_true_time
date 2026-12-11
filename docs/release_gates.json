@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "3.0.0",
   "developmentInputs": false,
-  "sourceDigest": "de1c0ca2bf35e1697787c23d6256601a4dc2a814916f688b13f0bbec7853ade0",
+  "sourceDigest": "d36374844a2306f43b952d6bdfbc67997e7e87a3f05ce3663def006a02adbc7f",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -46,7 +46,7 @@
     },
     ".github/workflows/compatibility.yml": {
       "mode": "utf8-lf",
-      "sha256": "ed91cf618ba0989ef170714f554766b65a93585b53b68523aaa57eea1f673e51"
+      "sha256": "71fc313c96d143007d9b2e013294928d7417508cf94e461f00eab83f5fa9ac61"
     },
     ".github/workflows/native-read-validation.yml": {
       "mode": "utf8-lf",
@@ -630,7 +630,7 @@
     },
     "lib/src/engine.dart": {
       "mode": "utf8-lf",
-      "sha256": "3251ec4ed6fb025afccc463858f4babeb201985ff42a3622d3eada9d5ee65dfb"
+      "sha256": "1b506dc0c25b8a4ad12364947af7e94132f80efb56504b67e76ebda8733465b1"
     },
     "lib/src/epoch_io.dart": {
       "mode": "utf8-lf",
@@ -646,11 +646,11 @@
     },
     "lib/src/facade.dart": {
       "mode": "utf8-lf",
-      "sha256": "580af2e1722eb7392218aece35af003a15ea824d2c3e9cea83d8eb4273dde111"
+      "sha256": "19f574f32b928a7471440af2a86e10ec3e84eacdcb5f12195dd3a69b55c96f67"
     },
     "lib/src/models.dart": {
       "mode": "utf8-lf",
-      "sha256": "8df9a7542f4ba000e8a0eb4a0acb5c0eb64cf1505e315ae8f6fa47cf483ff669"
+      "sha256": "5f903fa7b25e88d97d378c18e327a4af85f5cce273457e82e6d48f0235b58a05"
     },
     "lib/src/native_clock_resources.dart": {
       "mode": "utf8-lf",
@@ -674,7 +674,7 @@
     },
     "lib/src/secure_store.dart": {
       "mode": "utf8-lf",
-      "sha256": "03676175facba5a4c2eecd6365c5e2fbe4e410710b90bfa8d090aaef657264f9"
+      "sha256": "616699e9fa2f9238cddff16937825560ad04ed251e82bb8623af15167562f765"
     },
     "lib/src/sources.dart": {
       "mode": "utf8-lf",
@@ -683,6 +683,10 @@
     "pubspec.yaml": {
       "mode": "utf8-lf-development-guard",
       "sha256": "993400703894ca12f0b1f0bdd886841ebc03bb93b1931a5fac5204e172cc16e3"
+    },
+    "test/advisory_hint_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "dc7995c8db30e474fa777b1910fc5e0e3e53c8372289bf9242fd8db26ed6695b"
     },
     "test/availability_expiry_test.dart": {
       "mode": "utf8-lf",
@@ -792,9 +796,17 @@
       "mode": "utf8-lf",
       "sha256": "1b4f485f04a3d2013882d29f8dc2d4411e4fa605c35fc766f0e86ffcc6485153"
     },
+    "test_flutter/advisory_hint_facade_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "e6f89064d32fa18826bcf8ae3dc4b17e894caff861514781243fcfd25e3f2cad"
+    },
     "test_flutter/facade_test.dart": {
       "mode": "utf8-lf",
       "sha256": "19f05815d7445664a739a2fd7f2ca4b18b94f084757c1eb5a3a9499c61cbe33e"
+    },
+    "test_flutter/secure_store_recovery_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "82c0c8b0278c20fe9b5e1133837b5578319ea1f2045d2fab61b7c4d04b1cd24e"
     },
     "test_flutter/secure_store_test.dart": {
       "mode": "utf8-lf",

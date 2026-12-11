@@ -19,6 +19,10 @@ implement Network Time Security (NTS). [RFC 8915](https://www.rfc-editor.org/rfc
   restart. Uptime and secure storage alone cannot prove boot continuity.
   Matching records can still be reused within the same scope and freshness
   limits. The record sequence does not provide anti-rollback protection.
+  The separate advisory saved-time hint proves no continuity or current UTC.
+  Its conditional lower edge depends on the original source and uncertainty
+  assumptions and can be misleading after replay or faulty source evidence.
+  It must never grant readiness or authorization.
 - **A single bad server.** By default the engine requires overlapping time
   intervals from at least two distinct endpoints in two known provider groups.
   A lone server cannot establish consensus. With only two configured sources,
@@ -56,6 +60,14 @@ Keep TLS certificate verification enabled and use public boot APIs. Treat
 missing network-derived time as unavailable. Use server-authoritative decisions
 for transactions or licensing. Keep a single writer for each writable anchor
 namespace because serialization is in-process.
+
+Secure-store recovery is explicit and can delete only the anchor key for a
+recognizable, structurally corrupt version-2 record, once per cached store in
+an isolate. Unknown schemas/formats and native errors are preserved. The shared
+store owns read/classify/delete and writes through actual completion; other
+isolates/processes or raw native writers must not access that namespace
+concurrently. Android broad resets and automatic algorithm migration are disabled.
+No recovery outcome establishes time trust. See the [pinned dependency audit](docs/SECURE_STORE_RECOVERY.md).
 
 Keep credentials, key material, and logs containing installation or boot
 identifiers private. To report a security issue, ask the maintainer for a

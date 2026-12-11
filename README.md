@@ -59,6 +59,7 @@ If upgrading from 1.x, see the [TrueTime API migration](docs/MIGRATION.md#versio
 | estimate() | Labeled ready/stale reading, or null without a continuous anchor |
 | waitUntilReady() | Bounded wait returning the same reading sampled as ready, including restored anchors |
 | forceResync() | One shared bounded cycle; a replacement is queued after invalidation |
+| loadAdvisoryHint() | Nullable, non-authoritative saved metadata; never supplies trusted time |
 | status / events | Availability, sync state, failures, restoration, and clock diagnostics |
 | dispose() | Releases timers/observation and cancels owned transport work |
 
@@ -100,6 +101,17 @@ This table describes the implemented clocks and default restart policy. Physical
 | Windows | QueryPerformanceCounter | Fresh online sync required by the default provider |
 | Web | Session-only portable clock | Fresh online sync after page/browser restart |
 
+`loadAdvisoryHint()` on `TrueTime` or `TrueTimeEngine` can read compatible saved metadata while no live anchor exists. Its `AdvisoryTimeHint.conditionalLowerEdgeUtc` is recorded UTC minus recorded uncertainty, conditional on the original evidence. It is never advanced using uptime or wall time. The hint includes recorded UTC/uncertainty, source/provider IDs, and clock domain; its authentication, continuity, and replay-protection flags are false. It may help show that a device-clock value predates saved evidence, but cannot prove rollback, establish current UTC, authorize an action, or satisfy readiness. A faulty source or underestimated uncertainty can make the edge too late; replay can make it too old. Prefer fresh sync whenever available.
+
+| Saved hint platform | Availability |
+| --- | --- |
+| iOS/macOS/Windows | A readable, compatible record may provide a hint without boot proof; trusted offline restore stays unavailable by default. |
+| Android/Linux | Same advisory checks, independent of saved/current boot identity; trusted restoration still requires proven continuity. |
+| Web | Only if the configured store retains a readable record with the same clock domain and policy; it never restores a session anchor. |
+| Custom stores | The application must enforce namespace isolation and complete-record reads. Copied or replayed records are not detected by the hint. |
+
+Schema, clock domain, policy, source/provider evidence, and recorded uncertainty are checked. Empty/inaccessible/incompatible storage yields null. The bounded read is independent of epoch lookup; a live anchor, fresh sync, disposal, or continuity loss supersedes it. It never changes readiness, trusted-time reads, or save sequence. Different namespaces use separate store slots. See the [advisory contract](docs/SPECIFICATION.md#advisory-saved-time-hint).
+
 A reboot never authorizes reuse by comparing uptime alone. Missing epoch evidence, changed policy, expired/corrupt records, inaccessible storage, and restored backup mismatches fail closed. Apple removed app access to the iOS boot-session UUID; secure storage does not supply that proof.
 
 Subscribe to `events` for restore diagnostics:
@@ -116,6 +128,8 @@ Restore reasons distinguish missing epoch, epoch/installation mismatch, clock-do
 Storage keeps one active write and at most one pending complete record per shared backend. The newest pending record replaces older pending work; replaced saves fail with `storageSuperseded` and engines report `storageFailed`, while the in-memory clock remains usable. Caller timeout or disposal does not release the active writer; it proceeds to the newest pending record only after the backend settles. See the [persistence contract](docs/SPECIFICATION.md#persistence-and-restart-policy) for completion, shared-policy, and load ordering semantics. Opaque third-party sources that ignore cancellation retain their concurrency permit until their real Future settles.
 
 For several engines sharing one backend object in one isolate, opt into `MonotonicAnchorStore.wrap(backend)` and pass that shared guard as `store` to every engine. It reads before each actual save while holding the writer slot and rejects a smaller monotonic point only when boot/installation, clock domain, and policy match. Rejection throws `storageStaleWrite`; engines emit a sanitized `storageFailed` detail with that code and retain live time. Equal points replace the whole record. Different or missing epochs and different policies remain incomparable and require exclusive namespace ownership. Read/decode failures preserve storage. This adds one storage read per actual save and provides no cross-isolate/process protection. Do not access the raw backend concurrently; use separate namespaces when ownership cannot be coordinated.
+
+For explicit recovery, obtain the cached `SecureAnchorStore.open(persistence)` and call `recoverCorruptRecord()`. It reports an `AnchorRecoveryOutcome` and attempts deletion only for identifiable corrupt version-2 fields. It preserves unsupported schemas, unrecognized/malformed JSON, valid records, and ambiguous native failures. There is at most one deletion attempt per cached namespace/store in an isolate, including a failed deletion. Reads, writes, and recovery share backend ownership through actual completion, so a fresh queued write survives recovery and caller timeouts do not release the slot. Never access that namespace through another backend/isolate/process concurrently. Android broad reset-on-error and automatic algorithm migration are disabled; migration failures require host-managed investigation rather than a namespace reset. See the [platform audit and recovery outcomes](docs/SECURE_STORE_RECOVERY.md). Fresh network time remains usable even when persistence cannot recover.
 
 ## Browser setup
 
