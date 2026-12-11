@@ -36,7 +36,11 @@ def metadata(root, ref):
         raise ValueError("Require the expected package name and one version")
     version = versions[0]
     match = _version(version)
-    if re.search(r"^publish_to:", pubspec, re.M):
+    guarded_pr = (
+        re.fullmatch(r"refs/pull/[1-9][0-9]*/(?:merge|head)", ref) is not None
+        and re.findall(r"^publish_to:([^\r\n]*)$", pubspec, re.M) == [" none"]
+    )
+    if re.search(r"^publish_to:", pubspec, re.M) and not guarded_pr:
         raise ValueError("Publication must target the default pub.dev registry")
     if ref.startswith("refs/tags/") and ref != f"refs/tags/v{version}":
         raise ValueError("Tag must exactly match v<pubspec version>")

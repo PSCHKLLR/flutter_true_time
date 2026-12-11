@@ -52,6 +52,14 @@ jobs:
       - run: dart pub get --example
       - name: Test publication preflight without uploads
         run: dart test test/release_command_test.dart test/release_verification_test.dart
+      - name: Prepare a disposable PR archive for dry run only
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          pubspec = Path('pubspec.yaml')
+          pubspec.write_text(pubspec.read_text().replace('publish_to: none\n', ''))
+          PY
       - run: dart pub publish --dry-run
 
   qualification:

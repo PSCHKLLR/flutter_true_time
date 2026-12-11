@@ -343,6 +343,17 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 metadata(self.root, "refs/tags/v2.0.4")
 
+    def test_pull_request_metadata_allows_only_the_development_guard(self):
+        self.write("2.0.4", "publish_to: none\n")
+        self.assertEqual(metadata(self.root, "refs/pull/90/merge")[0], "2.0.4")
+        for ref in ["refs/heads/main", "refs/tags/v2.0.4", ""]:
+            with self.assertRaises(ValueError):
+                metadata(self.root, ref)
+        for target in ["https://other.example", "none\npublish_to: none"]:
+            self.write("2.0.4", f"publish_to: {target}\n")
+            with self.assertRaises(ValueError):
+                metadata(self.root, "refs/pull/90/merge")
+
     def test_missing_or_empty_notes_are_rejected(self):
         for text in ["## Unreleased\n- Change", "## 2.0.4\n\n"]:
             (self.root / "CHANGELOG.md").write_text(text, encoding="utf-8")
