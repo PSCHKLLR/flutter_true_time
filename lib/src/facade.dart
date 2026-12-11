@@ -137,6 +137,10 @@ class TrueTime {
   /// Streams synchronization, persistence, and clock diagnostic events.
   static Stream<TimeEvent> get events => _current.events;
 
+  /// Optional restore diagnostics; the legacy events stream is unchanged.
+  static Stream<RestoreRejectionReason> get restoreRejections =>
+      _current.restoreRejections;
+
   /// Starts synchronization or joins the cycle already in progress.
   static Future<SyncOutcome> forceResync() => _current.sync();
 

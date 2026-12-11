@@ -139,7 +139,7 @@ Android resetOnError and migrateOnAlgorithmChange are explicitly false. Generic 
 
 ## Restore diagnostics
 
-A current restoration attempt emits at most one `restoreRejected` event. Its nullable `TimeEvent.restoreReason` contains `RestoreRejectionReason`; `detail` is the enum name. Other events retain a null reason. No raw epoch, installation scope, stored content, or upstream exception is included. This diagnostic never grants readiness or advances the save sequence.
+A current restoration attempt emits at most one `RestoreRejectionReason` on the opt-in `restoreRejections` stream. The facade exposes a static stream; engines expose it through `TrueTimeEnginePersistence`. The original `TimeEventKind` values, `TimeEvent` constructor, and implicit interfaces remain unchanged. No raw epoch, installation scope, stored content, or upstream exception is included. This diagnostic never grants readiness or advances the save sequence.
 
 The existing single source-timeout budget covers epoch lookup and load. `deadlineExceeded` means that budget expired before load could start or while waiting for load; it makes no claim about whether an unread record exists. Read failures map to `storageUnavailable`, except `FormatException` from a store decoder maps to `corrupt`. Custom stores should use `FormatException` for malformed encoded data and other exceptions for storage access failures. The default secure store rejects non-object JSON with `FormatException`.
 
@@ -154,9 +154,9 @@ For a loaded non-null record, precedence is: a missing/non-positive/non-integer 
 7. `expired`: anchor age exceeds policy.
 8. `tooUncertain`: projected uncertainty exceeds policy or its supported arithmetic range.
 
-Read, decode, unsupported-schema, and deadline failures also emit the existing generic `storageFailed` diagnostic for compatibility. Ordinary validation rejections do not. Empty storage emits no rejection. Disposal, continuity-generation changes, and a fresh anchor supersede restoration and suppress its rejection and storage-failure diagnostics, including late errors. The separate boot-lookup `persistenceUnavailable` diagnostic retains its existing behavior.
+Read, decode, unsupported-schema, and in-flight load timeout failures also emit the existing generic `storageFailed` diagnostic for compatibility. An exhausted budget before load stays silent on the legacy stream. Ordinary validation rejections do not emit `storageFailed`; projection arithmetic exceptions retain their legacy generic failure. Empty storage emits no rejection. Disposal, continuity-generation changes, and a fresh anchor supersede restoration and suppress its rejection and storage-failure diagnostics, including late errors. The separate boot-lookup `persistenceUnavailable` diagnostic retains its existing behavior.
 
-Unexpected injected clock failures retain their original error and stack rather than being mislabeled as storage corruption.
+Unexpected restore-validation exceptions are contained and report `validationFailed` plus the legacy sanitized `storageFailed`. An exception while sampling an already accepted restored anchor reports only the legacy failure; it does not retract acceptance or emit a rejection. Direct clock-read failures retain their existing behavior.
 
 ## API and platform qualification
 

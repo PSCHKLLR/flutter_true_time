@@ -1,0 +1,218 @@
+[
+  {
+    "artifact": ".dart_tool\\candidate-consumer-macos-latest-3.41.0.zip",
+    "result": {
+      "RESULT": "success",
+      "CANDIDATE_DIGEST": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+      "SOURCE_COMMIT": "a44cd145343583d6ec3c6d76dcec9af95fce63d9"
+    },
+    "package": [
+      {
+        "name": "flutter_true_time",
+        "version": "3.1.0",
+        "kind": "direct",
+        "source": "path",
+        "dependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "directDependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": ".dart_tool\\candidate-consumer-macos-latest-3.47.9.zip",
+    "result": {
+      "RESULT": "success",
+      "CANDIDATE_DIGEST": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+      "SOURCE_COMMIT": "a44cd145343583d6ec3c6d76dcec9af95fce63d9"
+    },
+    "package": [
+      {
+        "name": "flutter_true_time",
+        "version": "3.1.0",
+        "kind": "direct",
+        "source": "path",
+        "dependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "directDependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "dependencyConstraints": {
+          "flutter": "any",
+          "flutter_web_plugins": "any",
+          "ffi": "^2.1.0",
+          "http": "^1.2.1",
+          "crypto": "^3.0.3",
+          "flutter_secure_storage": "^11.2.0"
+        }
+      }
+    ]
+  },
+  {
+    "artifact": ".dart_tool\\candidate-consumer-ubuntu-24.04-3.41.0.zip",
+    "result": {
+      "RESULT": "success",
+      "CANDIDATE_DIGEST": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+      "SOURCE_COMMIT": "a44cd145343583d6ec3c6d76dcec9af95fce63d9"
+    },
+    "package": [
+      {
+        "name": "flutter_true_time",
+        "version": "3.1.0",
+        "kind": "direct",
+        "source": "path",
+        "dependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "directDependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": ".dart_tool\\candidate-consumer-ubuntu-24.04-3.47.9.zip",
+    "result": {
+      "RESULT": "success",
+      "CANDIDATE_DIGEST": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+      "SOURCE_COMMIT": "a44cd145343583d6ec3c6d76dcec9af95fce63d9"
+    },
+    "package": [
+      {
+        "name": "flutter_true_time",
+        "version": "3.1.0",
+        "kind": "direct",
+        "source": "path",
+        "dependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "directDependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "dependencyConstraints": {
+          "flutter": "any",
+          "flutter_web_plugins": "any",
+          "ffi": "^2.1.0",
+          "http": "^1.2.1",
+          "crypto": "^3.0.3",
+          "flutter_secure_storage": "^11.2.0"
+        }
+      }
+    ]
+  },
+  {
+    "artifact": ".dart_tool\\candidate-consumer-windows-latest-3.41.0.zip",
+    "result": {
+      "RESULT": "success",
+      "CANDIDATE_DIGEST": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+      "SOURCE_COMMIT": "a44cd145343583d6ec3c6d76dcec9af95fce63d9"
+    },
+    "package": [
+      {
+        "name": "flutter_true_time",
+        "version": "3.1.0",
+        "kind": "direct",
+        "source": "path",
+        "dependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "directDependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": ".dart_tool\\candidate-consumer-windows-latest-3.47.9.zip",
+    "result": {
+      "RESULT": "success",
+      "CANDIDATE_DIGEST": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+      "SOURCE_COMMIT": "a44cd145343583d6ec3c6d76dcec9af95fce63d9"
+    },
+    "package": [
+      {
+        "name": "flutter_true_time",
+        "version": "3.1.0",
+        "kind": "direct",
+        "source": "path",
+        "dependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "directDependencies": [
+          "flutter",
+          "flutter_web_plugins",
+          "ffi",
+          "http",
+          "crypto",
+          "flutter_secure_storage"
+        ],
+        "dependencyConstraints": {
+          "flutter": "any",
+          "flutter_web_plugins": "any",
+          "ffi": "^2.1.0",
+          "http": "^1.2.1",
+          "crypto": "^3.0.3",
+          "flutter_secure_storage": "^11.2.0"
+        }
+      }
+    ]
+  }
+]

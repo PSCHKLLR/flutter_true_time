@@ -1,0 +1,49 @@
+{
+  "version": "3.1.0",
+  "sourceCommit": "a44cd145343583d6ec3c6d76dcec9af95fce63d9",
+  "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789714",
+  "jobs": [
+    {
+      "name": "Android API 35 reboot (instance 2)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789714/job/150119678052",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Resolve and prepare Android virtual target",
+        "Prepare the SDK and build debug APKs",
+        "Verify seed, offline restore and reboot rejection",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "Android API 35 reboot (instance 1)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789714/job/150119681344",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Resolve and prepare Android virtual target",
+        "Prepare the SDK and build debug APKs",
+        "Verify seed, offline restore and reboot rejection",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    }
+  ],
+  "qualification": "Android API 35 emulator seed, offline process restart and changed-boot rejection on two instances.",
+  "limitations": [
+    "First attempts encountered an offline emulator and Maven Central HTTP 429; targeted reruns passed. History remains visible.",
+    "No physical backup/Keystore or Linux changed-boot qualification is inferred. The persistence_native gate and issue #89 remain unresolved."
+  ]
+}

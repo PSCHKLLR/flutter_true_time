@@ -7,7 +7,7 @@ final store = SecureAnchorStore.open(persistence);
 final outcome = await store.recoverCorruptRecord();
 ```
 
-Use the same cached store for all engines and recovery in one isolate. Maintain exclusive namespace ownership against other isolates/processes and direct plugin/native access. The method returns an enum without raw record data, boot/installation values, native error strings, or key material. It emits no engine event; observe its explicit result separately from restoreRejected/storageFailed diagnostics.
+Use the same cached store for all engines and recovery in one isolate. Maintain exclusive namespace ownership against other isolates/processes and direct plugin/native access. The method returns an enum without raw record data, boot/installation values, native error strings, or key material. It emits no engine event; observe its explicit result separately from restoreRejections/storageFailed diagnostics. Recovery is provided by the `SecureAnchorStoreRecovery` extension, preserving the 3.0 store interface and application-owned members.
 
 | AnchorRecoveryOutcome | Meaning and effect |
 | --- | --- |
@@ -19,6 +19,7 @@ Use the same cached store for all engines and recovery in one isolate. Maintain 
 | removed | Recognized integer schema 2 failed field validation; the one anchor-key delete completed. This grants no time trust. |
 | deleteFailed | The single scoped delete attempt threw. Do not claim that storage changed or remained intact; preserve unrelated keys and report the outcome. |
 | alreadyAttempted | This cached store already attempted a delete, successfully or otherwise. No new delete. |
+| unsupportedStore | External store implementation has no built-in recovery capability. Preserve data. |
 
 The delete allowance belongs to the cached namespace/store object in an isolate and resets with that cache's lifetime. Non-deleting observations do not consume it, so access recovery can be checked later. There is no automatic retry loop. A caller timeout does not cancel or release a running operation. The backend serializes read/classify/delete, load, and JSON-snapshotted writes through actual completion. A preceding fresh valid write prevents deletion; a queued later write runs after recovery and survives. A stalled native operation can delay persistence/recovery, but the engine can still publish fresh readiness.
 

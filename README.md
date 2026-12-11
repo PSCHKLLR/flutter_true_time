@@ -114,16 +114,17 @@ Schema, clock domain, policy, source/provider evidence, and recorded uncertainty
 
 A reboot never authorizes reuse by comparing uptime alone. Missing epoch evidence, changed policy, expired/corrupt records, inaccessible storage, and restored backup mismatches fail closed. Apple removed app access to the iOS boot-session UUID; secure storage does not supply that proof.
 
-Subscribe to `events` for restore diagnostics:
+Subscribe to `events` for legacy persistence diagnostics and to `restoreRejections` for opt-in typed rejection reasons:
 
 | Event | Meaning |
 | --- | --- |
 | `restored` | A saved anchor passed all restore checks. |
-| `restoreRejected` | `restoreReason` gives a typed `RestoreRejectionReason`; `detail` contains only its name. |
-| `storageFailed` | Retained for read/decode/deadline failures and save failures. |
+| `storageFailed` | Retained for exceptional restore and save failures. |
 | `persistenceUnavailable` | Boot evidence lookup is unavailable; fresh sync can still succeed. |
 
-Restore reasons distinguish missing epoch, epoch/installation mismatch, clock-domain mismatch, changed policy, source/provider evidence mismatch, monotonic discontinuity, expiry, excessive uncertainty, corrupt data, unavailable storage, unsupported schema, and deadline expiry. Empty storage and attempts superseded by fresh synchronization, continuity loss, or disposal emit no rejection. See [reason precedence](docs/SPECIFICATION.md#restore-diagnostics). Events contain no stored identifiers or upstream error text.
+`TrueTime.restoreRejections` and `engine.restoreRejections` emit `RestoreRejectionReason` values. Reasons distinguish missing epoch, epoch/installation mismatch, clock-domain mismatch, changed policy, source/provider evidence mismatch, monotonic discontinuity, expiry, excessive uncertainty, corrupt data, unavailable storage, unsupported schema, deadline expiry, and unexpected validation failures. Empty storage and attempts superseded by fresh synchronization, continuity loss, or disposal emit no rejection. See [reason precedence](docs/SPECIFICATION.md#restore-diagnostics). Diagnostics contain no stored identifiers or upstream error text. The original `TimeEventKind` values and `TimeEvent` interface remain unchanged.
+
+The engine persistence APIs and secure-store recovery are named extensions. Selective imports must include `TrueTimeEnginePersistence` or `SecureAnchorStoreRecovery` as appropriate. See the [3.1 upgrade notes](docs/MIGRATION.md#version-310) for existing implementations and application-owned members.
 
 Storage keeps one active write and at most one pending complete record per shared backend. The newest pending record replaces older pending work; replaced saves fail with `storageSuperseded` and engines report `storageFailed`, while the in-memory clock remains usable. Caller timeout or disposal does not release the active writer; it proceeds to the newest pending record only after the backend settles. See the [persistence contract](docs/SPECIFICATION.md#persistence-and-restart-policy) for completion, shared-policy, and load ordering semantics. Opaque third-party sources that ignore cancellation retain their concurrency permit until their real Future settles.
 

@@ -1,0 +1,32 @@
+[
+  {
+    "artifact": ".dart_tool\\core-macos-latest-3.41.0.zip",
+    "toolchain": "3.41.0",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
+  },
+  {
+    "artifact": ".dart_tool\\core-macos-latest-3.47.9.zip",
+    "toolchain": "3.47.9",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
+  },
+  {
+    "artifact": ".dart_tool\\core-ubuntu-24.04-3.41.0.zip",
+    "toolchain": "3.41.0",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
+  },
+  {
+    "artifact": ".dart_tool\\core-ubuntu-24.04-3.47.9.zip",
+    "toolchain": "3.47.9",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
+  },
+  {
+    "artifact": ".dart_tool\\core-windows-latest-3.41.0.zip",
+    "toolchain": "3.41.0",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
+  },
+  {
+    "artifact": ".dart_tool\\core-windows-latest-3.47.9.zip",
+    "toolchain": "3.47.9",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
+  }
+]

@@ -1,5 +1,34 @@
 # Migration
 
+## Version 3.1.0
+
+The original `TimeEventKind` values, `TimeEvent` constructor and interface, and
+engine/store implicit interfaces are preserved. Existing exhaustive event
+switches and implementations continue to compile. Typed rejection reasons are
+available separately through `TrueTime.restoreRejections` or
+`engine.restoreRejections`; subscribing is optional.
+
+Engine `loadAdvisoryHint()` and `restoreRejections` use the named extension
+`TrueTimeEnginePersistence`; store recovery uses `SecureAnchorStoreRecovery`.
+Normal package imports expose them. Add those extension names to selective
+`show` imports when using the new APIs. Existing instance members take Dart's
+normal precedence; use an explicit extension override to select the package API.
+External engine implementations without built-in state return null hints and an
+empty rejection stream; external secure-store implementations return
+`AnchorRecoveryOutcome.unsupportedStore` without deleting anything.
+
+Valid version-2 anchors written by 3.0.0 remain readable with the same policy,
+clock domain, verified epoch, and namespace. Advisory hints do not establish
+trusted current time. Recovery remains explicit and preserves ambiguous data.
+
+Android secure-storage `resetOnError` and `migrateOnAlgorithmChange` are now
+explicitly false. Cipher algorithms, namespaces, and dependency versions are
+unchanged. Hosts relying on automatic cipher migration must investigate and
+manage that migration explicitly; generic native errors no longer authorize
+discarding key material. Fresh synchronized time remains available when
+persistence is inaccessible. This does not establish physical-device backup or
+Keystore qualification.
+
 ## Version 3.0.0
 
 ### HTTPS source identities

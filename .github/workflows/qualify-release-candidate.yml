@@ -1,0 +1,155 @@
+name: Qualify frozen release candidate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.select.outputs.digest }}
+      version: ${{ steps.select.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.47.9'
+      - name: Test archive verification
+        run: python3 -m unittest discover -s .github/scripts -p test_candidate_archive.py
+      - name: Select and verify the revised archive bytes
+        id: select
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > "$RUNNER_TEMP/source-commit.txt"
+          python3 -c "import re; print('version='+re.search(r'^version: (\S+)$',open('pubspec.yaml').read(),re.M).group(1))" >> "$GITHUB_OUTPUT"
+          test "$(grep -xc 'publish_to: none' pubspec.yaml)" = 1
+          sed -i '/^publish_to: none$/d' pubspec.yaml
+          git add -- pubspec.yaml
+          git -c user.name='Qualification' -c user.email='qualification@localhost' commit -m 'Prepare isolated archive selection'
+          flutter --version --machine > "$RUNNER_TEMP/toolchain.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/selection-commit.txt"
+          dart pub get --example
+          dart run tool/release_check.dart --candidate-manifest > "$RUNNER_TEMP/manifest.json"
+          python3 .github/scripts/candidate_archive.py freeze "$RUNNER_TEMP/manifest.json" "$RUNNER_TEMP/candidate.zip"
+          python3 -c "import json,os; m=json.load(open(os.environ['RUNNER_TEMP']+'/manifest.json')); print('digest='+m['candidateDigest'])" >> "$GITHUB_OUTPUT"
+          dart --packages=.dart_tool/package_config.json tool/source_digest.dart > "$RUNNER_TEMP/source-fingerprint.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-candidate-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/candidate.zip
+            ${{ runner.temp }}/manifest.json
+            ${{ runner.temp }}/source-fingerprint.json
+            ${{ runner.temp }}/toolchain.json
+            ${{ runner.temp }}/selection-commit.txt
+            ${{ runner.temp }}/source-commit.txt
+  consumer:
+    needs: select
+    runs-on: ${{ matrix.os == 'windows-latest' && 'windows-2025' || matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+        flutter: ['3.41.0', '3.47.9']
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-candidate-${{ github.run_id }}
+          path: ${{ runner.temp }}
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Ensure Windows extraction support
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ matrix.flutter }}
+      - name: Verify every file and prepare an isolated consumer
+        run: |
+          python "$GITHUB_WORKSPACE/.github/scripts/candidate_archive.py" prepare "$RUNNER_TEMP/candidate.zip" "$RUNNER_TEMP/archive-input" "$CANDIDATE_DIGEST" "$PACKAGE_VERSION"
+        env:
+          CANDIDATE_DIGEST: ${{ needs.select.outputs.digest }}
+          PACKAGE_VERSION: ${{ needs.select.outputs.version }}
+      - name: Configure Linux and Android build requirements
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}/archive-input
+        env:
+          FLUTTER_VERSION: ${{ matrix.flutter }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;28.2.13676358'
+          flutter config --jdk-dir "$JAVA_HOME"
+          lane=baseline
+          if [[ "$FLUTTER_VERSION" != 3.41.0 ]]; then lane=current; fi
+          dart "$GITHUB_WORKSPACE/tool/configure_android.dart" "$lane"
+      - name: Resolve and test the external consumer
+        working-directory: ${{ runner.temp }}/archive-input/example
+        env:
+          PACKAGE_VERSION: ${{ needs.select.outputs.version }}
+        run: |
+          set -euo pipefail
+          flutter --version --machine > "$RUNNER_TEMP/consumer-toolchain.json"
+          flutter pub get
+          flutter pub deps --json > resolved.json
+          python -c "import json,os; j=json.load(open('resolved.json')); assert any(p['name']=='flutter_true_time' and p['version']==os.environ['PACKAGE_VERSION'] and p['source']=='path' for p in j['packages'])"
+          flutter test --no-pub --reporter expanded
+      - name: Build Android, Linux, and Web consumers
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/.github/scripts/android_build.py" --logs "$RUNNER_TEMP/archive-apk" -- flutter build apk --release
+          python3 "$GITHUB_WORKSPACE/.github/scripts/android_build.py" --logs "$RUNNER_TEMP/archive-aab" -- flutter build appbundle --release
+          flutter build linux --release
+          flutter build web --release
+          flutter build web --release --wasm
+      - name: Build Windows consumer
+        if: runner.os == 'Windows'
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: flutter build windows --release
+      - name: Build Apple consumers
+        if: runner.os == 'macOS'
+        working-directory: ${{ runner.temp }}/archive-input/example
+        run: |
+          set -euo pipefail
+          flutter build ios --simulator --debug
+          flutter build ios --release --no-codesign
+          flutter build macos --release
+      - name: Record consumer result
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+          CANDIDATE_DIGEST: ${{ needs.select.outputs.digest }}
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python -c "import json,os; json.dump({k:os.environ[k] for k in ['RESULT','CANDIDATE_DIGEST','SOURCE_COMMIT']},open(os.environ['RUNNER_TEMP']+'/consumer-result.json','w'))"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: candidate-consumer-${{ matrix.os }}-${{ matrix.flutter }}
+          path: |
+            ${{ runner.temp }}/consumer-result.json
+            ${{ runner.temp }}/consumer-toolchain.json
+            ${{ runner.temp }}/archive-input/example/resolved.json
+            ${{ runner.temp }}/archive-apk*
+            ${{ runner.temp }}/archive-aab*

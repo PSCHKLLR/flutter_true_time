@@ -1,5 +1,12 @@
 # Architecture
 
+The 3.1 persistence additions preserve the 3.0 implicit engine and store
+interfaces through named extensions. Built-in instances own private state;
+external implementations receive unavailable results. Typed restore rejection
+reasons use a separate broadcast stream, leaving the legacy event enum and
+constructor unchanged. Disposal closes both streams without waiting for paused
+external subscribers.
+
 The core transforms source intervals into an immutable UTC/monotonic anchor, with explicit ready/stale/unavailable state. Source samples and the common reference include local clock error; read uncertainty grows with drift and current sampling error. No wall clock advances an anchor.
 
 Uncertainty sums are checked before arithmetic against the portable exact microsecond limit (2^53 - 1); unsupported projection fails explicitly. Consensus interval endpoints and midpoints use BigInt so wide intervals cannot wrap on native Dart or lose bits in JavaScript. Stored uncertainty must pass both codec range checks and restore policy checks before projection.

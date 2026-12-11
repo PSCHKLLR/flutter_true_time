@@ -13,6 +13,7 @@ enum AnchorRecoveryOutcome {
   removed,
   deleteFailed,
   alreadyAttempted,
+  unsupportedStore,
 }
 
 /// One encrypted complete-record value, isolated by the host's namespace.
@@ -34,7 +35,10 @@ class SecureAnchorStore implements AnchorStore {
           accountName: config.namespace,
           accessibility: KeychainAccessibility.first_unlock_this_device,
         ),
-      );
+      ) {
+    _recoveryOwners[this] = true;
+  }
+  static final Expando<bool> _recoveryOwners = Expando();
   static final Map<String, SecureAnchorStore> _stores = {};
   factory SecureAnchorStore.open(PersistenceConfig config) =>
       _stores.putIfAbsent(config.namespace, () => SecureAnchorStore._(config));
@@ -78,7 +82,7 @@ class SecureAnchorStore implements AnchorStore {
   /// including failed deletions. Other namespace access must use this same
   /// object; external writers and other isolates/processes are unsupported.
   /// Caller timeout never releases the read/classify/delete slot early.
-  Future<AnchorRecoveryOutcome> recoverCorruptRecord() => _exclusive(() async {
+  Future<AnchorRecoveryOutcome> _recoverCorruptRecord() => _exclusive(() async {
     if (_recoveryAttempted) return AnchorRecoveryOutcome.alreadyAttempted;
     final String? encoded;
     try {
@@ -114,4 +118,16 @@ class SecureAnchorStore implements AnchorStore {
       return AnchorRecoveryOutcome.deleteFailed;
     }
   });
+}
+
+/// Explicit recovery without expanding the 3.0 secure-store interface.
+extension SecureAnchorStoreRecovery on SecureAnchorStore {
+  /// Built-in stores perform one guarded recovery attempt. External 3.0 store
+  /// implementations have no built-in recovery capability and preserve data.
+  Future<AnchorRecoveryOutcome> recoverCorruptRecord() =>
+      SecureAnchorStore._recoveryOwners[this] == true
+      ? _recoverCorruptRecord()
+      : Future<AnchorRecoveryOutcome>.value(
+          AnchorRecoveryOutcome.unsupportedStore,
+        );
 }

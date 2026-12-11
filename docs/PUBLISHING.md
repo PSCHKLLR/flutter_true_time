@@ -1,5 +1,14 @@
 # Publishing and release verification
 
+The `Qualify frozen release candidate` PR workflow selects Pub's exact bytes
+with the pinned SDK in a disposable checkout. It removes the publication guard
+only there and uploads a candidate ZIP, per-file manifest, digest, original source
+commit, selection commit, and toolchain metadata. Six external consumers verify
+the complete entry set and hashes before resolving the package and building all
+platforms on both SDK lanes. Android host configuration affects the external
+example only. Per-lane result artifacts preserve failures. This workflow does not
+publish, grant owner approval, or qualify physical storage/lifecycle behavior.
+
 ## Choosing a version bump
 
 Use [Semantic Versioning](https://semver.org/) and choose the bump based on the

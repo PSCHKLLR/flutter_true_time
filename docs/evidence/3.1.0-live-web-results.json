@@ -1,0 +1,818 @@
+[
+  {
+    "artifact": ".dart_tool\\live-web-3.41.0.zip",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
+    "results": [
+      {
+        "lane": "3.41.0",
+        "mode": "js",
+        "browser": "Chrome/158.0.8127.88",
+        "ready": {
+          "availability": "ready",
+          "syncing": false,
+          "error": null,
+          "utc": "2026-12-11T16:17:52.393049Z",
+          "groups": [
+            "httpbin-org",
+            "httpbingo-org"
+          ],
+          "restored": false
+        },
+        "failures": [
+          {
+            "label": "Date hidden by CORS",
+            "accepted": false,
+            "code": "invalidDate",
+            "elapsedMs": 37
+          },
+          {
+            "label": "CORS origin denied",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 201
+          },
+          {
+            "label": "nonzero Age",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 64
+          },
+          {
+            "label": "redirect",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 69
+          },
+          {
+            "label": "cancellation",
+            "accepted": false,
+            "code": "cancelled",
+            "elapsedMs": 300
+          },
+          {
+            "label": "Age missing",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 66
+          },
+          {
+            "label": "Age hidden by CORS",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 67
+          }
+        ],
+        "transportAbort": {
+          "started": true,
+          "aborted": true
+        },
+        "offline": {
+          "availability": "unavailable",
+          "syncing": false,
+          "error": "noConsensus",
+          "utc": null,
+          "groups": null,
+          "restored": null
+        },
+        "savedBeforeReload": true,
+        "savedAfterReload": true,
+        "network": [
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:52 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:36411",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:52 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:36411",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:53 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:36411",
+              "access-control-expose-headers": "Cache-Control, Age"
+            }
+          },
+          {
+            "host": "example.com",
+            "path": "/",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cors": "MissingAllowOriginHeader",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:53 GMT",
+              "cache-control": "no-store",
+              "age": "7",
+              "access-control-allow-origin": "http://127.0.0.1:36411",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/redirect/1",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/delay/3",
+            "method": "HEAD",
+            "networkError": "net::ERR_ABORTED",
+            "cancelled": true
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:53 GMT",
+              "cache-control": "no-store",
+              "access-control-allow-origin": "http://127.0.0.1:36411",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:53 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:36411",
+              "access-control-expose-headers": "Date, Cache-Control"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          }
+        ]
+      },
+      {
+        "lane": "3.41.0",
+        "mode": "wasm",
+        "browser": "Chrome/158.0.8127.88",
+        "ready": {
+          "availability": "ready",
+          "syncing": false,
+          "error": null,
+          "utc": "2026-12-11T16:17:55.285050Z",
+          "groups": [
+            "httpbin-org",
+            "httpbingo-org"
+          ],
+          "restored": false
+        },
+        "failures": [
+          {
+            "label": "Date hidden by CORS",
+            "accepted": false,
+            "code": "invalidDate",
+            "elapsedMs": 35
+          },
+          {
+            "label": "CORS origin denied",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 75
+          },
+          {
+            "label": "nonzero Age",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 66
+          },
+          {
+            "label": "redirect",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 65
+          },
+          {
+            "label": "cancellation",
+            "accepted": false,
+            "code": "cancelled",
+            "elapsedMs": 300
+          },
+          {
+            "label": "Age missing",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 66
+          },
+          {
+            "label": "Age hidden by CORS",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 69
+          }
+        ],
+        "transportAbort": {
+          "started": true,
+          "aborted": true
+        },
+        "offline": {
+          "availability": "unavailable",
+          "syncing": false,
+          "error": "noConsensus",
+          "utc": null,
+          "groups": null,
+          "restored": null
+        },
+        "savedBeforeReload": true,
+        "savedAfterReload": true,
+        "network": [
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:55 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:42515",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:55 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:42515",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:55 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:42515",
+              "access-control-expose-headers": "Cache-Control, Age"
+            }
+          },
+          {
+            "host": "example.com",
+            "path": "/",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cors": "MissingAllowOriginHeader",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:55 GMT",
+              "cache-control": "no-store",
+              "age": "7",
+              "access-control-allow-origin": "http://127.0.0.1:42515",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/redirect/1",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/delay/3",
+            "method": "HEAD",
+            "networkError": "net::ERR_ABORTED",
+            "cancelled": true
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:56 GMT",
+              "cache-control": "no-store",
+              "access-control-allow-origin": "http://127.0.0.1:42515",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:56 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:42515",
+              "access-control-expose-headers": "Date, Cache-Control"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": ".dart_tool\\live-web-3.47.9.zip",
+    "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
+    "results": [
+      {
+        "lane": "3.47.9",
+        "mode": "js",
+        "browser": "Chrome/158.0.8127.88",
+        "ready": {
+          "availability": "ready",
+          "syncing": false,
+          "error": null,
+          "utc": "2026-12-11T16:17:31.285100Z",
+          "groups": [
+            "httpbin-org",
+            "httpbingo-org"
+          ],
+          "restored": false
+        },
+        "failures": [
+          {
+            "label": "Date hidden by CORS",
+            "accepted": false,
+            "code": "invalidDate",
+            "elapsedMs": 59
+          },
+          {
+            "label": "CORS origin denied",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 394
+          },
+          {
+            "label": "nonzero Age",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 68
+          },
+          {
+            "label": "redirect",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 70
+          },
+          {
+            "label": "cancellation",
+            "accepted": false,
+            "code": "cancelled",
+            "elapsedMs": 300
+          },
+          {
+            "label": "Age missing",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 67
+          },
+          {
+            "label": "Age hidden by CORS",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 67
+          }
+        ],
+        "transportAbort": {
+          "started": true,
+          "aborted": true
+        },
+        "offline": {
+          "availability": "unavailable",
+          "syncing": false,
+          "error": "noConsensus",
+          "utc": null,
+          "groups": null,
+          "restored": null
+        },
+        "savedBeforeReload": true,
+        "savedAfterReload": true,
+        "network": [
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:31 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:39049",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:31 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:39049",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:31 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:39049",
+              "access-control-expose-headers": "Cache-Control, Age"
+            }
+          },
+          {
+            "host": "example.com",
+            "path": "/",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cors": "MissingAllowOriginHeader",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:32 GMT",
+              "cache-control": "no-store",
+              "age": "7",
+              "access-control-allow-origin": "http://127.0.0.1:39049",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/redirect/1",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/delay/3",
+            "method": "HEAD",
+            "networkError": "net::ERR_ABORTED",
+            "cancelled": true
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:32 GMT",
+              "cache-control": "no-store",
+              "access-control-allow-origin": "http://127.0.0.1:39049",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:32 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:39049",
+              "access-control-expose-headers": "Date, Cache-Control"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          }
+        ]
+      },
+      {
+        "lane": "3.47.9",
+        "mode": "wasm",
+        "browser": "Chrome/158.0.8127.88",
+        "ready": {
+          "availability": "ready",
+          "syncing": false,
+          "error": null,
+          "utc": "2026-12-11T16:17:33.284750Z",
+          "groups": [
+            "httpbin-org",
+            "httpbingo-org"
+          ],
+          "restored": false
+        },
+        "failures": [
+          {
+            "label": "Date hidden by CORS",
+            "accepted": false,
+            "code": "invalidDate",
+            "elapsedMs": 68
+          },
+          {
+            "label": "CORS origin denied",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 124
+          },
+          {
+            "label": "nonzero Age",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 62
+          },
+          {
+            "label": "redirect",
+            "accepted": false,
+            "code": "httpTransport",
+            "elapsedMs": 66
+          },
+          {
+            "label": "cancellation",
+            "accepted": false,
+            "code": "cancelled",
+            "elapsedMs": 300
+          },
+          {
+            "label": "Age missing",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 66
+          },
+          {
+            "label": "Age hidden by CORS",
+            "accepted": false,
+            "code": "cachedResponse",
+            "elapsedMs": 64
+          }
+        ],
+        "transportAbort": {
+          "started": true,
+          "aborted": true
+        },
+        "offline": {
+          "availability": "unavailable",
+          "syncing": false,
+          "error": "noConsensus",
+          "utc": null,
+          "groups": null,
+          "restored": null
+        },
+        "savedBeforeReload": true,
+        "savedAfterReload": true,
+        "network": [
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:33 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:38623",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:33 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:38623",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:34 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:38623",
+              "access-control-expose-headers": "Cache-Control, Age"
+            }
+          },
+          {
+            "host": "example.com",
+            "path": "/",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cors": "MissingAllowOriginHeader",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:34 GMT",
+              "cache-control": "no-store",
+              "age": "7",
+              "access-control-allow-origin": "http://127.0.0.1:38623",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/redirect/1",
+            "method": "HEAD",
+            "networkError": "net::ERR_FAILED",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/delay/3",
+            "method": "HEAD",
+            "networkError": "net::ERR_ABORTED",
+            "cancelled": true
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:34 GMT",
+              "cache-control": "no-store",
+              "access-control-allow-origin": "http://127.0.0.1:38623",
+              "access-control-expose-headers": "Date, Cache-Control, Age"
+            }
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "status": 200,
+            "tls": "TLS 1.3",
+            "headers": {
+              "date": "Fri, 11 Dec 2026 16:17:34 GMT",
+              "cache-control": "no-store",
+              "age": "0",
+              "access-control-allow-origin": "http://127.0.0.1:38623",
+              "access-control-expose-headers": "Date, Cache-Control"
+            }
+          },
+          {
+            "host": "httpbin.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          },
+          {
+            "host": "httpbingo.org",
+            "path": "/response-headers",
+            "method": "HEAD",
+            "networkError": "",
+            "blocked": "inspector",
+            "cancelled": false
+          }
+        ]
+      }
+    ]
+  }
+]

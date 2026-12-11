@@ -1,0 +1,159 @@
+{
+  "version": "3.1.0",
+  "sourceCommit": "a44cd145343583d6ec3c6d76dcec9af95fce63d9",
+  "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
+  "dartVersion": "3.13.7",
+  "candidateDigest": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+  "selectedFileCount": 194,
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980",
+  "candidateArtifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/artifacts/16542030011",
+  "jobs": [
+    {
+      "name": "consumer (macos-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118759184",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Apple consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (windows-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118761750",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Ensure Windows extraction support",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Windows consumer",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118762344",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Configure Linux and Android build requirements",
+        "Resolve and test the external consumer",
+        "Build Android, Linux, and Web consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "select",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118823137",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Test archive verification",
+        "Select and verify the revised archive bytes",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (windows-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118850769",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Ensure Windows extraction support",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Windows consumer",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (macos-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118859618",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Apple consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/job/150118861627",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Configure Linux and Android build requirements",
+        "Resolve and test the external consumer",
+        "Build Android, Linux, and Web consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    }
+  ],
+  "verification": [
+    "Downloaded selection artifact and locally recomputed every file digest, exact entry set and aggregate candidate digest before preparing an external consumer.",
+    "Downloaded consumer result artifacts and verified candidate/source bindings plus package 3.1.0 path resolution.",
+    "Six clean consumers passed tests and built Android APK/AAB, Linux, Windows, iOS simulator/unsigned device, macOS and Web JS/Wasm on Flutter 3.41.0 and 3.47.9.",
+    "Baseline macOS consumer was cancelled before runner assignment on its first attempt; the targeted rerun passed."
+  ],
+  "limitations": [
+    "Unsigned/debug-signed build qualification does not establish physical-device, native backup/Keystore, privacy-archive, designated-Xcode, representative-mobile performance, provenance or owner/account approval."
+  ]
+}
