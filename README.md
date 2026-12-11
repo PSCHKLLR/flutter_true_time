@@ -102,7 +102,20 @@ This table describes the implemented clocks and default restart policy. Physical
 
 A reboot never authorizes reuse by comparing uptime alone. Missing epoch evidence, changed policy, expired/corrupt records, inaccessible storage, and restored backup mismatches fail closed. Apple removed app access to the iOS boot-session UUID; secure storage does not supply that proof.
 
+Subscribe to `events` for restore diagnostics:
+
+| Event | Meaning |
+| --- | --- |
+| `restored` | A saved anchor passed all restore checks. |
+| `restoreRejected` | `restoreReason` gives a typed `RestoreRejectionReason`; `detail` contains only its name. |
+| `storageFailed` | Retained for read/decode/deadline failures and save failures. |
+| `persistenceUnavailable` | Boot evidence lookup is unavailable; fresh sync can still succeed. |
+
+Restore reasons distinguish missing epoch, epoch/installation mismatch, clock-domain mismatch, changed policy, source/provider evidence mismatch, monotonic discontinuity, expiry, excessive uncertainty, corrupt data, unavailable storage, unsupported schema, and deadline expiry. Empty storage and attempts superseded by fresh synchronization, continuity loss, or disposal emit no rejection. See [reason precedence](docs/SPECIFICATION.md#restore-diagnostics). Events contain no stored identifiers or upstream error text.
+
 Storage keeps one active write and at most one pending complete record per shared backend. The newest pending record replaces older pending work; replaced saves fail with `storageSuperseded` and engines report `storageFailed`, while the in-memory clock remains usable. Caller timeout or disposal does not release the active writer; it proceeds to the newest pending record only after the backend settles. See the [persistence contract](docs/SPECIFICATION.md#persistence-and-restart-policy) for completion, shared-policy, and load ordering semantics. Opaque third-party sources that ignore cancellation retain their concurrency permit until their real Future settles.
+
+For several engines sharing one backend object in one isolate, opt into `MonotonicAnchorStore.wrap(backend)` and pass that shared guard as `store` to every engine. It reads before each actual save while holding the writer slot and rejects a smaller monotonic point only when boot/installation, clock domain, and policy match. Rejection throws `storageStaleWrite`; engines emit a sanitized `storageFailed` detail with that code and retain live time. Equal points replace the whole record. Different or missing epochs and different policies remain incomparable and require exclusive namespace ownership. Read/decode failures preserve storage. This adds one storage read per actual save and provides no cross-isolate/process protection. Do not access the raw backend concurrently; use separate namespaces when ownership cannot be coordinated.
 
 ## Browser setup
 

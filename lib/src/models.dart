@@ -12,6 +12,24 @@ enum TimeEventKind {
   wallClockChanged,
   timezoneChanged,
   schedulingFailed,
+  restoreRejected,
+}
+
+/// Sanitized outcome of a current, unsuccessful restoration attempt.
+/// See the persistence contract for validation order and deadline semantics.
+enum RestoreRejectionReason {
+  noEpoch,
+  epochMismatch,
+  clockDomainMismatch,
+  policyChanged,
+  evidenceMismatch,
+  monotonicDiscontinuity,
+  expired,
+  tooUncertain,
+  corrupt,
+  storageUnavailable,
+  schemaUnsupported,
+  deadlineExceeded,
 }
 
 class TrueTimeException implements Exception {
@@ -54,9 +72,12 @@ class TimeStatus {
 }
 
 class TimeEvent {
-  const TimeEvent(this.kind, [this.detail]);
+  const TimeEvent(this.kind, [this.detail, this.restoreReason]);
   final TimeEventKind kind;
   final String? detail;
+
+  /// Present on restoreRejected; never contains record or upstream error data.
+  final RestoreRejectionReason? restoreReason;
 }
 
 class SyncOutcome {
