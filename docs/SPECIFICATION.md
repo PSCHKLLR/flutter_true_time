@@ -107,6 +107,10 @@ Engines sharing one backend share this single pending slot, including when their
 
 `load()` waits for writes preceding the call (or the replacement of a preceding pending record) to settle before invoking the backend read. Superseding a pending save cannot prematurely release that read barrier. Errors do not prevent a subsequent load of the last saved record. Later saves may already be active when the read occurs, so an atomic backend read may return a later complete record. Loads do not pin superseded snapshots or stop coalescing. The writer bounds retained pending snapshots, not record byte size or work/futures retained by external callers or backend implementations.
 
+`MonotonicAnchorStore.wrap(backend)` opts into comparison under the same serialized writer slot. All namespace access must use the shared guard in one isolate, with complete-record atomic backend writes. One extra read per actual save permits comparison with existing durable state, including the first save after process startup. It decodes incoming and stored records; read/decode failures prevent replacement. For matching non-null boot/installation epoch, clock domain, and policy fingerprint, a smaller `monoUs` throws `storageStaleWrite` without invoking the backend write. Equal points replace whole records; sequence rollover never participates in ordering. Different/missing epochs, domains, and policies cannot be ordered by uptime and are replaced according to invocation order under the existing exclusive-owner contract. The application must establish the current continuity before changing those values. Rejected writes produce a sanitized engine `storageFailed` detail identifying `storageStaleWrite` and never invalidate a live anchor. The active comparison/write retains ownership after timeout/disposal; pending coalescing and load barriers remain unchanged. A newer pending snapshot that never reached storage may still be superseded.
+
+This guarantee is cooperative and scoped to one shared object/isolate. A read followed by write without that exclusive serialized slot has a race. Default native secure storage exposes neither transactional compare-and-set nor a portable cross-process lock; no cross-process guard is claimed. Android process locking and backend-native CAS remain possible future implementations requiring separate native validation. Use one owner or separate namespaces for foreground/headless processes. The opt-in design leaves default write latency and storage-error behavior unchanged.
+
 Android uses public BOOT_COUNT and a persistent installation UUID stored in noBackupFilesDir. Linux uses the kernel boot UUID plus the application namespace. Their offline restoration is limited to the same proven boot/installation. Default Apple/Windows providers report unknown continuity and require fresh network time after restart. Web always requires fresh time after page/browser restart. A reboot, restored backup mismatch, unknown epoch, or inaccessible storage never fabricates trust.
 
 See the [offline restore design note](OFFLINE_RESTORE_DESIGN.md) for the Apple and Windows boot-continuity candidates and the decision to retain fresh synchronization after an app restart.
@@ -114,6 +118,27 @@ See the [offline restore design note](OFFLINE_RESTORE_DESIGN.md) for the Apple a
 Storage failures, timeouts, and superseded saves leave a valid in-memory anchor usable and emit `storageFailed` diagnostics. Restoring a usable anchor immediately completes readiness, without waiting for the network. Disposal cancels owned deadline timers while preserving ownership of already-running opaque backend writes and the newest queued snapshot.
 
 Successful consensus queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
+
+## Restore diagnostics
+
+A current restoration attempt emits at most one `restoreRejected` event. Its nullable `TimeEvent.restoreReason` contains `RestoreRejectionReason`; `detail` is the enum name. Other events retain a null reason. No raw epoch, installation scope, stored content, or upstream exception is included. This diagnostic never grants readiness or advances the save sequence.
+
+The existing single source-timeout budget covers epoch lookup and load. `deadlineExceeded` means that budget expired before load could start or while waiting for load; it makes no claim about whether an unread record exists. Read failures map to `storageUnavailable`, except `FormatException` from a store decoder maps to `corrupt`. Custom stores should use `FormatException` for malformed encoded data and other exceptions for storage access failures. The default secure store rejects non-object JSON with `FormatException`.
+
+For a loaded non-null record, precedence is: a missing/non-positive/non-integer version is `corrupt`; another positive integer version is `schemaUnsupported`; invalid version-2 fields are `corrupt`. Successfully decoded records then use this order:
+
+1. `noEpoch`: current or stored verified epoch is absent.
+2. `clockDomainMismatch`: record and current clock domains differ.
+3. `epochMismatch`: boot or installation scope differs.
+4. `policyChanged`: trust-policy fingerprint differs.
+5. `evidenceMismatch`: source/provider count, membership, or selected mapping differs.
+6. `monotonicDiscontinuity`: current elapsed time precedes the saved point.
+7. `expired`: anchor age exceeds policy.
+8. `tooUncertain`: projected uncertainty exceeds policy or its supported arithmetic range.
+
+Read, decode, unsupported-schema, and deadline failures also emit the existing generic `storageFailed` diagnostic for compatibility. Ordinary validation rejections do not. Empty storage emits no rejection. Disposal, continuity-generation changes, and a fresh anchor supersede restoration and suppress its rejection and storage-failure diagnostics, including late errors. The separate boot-lookup `persistenceUnavailable` diagnostic retains its existing behavior.
+
+Unexpected injected clock failures retain their original error and stack rather than being mislabeled as storage corruption.
 
 ## API and platform qualification
 

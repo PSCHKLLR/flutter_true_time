@@ -1,10 +1,14 @@
 # Compatibility targets and evidence
 
+Windows core and desktop CI use the explicit `windows-2025`/Visual Studio 2022 runner and ensure the Flutter setup action has `unzip`. The protected check names retain their historical `windows-latest` matrix label; runner logs identify the actual image. This avoids implicit migration to the newer Visual Studio image and does not promote qualification gates.
+
 Version 2.0.0 renames the facade, engine, configuration, and exception types to `TrueTime`, `TrueTimeEngine`, `TrueTimeConfig`, and `TrueTimeException`. Versions through 1.0.0 use the `TrustedTime` names. Existing platform qualification evidence predates this breaking rename; local regression tests do not qualify unexecuted platform lanes.
 
 The shared Dart readiness path returns the same reading it validated as ready on every platform, including at age and uncertainty boundaries. This correction does not change platform support or establish physical-device qualification; see the [readiness contract](SPECIFICATION.md#state-and-synchronization).
 
 Concurrent startup is shared Dart behavior. Core regressions cover blocked epoch/load operations, fresh readiness before persistence, restoration/network races, late-generation rejection, bounded waits, and disposal. Injected tests do not qualify physical storage or network latency.
+
+Restore rejection diagnostics and the opt-in MonotonicAnchorStore are shared Dart behavior. Offline tests cover typed reason precedence/redaction, obsolete attempts, sequence preservation, comparable stale-write rejection, caller timeout, and equal/incomparable records. The write guard supports only cooperative use of one shared backend object in one isolate and adds a read per actual save. No cross-process atomicity or new native qualification is claimed. Issue #89 remains open for the Android backup/storage-recovery and Linux changed-boot evidence described in [device qualification](DEVICE_QUALIFICATION.md#native-persistence-harness).
 
 Native scratch/watch reuse preserves the existing platform clock domains, conversions, uncertainty formula, and conservative fallback. Tests cover reentrant scratch isolation, failure cleanup, immutable snapshots, isolate-send rejection, and shared-clock disposal. [Native read performance](NATIVE_READ_PERFORMANCE.md) separates host AOT observations from Android emulator/iOS simulator debug execution. On 3 December 2026, the owner removed physical-device measurements from #10's closure requirements because no devices are available. Physical testing is skipped for that issue, not passed; unrelated platform qualification remains unchanged.
 

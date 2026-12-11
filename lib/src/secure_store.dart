@@ -28,9 +28,12 @@ class SecureAnchorStore implements AnchorStore {
   @override
   Future<Map<String, Object?>?> load() async {
     final encoded = await _storage.read(key: _key);
-    return encoded == null
-        ? null
-        : Map<String, Object?>.from(jsonDecode(encoded) as Map);
+    if (encoded == null) return null;
+    final decoded = jsonDecode(encoded);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid stored anchor object');
+    }
+    return Map<String, Object?>.from(decoded);
   }
 
   @override

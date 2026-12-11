@@ -183,6 +183,56 @@ class _AnchorWrite {
   final Completer<void> settled;
 }
 
+/// Opt-in monotonic write guard for one backend object in one isolate.
+///
+/// Every user of the namespace must use this shared guard. Comparison and
+/// replacement hold its serialized writer slot until the real backend settles.
+/// This is not cross-process locking or backend compare-and-set. Direct writes,
+/// separate backend objects, and other isolates/processes are unsupported.
+/// Each actual save costs one extra read. Read/decode failure prevents writing.
+/// Equal monotonic points and incomparable epochs/policies replace whole records;
+/// the exclusive namespace owner must establish current continuity in that case.
+class MonotonicAnchorStore extends SerializingAnchorStore {
+  MonotonicAnchorStore._(AnchorStore backend)
+    : super._(_MonotonicBackend(backend));
+
+  static final Expando<MonotonicAnchorStore> _guards = Expando();
+
+  /// Shares the guard for [backend] without changing the default store policy.
+  factory MonotonicAnchorStore.wrap(AnchorStore backend) {
+    if (backend is MonotonicAnchorStore) return backend;
+    return _guards[backend] ??= MonotonicAnchorStore._(backend);
+  }
+}
+
+class _MonotonicBackend implements AnchorStore {
+  _MonotonicBackend(this.backend);
+  final AnchorStore backend;
+
+  @override
+  Future<Map<String, Object?>?> load() => backend.load();
+
+  @override
+  Future<void> save(Map<String, Object?> value) async {
+    final incoming = AnchorRecord.fromMap(value);
+    final saved = await backend.load();
+    if (saved != null) {
+      final previous = AnchorRecord.fromMap(saved);
+      if (incoming.epoch != null &&
+          incoming.epoch == previous.epoch &&
+          incoming.clockDomain == previous.clockDomain &&
+          incoming.policyFingerprint == previous.policyFingerprint &&
+          incoming.monotonic < previous.monotonic) {
+        throw const TrueTimeException(
+          'storageStaleWrite',
+          'A newer comparable anchor is already stored',
+        );
+      }
+    }
+    await backend.save(value);
+  }
+}
+
 /// A version-2 persisted UTC anchor and the evidence needed to check a restore.
 ///
 /// A decoded record still needs to pass the engine's continuity, policy,

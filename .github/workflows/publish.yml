@@ -52,6 +52,20 @@ jobs:
       - run: dart pub get --example
       - name: Test publication preflight without uploads
         run: dart test test/release_command_test.dart test/release_verification_test.dart
+      - name: Prepare a disposable PR archive for dry run only
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          pubspec = Path('pubspec.yaml')
+          pubspec.write_text(pubspec.read_text().replace('publish_to: none\n', ''))
+          PY
+          # Pub treats a dirty tracked pubspec as a warning/error. This commit
+          # exists only in the disposable PR runner and is never pushed.
+          if ! git diff --quiet -- pubspec.yaml; then
+            git -c user.name='PR archive check' -c user.email='ci@example.invalid' \
+              commit -m 'Prepare disposable PR dry-run archive' -- pubspec.yaml
+          fi
       - run: dart pub publish --dry-run
 
   qualification:

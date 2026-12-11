@@ -310,65 +310,126 @@ class TrueTimeEngine {
   }
 
   Future<void> _restore() async {
+    if (store == null) return;
     final budget = Stopwatch()..start();
     final restorationGeneration = _generation;
-    await _ensureEpoch();
-    final remaining = config.sourceTimeout - budget.elapsed;
-    if (store != null &&
-        !_disposed &&
-        restorationGeneration == _generation &&
-        remaining > Duration.zero) {
-      try {
-        final value = await _lifetime.withTimeout(store!.load(), remaining);
-        if (!_disposed &&
-            value != null &&
-            _anchor == null &&
-            restorationGeneration == _generation) {
-          final record = AnchorRecord.fromMap(value), current = _snapshot();
-          final acceptedIds = sources.map((s) => s.id).toSet();
-          final acceptedGroups = sources
-              .map((s) => knownProviderGroup(s.providerGroup))
-              .whereType<String>()
-              .toSet();
-          if (_epoch != null &&
-              record.epoch == _epoch &&
-              record.clockDomain == clock.capabilities.domain &&
-              record.policyFingerprint == _fingerprint &&
-              record.sourceIds.length >= config.minimumSources &&
-              record.providerGroups.length >= config.minimumProviderGroups &&
-              record.sourceIds.every(acceptedIds.contains) &&
-              record.providerGroups.every(acceptedGroups.contains) &&
-              _sameSelectedGroups(record) &&
-              current.elapsed >= record.monotonic &&
-              record.uncertainty <= config.maxUncertainty) {
-            final age = current.elapsed - record.monotonic;
-            final error = _uncertainty([
-              record.uncertainty,
-              current.uncertainty,
-              _drift(age),
-            ]);
-            if (age <= config.maxAnchorAge && error <= config.maxUncertainty) {
-              _sequence = max(_sequence, record.sequence);
-              _anchor = _Anchor(
-                record.utc,
-                ClockSnapshot(record.monotonic, current.sessionId),
-                record.uncertainty,
-                record.sourceIds,
-                record.providerGroups,
-                restored: true,
-              );
-              _emit(TimeEventKind.restored);
-              estimate();
-            }
-          }
-        }
-      } catch (_) {
+    bool isCurrent() =>
+        !_disposed && _anchor == null && restorationGeneration == _generation;
+    void reject(RestoreRejectionReason reason, {bool storageFailure = false}) {
+      if (!isCurrent()) return;
+      _events.add(
+        TimeEvent(TimeEventKind.restoreRejected, reason.name, reason),
+      );
+      if (storageFailure) {
         _emit(
           TimeEventKind.storageFailed,
           'Stored anchor unavailable, invalid, or incompatible',
         );
       }
     }
+
+    await _ensureEpoch();
+    if (_disposed || restorationGeneration != _generation) return;
+    final remaining = config.sourceTimeout - budget.elapsed;
+    if (remaining <= Duration.zero) {
+      reject(RestoreRejectionReason.deadlineExceeded, storageFailure: true);
+      return;
+    }
+    Map<String, Object?>? value;
+    try {
+      value = await _lifetime.withTimeout(store!.load(), remaining);
+    } on FormatException {
+      reject(RestoreRejectionReason.corrupt, storageFailure: true);
+      return;
+    } catch (error) {
+      reject(
+        error is TrueTimeException && error.code == 'timeout'
+            ? RestoreRejectionReason.deadlineExceeded
+            : RestoreRejectionReason.storageUnavailable,
+        storageFailure: true,
+      );
+      return;
+    }
+    if (!isCurrent() || value == null) return;
+    final version = value['version'];
+    if (version is! int || version <= 0) {
+      reject(RestoreRejectionReason.corrupt, storageFailure: true);
+      return;
+    }
+    if (version != 2) {
+      reject(RestoreRejectionReason.schemaUnsupported, storageFailure: true);
+      return;
+    }
+    final AnchorRecord record;
+    try {
+      record = AnchorRecord.fromMap(value);
+    } catch (_) {
+      reject(RestoreRejectionReason.corrupt, storageFailure: true);
+      return;
+    }
+    final current = _snapshot();
+    // Sampling injected code can invalidate continuity or dispose the engine.
+    if (!isCurrent()) return;
+    final reason = _restoreRejection(record, current);
+    if (reason != null) {
+      reject(reason);
+      return;
+    }
+    if (!isCurrent()) return;
+    _sequence = max(_sequence, record.sequence);
+    _anchor = _Anchor(
+      record.utc,
+      ClockSnapshot(record.monotonic, current.sessionId),
+      record.uncertainty,
+      record.sourceIds,
+      record.providerGroups,
+      restored: true,
+    );
+    _emit(TimeEventKind.restored);
+    estimate();
+  }
+
+  RestoreRejectionReason? _restoreRejection(
+    AnchorRecord record,
+    ClockSnapshot current,
+  ) {
+    if (_epoch == null || record.epoch == null) {
+      return RestoreRejectionReason.noEpoch;
+    }
+    if (record.clockDomain != clock.capabilities.domain) {
+      return RestoreRejectionReason.clockDomainMismatch;
+    }
+    if (record.epoch != _epoch) return RestoreRejectionReason.epochMismatch;
+    if (record.policyFingerprint != _fingerprint) {
+      return RestoreRejectionReason.policyChanged;
+    }
+    final acceptedIds = sources.map((s) => s.id).toSet();
+    final acceptedGroups = sources
+        .map((s) => knownProviderGroup(s.providerGroup))
+        .whereType<String>()
+        .toSet();
+    if (record.sourceIds.length < config.minimumSources ||
+        record.providerGroups.length < config.minimumProviderGroups ||
+        !record.sourceIds.every(acceptedIds.contains) ||
+        !record.providerGroups.every(acceptedGroups.contains) ||
+        !_sameSelectedGroups(record)) {
+      return RestoreRejectionReason.evidenceMismatch;
+    }
+    if (current.elapsed < record.monotonic) {
+      return RestoreRejectionReason.monotonicDiscontinuity;
+    }
+    final age = current.elapsed - record.monotonic;
+    if (age > config.maxAnchorAge) return RestoreRejectionReason.expired;
+    try {
+      if (_uncertainty([record.uncertainty, current.uncertainty, _drift(age)]) >
+          config.maxUncertainty) {
+        return RestoreRejectionReason.tooUncertain;
+      }
+    } on TrueTimeException catch (error) {
+      if (error.code != 'uncertain') rethrow;
+      return RestoreRejectionReason.tooUncertain;
+    }
+    return null;
   }
 
   bool _sameSelectedGroups(AnchorRecord record) {
@@ -827,10 +888,12 @@ class TrueTimeEngine {
         store!.save(record.toMap()),
         config.sourceTimeout,
       );
-    } catch (_) {
+    } catch (error) {
       _emit(
         TimeEventKind.storageFailed,
-        'Anchor retained in memory; persistence failed, timed out, or was superseded',
+        error is TrueTimeException && error.code == 'storageStaleWrite'
+            ? 'storageStaleWrite: A newer comparable anchor is already stored; live anchor retained'
+            : 'Anchor retained in memory; persistence failed, timed out, or was superseded',
       );
     }
   }

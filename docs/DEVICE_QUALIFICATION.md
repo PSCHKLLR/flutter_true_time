@@ -6,6 +6,8 @@ Record simulator, emulator, and VM results with the OS and build versions, comma
 
 ## Native persistence harness
 
+Issue #89 remains open for Android backup/restore and storage-access recovery, Linux changed-boot evidence, and representative physical Android variance. On 2026-12-11 the implementation host had no connected Android device and no usable Linux VM/WSL distribution; the owner confirmed no additional devices were available. A local Android emulator profile does not satisfy the missing Linux or physical-device checks. The historical API 35 same-boot/reboot runs from PR #80 and Linux same-boot/unavailable-keyring evidence remain historical results. No additional qualification pass or gate promotion is claimed here.
+
 From `example/`, choose a fresh run ID (8–64 ASCII letters, digits, underscores, or hyphens). Use the same ID, installed application, and device for successive phases:
 
 ```sh

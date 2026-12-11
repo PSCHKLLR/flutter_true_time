@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add opt-in `MonotonicAnchorStore` protection against older comparable writes through one shared backend/isolate, with `storageStaleWrite` diagnostics and explicit cross-process limits (#85).
+- Add sanitized typed restore rejection reasons, preserving `storageFailed` for exceptional restore failures and suppressing diagnostics from superseded attempts (#83).
+
 ## 3.0.0
 
 - Exclude sources with unsupported projected uncertainty from consensus and report their failures without rejecting a healthy independent quorum (#49).
