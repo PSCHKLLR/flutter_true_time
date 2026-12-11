@@ -12,7 +12,6 @@ enum TimeEventKind {
   wallClockChanged,
   timezoneChanged,
   schedulingFailed,
-  restoreRejected,
 }
 
 /// Sanitized outcome of a current, unsuccessful restoration attempt.
@@ -30,6 +29,7 @@ enum RestoreRejectionReason {
   storageUnavailable,
   schemaUnsupported,
   deadlineExceeded,
+  validationFailed,
 }
 
 class TrueTimeException implements Exception {
@@ -132,12 +132,9 @@ class TimeStatus {
 }
 
 class TimeEvent {
-  const TimeEvent(this.kind, [this.detail, this.restoreReason]);
+  const TimeEvent(this.kind, [this.detail]);
   final TimeEventKind kind;
   final String? detail;
-
-  /// Present on restoreRejected; never contains record or upstream error data.
-  final RestoreRejectionReason? restoreReason;
 }
 
 class SyncOutcome {

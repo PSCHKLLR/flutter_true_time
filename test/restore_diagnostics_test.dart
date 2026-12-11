@@ -16,8 +16,20 @@ class DiagnosticStore extends FakeStore {
   }
 }
 
+class DiagnosticClock extends FakeClock {
+  bool failNext = false;
+  @override
+  ClockSnapshot snapshot() {
+    if (failNext) {
+      failNext = false;
+      throw StateError('secret validation failure');
+    }
+    return super.snapshot();
+  }
+}
+
 void main() {
-  late FakeClock clock;
+  late DiagnosticClock clock;
   late Map<String, Object?> seed;
   const policy = TrueTimeConfig(maxAnchorAge: Duration(seconds: 10));
   TrueTimeEngine engine(AnchorStore store, {FakeEpochProvider? epoch}) =>
@@ -32,7 +44,7 @@ void main() {
       );
 
   setUp(() async {
-    clock = FakeClock();
+    clock = DiagnosticClock();
     final store = FakeStore();
     final first = engine(store);
     await first.sync();
@@ -71,6 +83,8 @@ void main() {
             store.record!['version'] = 3;
           case RestoreRejectionReason.storageUnavailable:
             store.error = StateError('secret-upstream');
+          case RestoreRejectionReason.validationFailed:
+            clock.failNext = true;
           case RestoreRejectionReason.deadlineExceeded:
             fail('handled separately');
         }
@@ -78,19 +92,19 @@ void main() {
         final e = engine(store, epoch: epoch);
         addTearDown(e.dispose);
         final events = <TimeEvent>[];
+        final rejected = <RestoreRejectionReason>[];
+        e.restoreRejections.listen(rejected.add);
         e.events.listen(events.add);
         await e.initialize();
         await Future<void>.delayed(Duration.zero);
         expect(e.estimate(), isNull);
-        final rejected = events.where(
-          (v) => v.kind == TimeEventKind.restoreRejected,
-        );
-        expect(rejected.map((v) => v.restoreReason), [reason]);
+        expect(rejected, [reason]);
         expect(events.map((v) => v.detail).join(), isNot(contains('secret')));
         final exceptional = [
           RestoreRejectionReason.corrupt,
           RestoreRejectionReason.schemaUnsupported,
           RestoreRejectionReason.storageUnavailable,
+          RestoreRejectionReason.validationFailed,
         ].contains(reason);
         expect(
           events.any((v) => v.kind == TimeEventKind.storageFailed),
@@ -112,6 +126,8 @@ void main() {
       final e = engine(store);
       addTearDown(e.dispose);
       final events = <TimeEvent>[];
+      final rejected = <RestoreRejectionReason>[];
+      e.restoreRejections.listen(rejected.add);
       e.events.listen(events.add);
       final initialization = e.initialize();
       if (blocked) {
@@ -123,10 +139,7 @@ void main() {
       }
       await initialization;
       await Future<void>.delayed(Duration.zero);
-      expect(
-        events.where((v) => v.kind == TimeEventKind.restoreRejected),
-        isEmpty,
-      );
+      expect(rejected, isEmpty);
       expect(
         events.where((v) => v.kind == TimeEventKind.storageFailed),
         isEmpty,
@@ -142,15 +155,12 @@ void main() {
       final e = engine(store);
       addTearDown(e.dispose);
       final events = <TimeEvent>[];
+      final rejected = <RestoreRejectionReason>[];
+      e.restoreRejections.listen(rejected.add);
       e.events.listen(events.add);
       await e.initialize();
       await Future<void>.delayed(Duration.zero);
-      expect(
-        events
-            .where((v) => v.kind == TimeEventKind.restoreRejected)
-            .map((v) => v.restoreReason),
-        [RestoreRejectionReason.corrupt],
-      );
+      expect(rejected, [RestoreRejectionReason.corrupt]);
     });
   }
 
@@ -162,16 +172,12 @@ void main() {
     final e = engine(store, epoch: FakeEpochProvider()..available = false);
     addTearDown(e.dispose);
     final events = <TimeEvent>[];
+    final rejected = <RestoreRejectionReason>[];
+    e.restoreRejections.listen(rejected.add);
     e.events.listen(events.add);
     await e.initialize();
     await Future<void>.delayed(Duration.zero);
-    expect(
-      events
-          .where((v) => v.kind == TimeEventKind.restoreRejected)
-          .single
-          .restoreReason,
-      RestoreRejectionReason.schemaUnsupported,
-    );
+    expect(rejected.single, RestoreRejectionReason.schemaUnsupported);
   });
 
   test('projected uncertainty overflow is tooUncertain', () async {
@@ -179,16 +185,12 @@ void main() {
     final e = engine(DiagnosticStore()..record = seed);
     addTearDown(e.dispose);
     final events = <TimeEvent>[];
+    final rejected = <RestoreRejectionReason>[];
+    e.restoreRejections.listen(rejected.add);
     e.events.listen(events.add);
     await e.initialize();
     await Future<void>.delayed(Duration.zero);
-    expect(
-      events
-          .where((v) => v.kind == TimeEventKind.restoreRejected)
-          .single
-          .restoreReason,
-      RestoreRejectionReason.tooUncertain,
-    );
+    expect(rejected.single, RestoreRejectionReason.tooUncertain);
     expect(e.estimate(), isNull);
   });
 
@@ -200,6 +202,8 @@ void main() {
         final e = engine(store);
         addTearDown(e.dispose);
         final events = <TimeEvent>[];
+        final rejected = <RestoreRejectionReason>[];
+        e.restoreRejections.listen(rejected.add);
         e.events.listen(events.add);
         final initialization = e.initialize();
         await store.started.future;
@@ -207,12 +211,7 @@ void main() {
         await initialization;
         store.pending!.complete(seed);
         await Future<void>.delayed(Duration.zero);
-        expect(
-          events
-              .where((v) => v.kind == TimeEventKind.restoreRejected)
-              .map((v) => v.restoreReason),
-          [RestoreRejectionReason.deadlineExceeded],
-        );
+        expect(rejected, [RestoreRejectionReason.deadlineExceeded]);
         expect(
           events.where((v) => v.kind == TimeEventKind.storageFailed),
           hasLength(1),

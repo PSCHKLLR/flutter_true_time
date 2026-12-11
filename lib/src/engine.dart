@@ -108,6 +108,7 @@ class TrueTimeEngine {
        _random = random ?? Random(),
        _foreground = foreground,
        _pool = _QueryPool(config.maxConcurrentSources) {
+    _persistenceOwners[this] = true;
     config.validate();
     if (sources.length > maximumSources) {
       throw ArgumentError.value(
@@ -133,6 +134,7 @@ class TrueTimeEngine {
       }
     }
   }
+  static final Expando<bool> _persistenceOwners = Expando();
   final List<TimeSource> sources;
   final MonotonicClock clock;
   final TrueTimeConfig config;
@@ -145,6 +147,8 @@ class TrueTimeEngine {
   final Random _random;
   final _QueryPool _pool;
   final _events = StreamController<TimeEvent>.broadcast();
+  final _restoreRejections =
+      StreamController<RestoreRejectionReason>.broadcast();
   final _lifetime = CancellationSignal();
   Stream<TimeEvent> get events => _events.stream;
   _Anchor? _anchor;
@@ -304,7 +308,7 @@ class TrueTimeEngine {
   /// sequence, or verifies boot continuity. Storage remains in the configured
   /// backend/namespace. Failures and superseded attempts return null. Calling
   /// after disposal throws the normal lifecycle exception.
-  Future<AdvisoryTimeHint?> loadAdvisoryHint() async {
+  Future<AdvisoryTimeHint?> _loadAdvisoryHint() async {
     _checkOpen();
     if (store == null || _anchor != null) return null;
     try {
@@ -384,24 +388,21 @@ class TrueTimeEngine {
     final restorationGeneration = _generation;
     bool isCurrent() =>
         !_disposed && _anchor == null && restorationGeneration == _generation;
+    void legacyFailure() => _emit(
+      TimeEventKind.storageFailed,
+      'Stored anchor unavailable, invalid, or incompatible',
+    );
     void reject(RestoreRejectionReason reason, {bool storageFailure = false}) {
       if (!isCurrent()) return;
-      _events.add(
-        TimeEvent(TimeEventKind.restoreRejected, reason.name, reason),
-      );
-      if (storageFailure) {
-        _emit(
-          TimeEventKind.storageFailed,
-          'Stored anchor unavailable, invalid, or incompatible',
-        );
-      }
+      _restoreRejections.add(reason);
+      if (storageFailure) legacyFailure();
     }
 
     await _ensureEpoch();
     if (_disposed || restorationGeneration != _generation) return;
     final remaining = config.sourceTimeout - budget.elapsed;
     if (remaining <= Duration.zero) {
-      reject(RestoreRejectionReason.deadlineExceeded, storageFailure: true);
+      reject(RestoreRejectionReason.deadlineExceeded);
       return;
     }
     Map<String, Object?>? value;
@@ -420,28 +421,36 @@ class TrueTimeEngine {
       return;
     }
     if (!isCurrent() || value == null) return;
-    final version = value['version'];
-    if (version is! int || version <= 0) {
-      reject(RestoreRejectionReason.corrupt, storageFailure: true);
-      return;
-    }
-    if (version != 2) {
-      reject(RestoreRejectionReason.schemaUnsupported, storageFailure: true);
-      return;
-    }
     final AnchorRecord record;
     try {
+      final version = value['version'];
+      if (version is! int || version <= 0) {
+        reject(RestoreRejectionReason.corrupt, storageFailure: true);
+        return;
+      }
+      if (version != 2) {
+        reject(RestoreRejectionReason.schemaUnsupported, storageFailure: true);
+        return;
+      }
       record = AnchorRecord.fromMap(value);
     } catch (_) {
       reject(RestoreRejectionReason.corrupt, storageFailure: true);
       return;
     }
-    final current = _snapshot();
-    // Sampling injected code can invalidate continuity or dispose the engine.
-    if (!isCurrent()) return;
-    final reason = _restoreRejection(record, current);
-    if (reason != null) {
-      reject(reason);
+    final ClockSnapshot current;
+    try {
+      current = _snapshot();
+      // Sampling injected code can invalidate continuity or dispose the engine.
+      if (!isCurrent()) return;
+      final decision = _restoreRejection(record, current);
+      if (decision != null) {
+        reject(decision.reason, storageFailure: decision.storageFailure);
+        return;
+      }
+    } catch (_) {
+      // 3.0 contained exceptional restore validation and kept initialization
+      // usable. Preserve that behavior without exposing injected error text.
+      reject(RestoreRejectionReason.validationFailed, storageFailure: true);
       return;
     }
     if (!isCurrent()) return;
@@ -455,39 +464,67 @@ class TrueTimeEngine {
       restored: true,
     );
     _emit(TimeEventKind.restored);
-    estimate();
+    try {
+      estimate();
+    } catch (_) {
+      if (!_disposed && restorationGeneration == _generation) legacyFailure();
+    }
   }
 
-  RestoreRejectionReason? _restoreRejection(
+  ({RestoreRejectionReason reason, bool storageFailure})? _restoreRejection(
     AnchorRecord record,
     ClockSnapshot current,
   ) {
+    ({RestoreRejectionReason reason, bool storageFailure}) rejected(
+      RestoreRejectionReason reason, {
+      bool storageFailure = false,
+    }) => (reason: reason, storageFailure: storageFailure);
     if (_epoch == null || record.epoch == null) {
-      return RestoreRejectionReason.noEpoch;
+      return rejected(RestoreRejectionReason.noEpoch);
     }
     if (record.clockDomain != clock.capabilities.domain) {
-      return RestoreRejectionReason.clockDomainMismatch;
+      return rejected(RestoreRejectionReason.clockDomainMismatch);
     }
-    if (record.epoch != _epoch) return RestoreRejectionReason.epochMismatch;
+    if (record.epoch != _epoch) {
+      return rejected(RestoreRejectionReason.epochMismatch);
+    }
     if (record.policyFingerprint != _fingerprint) {
-      return RestoreRejectionReason.policyChanged;
+      return rejected(RestoreRejectionReason.policyChanged);
     }
     if (!_matchesEvidence(record)) {
-      return RestoreRejectionReason.evidenceMismatch;
+      return rejected(RestoreRejectionReason.evidenceMismatch);
     }
     if (current.elapsed < record.monotonic) {
-      return RestoreRejectionReason.monotonicDiscontinuity;
+      return rejected(RestoreRejectionReason.monotonicDiscontinuity);
     }
     final age = current.elapsed - record.monotonic;
-    if (age > config.maxAnchorAge) return RestoreRejectionReason.expired;
+    final expired = age > config.maxAnchorAge;
+    if (record.uncertainty > config.maxUncertainty) {
+      return rejected(
+        expired
+            ? RestoreRejectionReason.expired
+            : RestoreRejectionReason.tooUncertain,
+      );
+    }
+    final Duration error;
     try {
-      if (_uncertainty([record.uncertainty, current.uncertainty, _drift(age)]) >
-          config.maxUncertainty) {
-        return RestoreRejectionReason.tooUncertain;
-      }
-    } on TrueTimeException catch (error) {
-      if (error.code != 'uncertain') rethrow;
-      return RestoreRejectionReason.tooUncertain;
+      error = _uncertainty([
+        record.uncertainty,
+        current.uncertainty,
+        _drift(age),
+      ]);
+    } on TrueTimeException catch (failure) {
+      if (failure.code != 'uncertain') rethrow;
+      return rejected(
+        expired
+            ? RestoreRejectionReason.expired
+            : RestoreRejectionReason.tooUncertain,
+        storageFailure: true,
+      );
+    }
+    if (expired) return rejected(RestoreRejectionReason.expired);
+    if (error > config.maxUncertainty) {
+      return rejected(RestoreRejectionReason.tooUncertain);
     }
     return null;
   }
@@ -1341,5 +1378,24 @@ class TrueTimeEngine {
     _active?.signal.cancel('disposed');
     // A paused external subscriber must not block releasing engine resources.
     unawaited(_events.close());
+    unawaited(_restoreRejections.close());
   }
+}
+
+/// Optional persistence APIs without expanding the 3.0 engine interface.
+/// Existing application-owned instance members retain normal Dart precedence.
+extension TrueTimeEnginePersistence on TrueTimeEngine {
+  /// Reads non-authoritative metadata from this engine's configured store.
+  /// External engine implementations without built-in state return null.
+  Future<AdvisoryTimeHint?> loadAdvisoryHint() =>
+      TrueTimeEngine._persistenceOwners[this] == true
+      ? _loadAdvisoryHint()
+      : Future<AdvisoryTimeHint?>.value(null);
+
+  /// Typed, sanitized reasons for current unsuccessful restore attempts.
+  /// This opt-in stream leaves the 3.0 events stream and enum unchanged.
+  Stream<RestoreRejectionReason> get restoreRejections =>
+      TrueTimeEngine._persistenceOwners[this] == true
+      ? _restoreRejections.stream
+      : const Stream<RestoreRejectionReason>.empty();
 }

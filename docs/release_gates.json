@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "3.0.0",
   "developmentInputs": false,
-  "sourceDigest": "d36374844a2306f43b952d6bdfbc67997e7e87a3f05ce3663def006a02adbc7f",
+  "sourceDigest": "14802d107f52f3b01ea02cd5cedb9a06e183cb0dfbfd25139c6086fe0b60080c",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -24,6 +24,10 @@
       "mode": "utf8-lf",
       "sha256": "1288babc22378fc7883554b4671979fe0024e739c6396f0d085c9ddfc088ea97"
     },
+    ".github/scripts/candidate_archive.py": {
+      "mode": "utf8-lf",
+      "sha256": "32db343dcff61f50a55984df7df8837343a8a2ac5d932b2ce49522321ff4aaf9"
+    },
     ".github/scripts/native_read_ci.py": {
       "mode": "utf8-lf",
       "sha256": "b370448e91b894aaa779b8412bd2ca152da56ef567d167d8e5945e87e0dd5515"
@@ -36,6 +40,10 @@
       "mode": "utf8-lf",
       "sha256": "4174aa6f5ca0b8269f5a1dfe0df2d89862701a90daaeb6e26f281c51cd05239f"
     },
+    ".github/scripts/test_candidate_archive.py": {
+      "mode": "utf8-lf",
+      "sha256": "675064eaf2008ddced3215c4c990cae6cfeb10331180506a44e880a562ae75e0"
+    },
     ".github/workflows/android-reboot-qualification.yml": {
       "mode": "utf8-lf",
       "sha256": "14ba545ed1a1091a660e222d4d4c1f602ee0c79e48fdbddae81a3e7219ce2110"
@@ -46,7 +54,7 @@
     },
     ".github/workflows/compatibility.yml": {
       "mode": "utf8-lf",
-      "sha256": "71fc313c96d143007d9b2e013294928d7417508cf94e461f00eab83f5fa9ac61"
+      "sha256": "00d0632baaaaee4e588e43338689f80cb3f33266d70fc1ea76d2039c27dd645e"
     },
     ".github/workflows/native-read-validation.yml": {
       "mode": "utf8-lf",
@@ -59,6 +67,10 @@
     ".github/workflows/published-package.yml": {
       "mode": "utf8-lf",
       "sha256": "cd68249b2975dafa3d2fc5278b59ad20268bfb1106c543671df2c557dad395b8"
+    },
+    ".github/workflows/qualify-release-candidate.yml": {
+      "mode": "utf8-lf",
+      "sha256": "f57e86c3676dd3a11df92e961d75330ac320292f4d903d6277e324658f9b58cc"
     },
     ".pubignore": {
       "mode": "utf8-lf",
@@ -630,7 +642,7 @@
     },
     "lib/src/engine.dart": {
       "mode": "utf8-lf",
-      "sha256": "1b506dc0c25b8a4ad12364947af7e94132f80efb56504b67e76ebda8733465b1"
+      "sha256": "695cc6eb88a3f931054affc1843093c147176a7de82793bce42bb14d13aae01c"
     },
     "lib/src/epoch_io.dart": {
       "mode": "utf8-lf",
@@ -646,11 +658,11 @@
     },
     "lib/src/facade.dart": {
       "mode": "utf8-lf",
-      "sha256": "19f574f32b928a7471440af2a86e10ec3e84eacdcb5f12195dd3a69b55c96f67"
+      "sha256": "9a65d8ccd22e10be1f07d432273b0f53785c7b65de6dd210c6adfc5da71c2cad"
     },
     "lib/src/models.dart": {
       "mode": "utf8-lf",
-      "sha256": "5f903fa7b25e88d97d378c18e327a4af85f5cce273457e82e6d48f0235b58a05"
+      "sha256": "6099f2486696cf2a4e1ff36ddc96350ab1f60045098985705b636c05ae63e06d"
     },
     "lib/src/native_clock_resources.dart": {
       "mode": "utf8-lf",
@@ -674,7 +686,7 @@
     },
     "lib/src/secure_store.dart": {
       "mode": "utf8-lf",
-      "sha256": "616699e9fa2f9238cddff16937825560ad04ed251e82bb8623af15167562f765"
+      "sha256": "2cedf9293b70aa9dbf0768d612e0007a6381e79e5bb1b459cd15d3d2bddabc81"
     },
     "lib/src/sources.dart": {
       "mode": "utf8-lf",
@@ -774,7 +786,7 @@
     },
     "test/restore_diagnostics_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "42b874c90f9ba3184485303374281047b414133cd41750f8ee26e39ce21963e3"
+      "sha256": "f0ce963a2574b0a9a024fa32fa668af58080dc67605510342763e600e91f5e9d"
     },
     "test/scheduler_failure_test.dart": {
       "mode": "utf8-lf",
@@ -796,6 +808,14 @@
       "mode": "utf8-lf",
       "sha256": "1b4f485f04a3d2013882d29f8dc2d4411e4fa605c35fc766f0e86ffcc6485153"
     },
+    "test/v3_core_compatibility_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "f21737bb242461f65c5654c6b7bf448f190acaa19936662bf0cf416f21cf04e9"
+    },
+    "test/v3_restore_behavior_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "2e60b000e42e36f6de507b83b15c7f06fc10f9f3965a043d9bfc1c48ef527164"
+    },
     "test_flutter/advisory_hint_facade_test.dart": {
       "mode": "utf8-lf",
       "sha256": "e6f89064d32fa18826bcf8ae3dc4b17e894caff861514781243fcfd25e3f2cad"
@@ -811,6 +831,10 @@
     "test_flutter/secure_store_test.dart": {
       "mode": "utf8-lf",
       "sha256": "e85a2d66a9f3664e611987e4eb4b088c2e43daa64136235567915a6513dbe052"
+    },
+    "test_flutter/v3_store_compatibility_test.dart": {
+      "mode": "utf8-lf",
+      "sha256": "336d657d5e547aeb585521249737c3a642ff73ac075ed1c548409b8603a1113e"
     },
     "tool/benchmark.dart": {
       "mode": "utf8-lf",
