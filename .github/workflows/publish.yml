@@ -60,6 +60,12 @@ jobs:
           pubspec = Path('pubspec.yaml')
           pubspec.write_text(pubspec.read_text().replace('publish_to: none\n', ''))
           PY
+          # Pub treats a dirty tracked pubspec as a warning/error. This commit
+          # exists only in the disposable PR runner and is never pushed.
+          if ! git diff --quiet -- pubspec.yaml; then
+            git -c user.name='PR archive check' -c user.email='ci@example.invalid' \
+              commit -m 'Prepare disposable PR dry-run archive' -- pubspec.yaml
+          fi
       - run: dart pub publish --dry-run
 
   qualification:
