@@ -143,6 +143,10 @@ class TrueTime {
   /// Retries unavailable boot evidence for configured persistence.
   static Future<bool> retryBootEpoch() => _current.retryBootEpoch();
 
+  /// Loads non-authoritative saved metadata; never establishes trusted time.
+  static Future<AdvisoryTimeHint?> loadAdvisoryHint() =>
+      _current.loadAdvisoryHint();
+
   /// Waits up to [timeout] for a reading within the configured policy limits.
   /// Returns the same reading sampled as ready; later work needs a new reading.
   static Future<TimeReading> waitUntilReady({

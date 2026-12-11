@@ -119,6 +119,24 @@ Storage failures, timeouts, and superseded saves leave a valid in-memory anchor 
 
 Successful consensus queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
 
+## Advisory saved time hint
+
+`TrueTimeEngine.loadAdvisoryHint()` and the Flutter facade delegate return `Future<AdvisoryTimeHint?>`. The hint is available only while the engine has no live anchor. Read the configured store within one source-timeout budget, without waiting for boot evidence. A failed/timed-out read, empty store, malformed/unsupported schema, invalid record, clock-domain mismatch, changed policy, source/provider count/membership/mapping mismatch, or recorded uncertainty above policy returns null. Custom stores own namespace isolation; the API never searches other stores or namespaces. Default secure-store keys remain namespace-specific. Compatible replayed/copied data within a namespace cannot be detected.
+
+Return original UTC, uncertainty, source/provider lists, clock domain, and `conditionalLowerEdgeUtc = recordedUtc - recordedUncertainty`. The lists are immutable. Subtraction uses checked BigInt arithmetic before conversion to exact portable UTC microseconds. There is no elapsed-time or wall-clock projection, current anchor-age calculation, boot/installation continuity assertion, or authentication. The model explicitly reports `isAuthenticated`, `hasVerifiedContinuity`, and `isReplayProtected` as false. Old records may still provide an old advisory edge; wrong source clocks and underestimated uncertainty can put that edge after real UTC. This is an informational comparison with saved evidence, not a guaranteed current-time floor or rollback detector.
+
+The operation never installs an anchor, advances the save sequence, emits restored/readiness events, or drives now/read/estimate/waitUntilReady. It samples the monotonic clock only to notice continuity loss, and drops pending results after disposal, a generation change, or publication of a fresh anchor. A call after disposal retains the normal lifecycle error; errors during the advisory read return null. No cached hint becomes authoritative after being returned. The trusted restore policy remains unchanged on every platform.
+
+Concurrent calls and retries share at most one actual pending hint load per engine. Each caller has its own bounded wait. Timeout and continuity loss do not release that underlying read; ownership ends only when the backend future settles, with late errors observed. A later call can start a new read after actual completion.
+
+## Scoped secure-store recovery
+
+`SecureAnchorStore.recoverCorruptRecord()` is explicit and returns a sanitized `AnchorRecoveryOutcome`; normal loads do not delete records. A readable JSON object with positive integer version other than 2 is unsupported and preserved. Unparseable JSON, non-object values, and unidentifiable versions are preserved. Only a recognizable integer version 2 that fails AnchorRecord field/UTC/epoch validation permits deletion of the one anchor key. A structurally valid record rejected for policy, age, epoch, or evidence remains valid stored data and is never deleted by recovery.
+
+The cached secure-store object serializes load, save, and read/classify/delete through actual backend completion. Writes snapshot their JSON before entering that queue. A fresh preceding write is validated instead of deleted; a later write waits for recovery and then replaces the old value. Caller timeout does not release ownership or cancel an opaque native operation. One delete attempt per cached store/isolate is allowed, including failures; non-deleting observations do not consume that allowance. No deleteAll or algorithm/namespace reset is invoked. All users must share this object in one isolate and maintain exclusive ownership against external/native writers. Recovery does not establish time trust or change engine readiness.
+
+Android resetOnError and migrateOnAlgorithmChange are explicitly false. Generic native errors never prove permanent corruption; null may mean absence or unreadability. Restore stays fail-closed and fresh sync can still publish a live anchor if storage fails. See [outcomes and pinned platform-source audit](SECURE_STORE_RECOVERY.md) for native ambiguity and operational limits.
+
 ## Restore diagnostics
 
 A current restoration attempt emits at most one `restoreRejected` event. Its nullable `TimeEvent.restoreReason` contains `RestoreRejectionReason`; `detail` is the enum name. Other events retain a null reason. No raw epoch, installation scope, stored content, or upstream exception is included. This diagnostic never grants readiness or advances the save sequence.

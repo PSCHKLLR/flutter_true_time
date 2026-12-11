@@ -152,6 +152,7 @@ class TrueTimeEngine {
   BootEpoch? _epoch;
   Completer<void>? _epochLookup;
   Future<void>? _initialization;
+  Future<Map<String, Object?>?>? _advisoryLoad;
   Future<SyncOutcome>? _inFlight;
   Completer<SyncOutcome>? _replacement;
   _Cycle? _active;
@@ -297,6 +298,74 @@ class TrueTimeEngine {
     return _initialization ??= _initialize();
   }
 
+  /// Reads a compatible saved conditional UTC edge while no live anchor exists.
+  ///
+  /// This advisory hint never grants trust, projects time, advances the save
+  /// sequence, or verifies boot continuity. Storage remains in the configured
+  /// backend/namespace. Failures and superseded attempts return null. Calling
+  /// after disposal throws the normal lifecycle exception.
+  Future<AdvisoryTimeHint?> loadAdvisoryHint() async {
+    _checkOpen();
+    if (store == null || _anchor != null) return null;
+    try {
+      _snapshot();
+      final generation = _generation;
+      bool isCurrent() =>
+          !_disposed && generation == _generation && _anchor == null;
+      final value = await _lifetime.withTimeout(
+        _loadAdvisoryRecord(),
+        config.sourceTimeout,
+      );
+      if (!isCurrent() ||
+          value == null ||
+          value['version'] is! int ||
+          value['version'] != 2) {
+        return null;
+      }
+      final record = AnchorRecord.fromMap(value);
+      if (record.clockDomain != clock.capabilities.domain ||
+          record.policyFingerprint != _fingerprint ||
+          record.uncertainty > config.maxUncertainty ||
+          !_matchesEvidence(record)) {
+        return null;
+      }
+      final hint = AdvisoryTimeHint(
+        recordedUtc: record.utc,
+        recordedUncertainty: record.uncertainty,
+        sourceIds: record.sourceIds,
+        providerGroups: record.providerGroups,
+        clockDomain: record.clockDomain,
+      );
+      // Sample only to notice continuity loss; elapsed time never projects a hint.
+      _snapshot();
+      return isCurrent() ? hint : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Map<String, Object?>?> _loadAdvisoryRecord() {
+    final existing = _advisoryLoad;
+    if (existing != null) return existing;
+    // Publish before invoking injected code. Retain the real I/O future after
+    // caller timeout or continuity loss so retries cannot multiply reads.
+    final completion = Completer<Map<String, Object?>?>();
+    _advisoryLoad = completion.future;
+    unawaited(
+      Future<Map<String, Object?>?>.sync(store!.load).then<void>(
+        (value) {
+          _advisoryLoad = null;
+          completion.complete(value);
+        },
+        onError: (Object error, StackTrace stack) {
+          _advisoryLoad = null;
+          completion.completeError(error, stack);
+        },
+      ),
+    );
+    return completion.future;
+  }
+
   Future<void> _initialize() async {
     final restoration = _restore();
     try {
@@ -403,16 +472,7 @@ class TrueTimeEngine {
     if (record.policyFingerprint != _fingerprint) {
       return RestoreRejectionReason.policyChanged;
     }
-    final acceptedIds = sources.map((s) => s.id).toSet();
-    final acceptedGroups = sources
-        .map((s) => knownProviderGroup(s.providerGroup))
-        .whereType<String>()
-        .toSet();
-    if (record.sourceIds.length < config.minimumSources ||
-        record.providerGroups.length < config.minimumProviderGroups ||
-        !record.sourceIds.every(acceptedIds.contains) ||
-        !record.providerGroups.every(acceptedGroups.contains) ||
-        !_sameSelectedGroups(record)) {
+    if (!_matchesEvidence(record)) {
       return RestoreRejectionReason.evidenceMismatch;
     }
     if (current.elapsed < record.monotonic) {
@@ -440,6 +500,19 @@ class TrueTimeEngine {
         .toSet();
     return selected.length == record.providerGroups.length &&
         record.providerGroups.every(selected.contains);
+  }
+
+  bool _matchesEvidence(AnchorRecord record) {
+    final acceptedIds = sources.map((s) => s.id).toSet();
+    final acceptedGroups = sources
+        .map((s) => knownProviderGroup(s.providerGroup))
+        .whereType<String>()
+        .toSet();
+    return record.sourceIds.length >= config.minimumSources &&
+        record.providerGroups.length >= config.minimumProviderGroups &&
+        record.sourceIds.every(acceptedIds.contains) &&
+        record.providerGroups.every(acceptedGroups.contains) &&
+        _sameSelectedGroups(record);
   }
 
   Duration _uncertainty(List<Duration> terms) {

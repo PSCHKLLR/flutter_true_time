@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a separately labeled `loadAdvisoryHint()` API for compatible saved UTC metadata without boot proof; hints never grant readiness or project current time (#84).
+- Add explicit, serialized, anchor-only recovery for recognizable corrupt v2 records. Preserve unknown/ambiguous data, report sanitized outcomes, and disable Android broad reset and algorithm migration (#86).
 - Add opt-in `MonotonicAnchorStore` protection against older comparable writes through one shared backend/isolate, with `storageStaleWrite` diagnostics and explicit cross-process limits (#85).
 - Add sanitized typed restore rejection reasons, preserving `storageFailed` for exceptional restore failures and suppressing diagnostics from superseded attempts (#83).
 

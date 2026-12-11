@@ -64,6 +64,66 @@ class TimeReading {
   bool get isAuthenticated => false;
 }
 
+/// Non-authoritative metadata from a compatible saved record.
+///
+/// The conditional lower edge relies on the original source/uncertainty
+/// assumptions. It proves neither current UTC nor boot continuity, and replay
+/// can return an older value. Never use this hint for authorization or readiness.
+class AdvisoryTimeHint {
+  factory AdvisoryTimeHint({
+    required DateTime recordedUtc,
+    required Duration recordedUncertainty,
+    required List<String> sourceIds,
+    required List<String> providerGroups,
+    required String clockDomain,
+  }) {
+    if (!recordedUtc.isUtc ||
+        recordedUtc.year < 2020 ||
+        recordedUtc.year > 2100 ||
+        recordedUncertainty < Duration.zero ||
+        recordedUncertainty > TrueTimeConfig.maximumUncertainty) {
+      throw ArgumentError('Invalid advisory time metadata');
+    }
+    final lower =
+        BigInt.from(recordedUtc.microsecondsSinceEpoch) -
+        BigInt.from(recordedUncertainty.inMicroseconds);
+    if (lower.abs() >
+        BigInt.from(TrueTimeConfig.maximumUncertainty.inMicroseconds)) {
+      throw ArgumentError('Advisory UTC edge exceeds the portable exact range');
+    }
+    return AdvisoryTimeHint._(
+      recordedUtc,
+      recordedUncertainty,
+      DateTime.fromMicrosecondsSinceEpoch(lower.toInt(), isUtc: true),
+      List.unmodifiable(sourceIds),
+      List.unmodifiable(providerGroups),
+      clockDomain,
+    );
+  }
+
+  const AdvisoryTimeHint._(
+    this.recordedUtc,
+    this.recordedUncertainty,
+    this.conditionalLowerEdgeUtc,
+    this.sourceIds,
+    this.providerGroups,
+    this.clockDomain,
+  );
+
+  /// Original saved point estimate, without elapsed or wall-clock projection.
+  final DateTime recordedUtc;
+  final Duration recordedUncertainty;
+
+  /// Recorded UTC minus recorded uncertainty, conditional on original evidence.
+  /// This is not a guaranteed floor for the current time.
+  final DateTime conditionalLowerEdgeUtc;
+  final List<String> sourceIds, providerGroups;
+  final String clockDomain;
+  bool get isAuthenticated => false;
+  bool get hasVerifiedContinuity => false;
+  bool get isReplayProtected => false;
+}
+
 class TimeStatus {
   const TimeStatus(this.availability, this.syncInProgress, this.lastError);
   final TimeAvailability availability;
