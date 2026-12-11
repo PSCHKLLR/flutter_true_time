@@ -1,5 +1,7 @@
 # Compatibility targets and evidence
 
+Windows core and desktop CI use the explicit `windows-2025`/Visual Studio 2022 runner and ensure the Flutter setup action has `unzip`. The protected check names retain their historical `windows-latest` matrix label; runner logs identify the actual image. This avoids implicit migration to the newer Visual Studio image and does not promote qualification gates.
+
 Version 2.0.0 renames the facade, engine, configuration, and exception types to `TrueTime`, `TrueTimeEngine`, `TrueTimeConfig`, and `TrueTimeException`. Versions through 1.0.0 use the `TrustedTime` names. Existing platform qualification evidence predates this breaking rename; local regression tests do not qualify unexecuted platform lanes.
 
 The shared Dart readiness path returns the same reading it validated as ready on every platform, including at age and uncertainty boundaries. This correction does not change platform support or establish physical-device qualification; see the [readiness contract](SPECIFICATION.md#state-and-synchronization).
