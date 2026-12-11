@@ -1,0 +1,46 @@
+{
+  "version": "3.1.0",
+  "sourceCommit": "a44cd145343583d6ec3c6d76dcec9af95fce63d9",
+  "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48822826455",
+  "workflowCommit": "5a4437b91d1e3e95a15bfbbd497cc440e5a20ea9",
+  "providers": [
+    "httpbin.org",
+    "httpbingo.org"
+  ],
+  "jobs": [
+    {
+      "name": "browser (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48822826455/job/150116015354",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Prepare existing live fixtures for Chrome and TrueTime 3.1.0",
+        "Build and verify JavaScript and WebAssembly in Chrome",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "browser (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48822826455/job/150116015797",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Prepare existing live fixtures for Chrome and TrueTime 3.1.0",
+        "Build and verify JavaScript and WebAssembly in Chrome",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    }
+  ],
+  "artifactVerification": "Both result ZIPs were inspected; source fingerprints match this sourceDigest. All four Chrome JS/Wasm cases reached ready with two independent provider groups, rejected hidden Date/CORS failures/nonzero or missing/hidden Age/redirects, aborted cancellation, and stayed unavailable after offline reload."
+}
