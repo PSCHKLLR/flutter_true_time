@@ -1,8 +1,8 @@
 {
   "schema": 2,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "developmentInputs": false,
-  "sourceDigest": "14802d107f52f3b01ea02cd5cedb9a06e183cb0dfbfd25139c6086fe0b60080c",
+  "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -510,7 +510,7 @@
     },
     "example/pubspec.yaml": {
       "mode": "utf8-lf",
-      "sha256": "8174fd0bf2e49c32abc26c26727c3c06f2e6d89e46c02cfa14461995ede375ac"
+      "sha256": "cdf7865b13ddd317d9d3d101e87210e9e0a624b9e43b717ec880ccf6cbdd3b75"
     },
     "example/test/widget_test.dart": {
       "mode": "utf8-lf",
@@ -694,7 +694,7 @@
     },
     "pubspec.yaml": {
       "mode": "utf8-lf-development-guard",
-      "sha256": "993400703894ca12f0b1f0bdd886841ebc03bb93b1931a5fac5204e172cc16e3"
+      "sha256": "61fa242f2cca6d03d122e8882e839072032c308239d86e4224a3c929080b9799"
     },
     "test/advisory_hint_test.dart": {
       "mode": "utf8-lf",

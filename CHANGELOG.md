@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
 
 - Add a separately labeled `loadAdvisoryHint()` API for compatible saved UTC metadata without boot proof; hints never grant readiness or project current time (#84).
 - Add explicit, serialized, anchor-only recovery for recognizable corrupt v2 records. Preserve unknown/ambiguous data, report sanitized outcomes, and disable Android broad reset and algorithm migration (#86).
