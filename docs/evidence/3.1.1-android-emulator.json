@@ -1,0 +1,71 @@
+{
+  "version": "3.1.1",
+  "sourceCommit": "6d72283e0bc6cf6e7c5ffd86ccf7ef9964d4c5de",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018945",
+  "jobs": [
+    {
+      "name": "Android API 35 reboot (instance 1)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018945/job/150650437643",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Resolve and prepare Android virtual target",
+        "Prepare the SDK and build debug APKs",
+        "Verify seed, offline restore and reboot rejection",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "Android API 35 reboot (instance 2)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018945/job/150650437902",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Resolve and prepare Android virtual target",
+        "Prepare the SDK and build debug APKs",
+        "Verify seed, offline restore and reboot rejection",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "instance": "Android API 35 reboot (instance 1)",
+      "results": [
+        "phase=seed seed=empty",
+        "phase=seed seed=readable",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "phase=changed-boot seed=readable",
+        "installation scope matched, boot epoch changed, elapsed microseconds: 71538588",
+        "phase=changed-boot offline engine unavailable"
+      ]
+    },
+    {
+      "instance": "Android API 35 reboot (instance 2)",
+      "results": [
+        "phase=seed seed=empty",
+        "phase=seed seed=readable",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "phase=changed-boot seed=readable",
+        "installation scope matched, boot epoch changed, elapsed microseconds: 74020825",
+        "phase=changed-boot offline engine unavailable"
+      ]
+    }
+  ],
+  "limitations": "Emulator checks only. Same-boot restore and reboot rejection both passed. No physical or Linux qualification. The earlier intermittent empty record in #108 remains unexplained. The separate initial seed sync failure in #110 preceded restart and prompted the test correction in #111."
+}
