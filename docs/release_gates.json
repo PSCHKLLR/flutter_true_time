@@ -1061,13 +1061,16 @@
       "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
     },
     "owner_archive_approval": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Owner approved the exact 194-file candidate and seven named publication exceptions on 2026-12-12.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.0.0-revised-owner-archive-approval.json",
         "sha256": "16b8e30de5d7d9650dee6924dc67b2622133e247f8153db44bff869855d3c878",
         "sourceDigest": "62bdd6362274f92057c8c6ec7bff2ee4dcabcefd36c51a74b20d692d36009b85"
-      }
+      },
+      "evidence": "docs/evidence/3.1.0-owner-archive-approval.json",
+      "sha256": "7876895291847fda3b78066accf4a3f781da1050bc886cd3f6b4fbd833e0b4ac",
+      "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b"
     },
     "read_performance": {
       "status": "pending",

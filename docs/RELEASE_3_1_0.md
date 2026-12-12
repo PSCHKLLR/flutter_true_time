@@ -44,8 +44,11 @@ qualification, Apple privacy archive, physical lifecycle, native persistence,
 representative read performance, dependency provenance, and owned-repository
 account/security configuration. Build success does not qualify these areas.
 
-Owner archive approval remains pending. Any waiver must explicitly name these
-gates and bind to this version and candidate digest under the
+On 12 December 2026, the owner approved this exact archive, explicitly waived
+these seven areas for publication, and authorized continuing the protected
+publication flow. The [hashed approval](evidence/3.1.0-owner-archive-approval.json)
+binds the decision to version 3.1.0 and this candidate digest under the
 [publication policy](PUBLISHING.md#candidate-bound-publication-exceptions).
-The 3.0.0 approval does not apply. Preparation retains `publish_to: none`;
-publication requires a separate explicit instruction.
+The seven recorded qualification statuses remain pending or blocked. The root
+publication guard is removed after this approval; the example remains private.
+Upload still requires the complete strict CI and publication preflight.
