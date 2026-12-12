@@ -18,6 +18,8 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: '3.47.9'
+      - name: Install YAML parser for candidate selection
+        run: python3 -m pip install PyYAML==6.0.3
       - name: Test archive verification
         run: python3 -m unittest discover -s .github/scripts -p test_candidate_archive.py
       - name: Select and verify the revised archive bytes
@@ -26,10 +28,11 @@ jobs:
           set -euo pipefail
           git rev-parse HEAD > "$RUNNER_TEMP/source-commit.txt"
           python3 -c "import re; print('version='+re.search(r'^version: (\S+)$',open('pubspec.yaml').read(),re.M).group(1))" >> "$GITHUB_OUTPUT"
-          test "$(grep -xc 'publish_to: none' pubspec.yaml)" = 1
-          sed -i '/^publish_to: none$/d' pubspec.yaml
-          git add -- pubspec.yaml
-          git -c user.name='Qualification' -c user.email='qualification@localhost' commit -m 'Prepare isolated archive selection'
+          python3 .github/scripts/select_candidate.py
+          if ! git diff --quiet -- pubspec.yaml; then
+            git add -- pubspec.yaml
+            git -c user.name='Qualification' -c user.email='qualification@localhost' commit -m 'Prepare isolated archive selection'
+          fi
           flutter --version --machine > "$RUNNER_TEMP/toolchain.json"
           git rev-parse HEAD > "$RUNNER_TEMP/selection-commit.txt"
           dart pub get --example

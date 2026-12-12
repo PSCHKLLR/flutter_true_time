@@ -1,0 +1,529 @@
+{
+  "version": "3.1.1",
+  "sourceCommit": "6d72283e0bc6cf6e7c5ffd86ccf7ef9964d4c5de",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886",
+  "jobs": [
+    {
+      "name": "ios (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438357",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve dependencies and record toolchain",
+        "Run flutter test test test_flutter --no-pub",
+        "Run flutter test --no-pub",
+        "Run flutter build ios --simulator --debug",
+        "Compile native read benchmark entry point (not device qualification)",
+        "Run flutter build ios --release --no-codesign",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "desktop (ubuntu-24.04, linux, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438492",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev",
+        "Run flutter pub get",
+        "Run flutter --version --machine > toolchain.json",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter build linux --release",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "core (ubuntu-24.04, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438543",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve independently and record toolchain",
+        "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter analyze --no-pub",
+        "Run flutter test test test_flutter --no-pub --coverage",
+        "Run flutter test --no-pub",
+        "Verify tests preserved the reviewed source",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "android (3.47.9, current)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438567",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Select JDK 17 for Flutter",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run dart run tool/configure_android.dart current",
+        "Test Android build retry policy",
+        "Plan isolated Gradle dependency cache",
+        "Restore downloaded Gradle dependencies",
+        "Record cache status and discard incomplete restores",
+        "Install the NDK required by both pinned Flutter SDKs",
+        "Record Android toolchain",
+        "Compile native read benchmark entry point (not device qualification)",
+        "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/apk -- flutter build apk --release",
+        "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release",
+        "Verify warm dependency contents without network resolution",
+        "Record resolved Gradle version",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "desktop (ubuntu-24.04, linux, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438578",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev",
+        "Run flutter pub get",
+        "Run flutter --version --machine > toolchain.json",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter build linux --release",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "android (3.47.9, builtin)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438584",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Select JDK 17 for Flutter",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run dart run tool/configure_android.dart builtin",
+        "Test Android build retry policy",
+        "Plan isolated Gradle dependency cache",
+        "Restore downloaded Gradle dependencies",
+        "Record cache status and discard incomplete restores",
+        "Install the NDK required by both pinned Flutter SDKs",
+        "Record Android toolchain",
+        "Compile native read benchmark entry point (not device qualification)",
+        "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/apk -- flutter build apk --release",
+        "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release",
+        "Verify warm dependency contents without network resolution",
+        "Record resolved Gradle version",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "core (macos-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438621",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve independently and record toolchain",
+        "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter analyze --no-pub",
+        "Run flutter test test test_flutter --no-pub --coverage",
+        "Run flutter test --no-pub",
+        "Repeat native ownership and loopback checks on macOS",
+        "Verify tests preserved the reviewed source",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "ios (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438649",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve dependencies and record toolchain",
+        "Run flutter test test test_flutter --no-pub",
+        "Run flutter test --no-pub",
+        "Run flutter build ios --simulator --debug",
+        "Compile native read benchmark entry point (not device qualification)",
+        "Run flutter build ios --release --no-codesign",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "desktop (windows-latest, windows, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438651",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Ensure Flutter archive extraction is available on Windows",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Run flutter --version --machine > toolchain.json",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter build windows --release",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "web (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438652",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Run flutter --version --machine > toolchain.json",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter pub run test:test --platform chrome test/sources_test.dart test/persistence_sequence_test.dart test/persistence_queue_test.dart test/availability_expiry_test.dart test/portable_timer_test.dart test/uncertainty_test.dart test/scheduler_failure_test.dart test/consensus_scaling_test.dart test/restore_diagnostics_test.dart test/stale_write_test.dart test/advisory_hint_test.dart test/v3_core_compatibility_test.dart test/v3_restore_behavior_test.dart",
+        "Test HTTPS freshness on WebAssembly",
+        "Run flutter build web --release",
+        "Run flutter build web --release --wasm",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "core (windows-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438672",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Ensure Flutter archive extraction is available on Windows",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve independently and record toolchain",
+        "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter analyze --no-pub",
+        "Run flutter test test test_flutter --no-pub --coverage",
+        "Run flutter test --no-pub",
+        "Verify tests preserved the reviewed source",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "core (ubuntu-24.04, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438680",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve independently and record toolchain",
+        "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter analyze --no-pub",
+        "Run flutter test test test_flutter --no-pub --coverage",
+        "Run flutter test --no-pub",
+        "Verify tests preserved the reviewed source",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "android (3.41.0, baseline)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438685",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run actions/setup-java@v6.2.0",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Select JDK 17 for Flutter",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run dart run tool/configure_android.dart baseline",
+        "Test Android build retry policy",
+        "Plan isolated Gradle dependency cache",
+        "Restore downloaded Gradle dependencies",
+        "Record cache status and discard incomplete restores",
+        "Install the NDK required by both pinned Flutter SDKs",
+        "Record Android toolchain",
+        "Compile native read benchmark entry point (not device qualification)",
+        "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/apk -- flutter build apk --release",
+        "Run python3 ../.github/scripts/android_build.py --logs ../android-build-logs/appbundle -- flutter build appbundle --release",
+        "Verify warm dependency contents without network resolution",
+        "Record resolved Gradle version",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/setup-java@v6.2.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "core (macos-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438706",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve independently and record toolchain",
+        "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter analyze --no-pub",
+        "Run flutter test test test_flutter --no-pub --coverage",
+        "Run flutter test --no-pub",
+        "Repeat native ownership and loopback checks on macOS",
+        "Verify tests preserved the reviewed source",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "desktop (windows-latest, windows, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438750",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Ensure Flutter archive extraction is available on Windows",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Run flutter --version --machine > toolchain.json",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter build windows --release",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "core (windows-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650438812",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Ensure Flutter archive extraction is available on Windows",
+        "Run subosito/flutter-action@v2.23.0",
+        "Resolve independently and record toolchain",
+        "Run dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter analyze --no-pub",
+        "Run flutter test test test_flutter --no-pub --coverage",
+        "Run flutter test --no-pub",
+        "Verify tests preserved the reviewed source",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "web (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650439312",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v7.0.1",
+        "Run subosito/flutter-action@v2.23.0",
+        "Run flutter pub get",
+        "Run flutter --version --machine > toolchain.json",
+        "Run dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json",
+        "Run flutter pub run test:test --platform chrome test/sources_test.dart test/persistence_sequence_test.dart test/persistence_queue_test.dart test/availability_expiry_test.dart test/portable_timer_test.dart test/uncertainty_test.dart test/scheduler_failure_test.dart test/consensus_scaling_test.dart test/restore_diagnostics_test.dart test/stale_write_test.dart test/advisory_hint_test.dart test/v3_core_compatibility_test.dart test/v3_restore_behavior_test.dart",
+        "Test HTTPS freshness on WebAssembly",
+        "Run flutter build web --release",
+        "Run flutter build web --release --wasm",
+        "Run actions/upload-artifact@v7.0.2",
+        "Post Run subosito/flutter-action@v2.23.0",
+        "Post Run actions/checkout@v7.0.1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "native-read-validation",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/job/150650439961",
+      "conclusion": "skipped",
+      "steps": []
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "android-baseline",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619625246",
+      "digest": "sha256:5d36ec75cd876aaaefa2607e74b333db15ddf9e1e3b45e624ef7cc71515cf35e",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "ios-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619595954",
+      "digest": "sha256:ffe00ae2b965adb0d88c5afcca198ec32ec99891b141b7b5983446435653a7ac",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "desktop-windows-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619561543",
+      "digest": "sha256:a0800d0e9242f51beee5dca49f7b01a964e24a39e88d09c68fef3bb5d980f5e2",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-macos-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619551359",
+      "digest": "sha256:aabb70c0d01ddcdd31b8d43ed56ae1815bfa62c3f1d24d1aaa1c72358334c084",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "ios-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619368559",
+      "digest": "sha256:399bbc0e2da67809dbf9714bb20eb8dcec51c581f0b97ab0f40d6d7d65baf324",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-windows-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619327181",
+      "digest": "sha256:a6279c08946c68ca1f482d3b65288f4b669aa9d8085563b614723cb744898a9e",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "web-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619238316",
+      "digest": "sha256:2c658511b6206954a347cf6875e81eed4a8d231e74a0d6a13efc5d154b69e5f7",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-macos-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619198789",
+      "digest": "sha256:e78dc134619d368e942b4a3f8373ad233b10a61da5e0289fd794e75a4ebbb992",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-windows-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16619059048",
+      "digest": "sha256:8cdc37117a7a348b1bb70c02e508a6a21a50d070d20f6a355e687bd7d76ef68d",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "desktop-linux-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618962677",
+      "digest": "sha256:083c9201924778c2b35001702b8f069e7470070f8921df4c22f038e8610f99dd",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "web-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618949212",
+      "digest": "sha256:f98c14a7bf5272704df1e0ff39f0bc60341ec44672a96eadd3989c41cd7697c9",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "desktop-linux-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618948846",
+      "digest": "sha256:cb89e67a171d82437afb58ae7e6ec422c60db859506d8e50006ff7e4b01d1789",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "core-ubuntu-24.04-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618898872",
+      "digest": "sha256:e25f588c512fc74c2dde480414c267af9eb2bad0abd771c1f8060f3a091760c2",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "core-ubuntu-24.04-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618747794",
+      "digest": "sha256:11cdd23c31c12e9a689efe1a658f2a9f1361dc7f2395406427fa6f0fb1a55f85",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "android-builtin",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618694936",
+      "digest": "sha256:7da8a792b0c41d58cfb4205d027ed53b743169f99475e0722b7fc581096929bc",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "android-current",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618679532",
+      "digest": "sha256:592ea1c6af26a1ce1b375a4ed25aebb7525a92af8f31c385e5f80c19ba28b9a4",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "desktop-windows-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018886/artifacts/16618458683",
+      "digest": "sha256:187bd0cdf724ec1cec259dbd66b3d20f83f1f115f7a306216071fe9f84069563",
+      "sdk": "3.47.9"
+    }
+  ],
+  "gates": {
+    "linux_release": [
+      "desktop (ubuntu-24.04, linux, 3.47.9)",
+      "desktop (ubuntu-24.04, linux, 3.41.0)"
+    ],
+    "minimum_sdk": [
+      "core (ubuntu-24.04, 3.41.0)",
+      "core (macos-latest, 3.41.0)",
+      "core (windows-latest, 3.41.0)"
+    ],
+    "android_current": [
+      "android (3.47.9, current)"
+    ],
+    "android_builtin_kotlin": [
+      "android (3.47.9, builtin)"
+    ],
+    "windows_release": [
+      "desktop (windows-latest, windows, 3.47.9)",
+      "desktop (windows-latest, windows, 3.41.0)"
+    ],
+    "current_sdk": [
+      "core (windows-latest, 3.47.9)",
+      "core (ubuntu-24.04, 3.47.9)",
+      "core (macos-latest, 3.47.9)"
+    ],
+    "android_baseline": [
+      "android (3.41.0, baseline)"
+    ]
+  },
+  "verification": "Artifacts with an SDK listed were downloaded and checked against GitHub's SHA-256 and the canonical source digest. Job steps list successful steps only. The Android lanes built APKs and app bundles. Hosted Apple builds do not meet the designated Xcode or privacy archive requirements."
+}
