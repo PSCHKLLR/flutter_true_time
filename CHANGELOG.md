@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve the current anchor if refresh sampling fails and suppress success events and writes after continuity loss (#94).
+- Resolve aliases independently of response order and exclude conflicting endpoint evidence from consensus (#95).
 
 ## 3.1.0
 
