@@ -1,0 +1,54 @@
+name: Verify approved 3.1.0 publication
+on:
+  push:
+    branches: [codex/verify-3-1-0-publication]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6af9d61d5821e35ef85e53fa5ce4f28620d48396
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+      - name: Verify full publication policy and fresh Pub-selected bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          dart pub get --example
+          flutter --version --machine > "$RUNNER_TEMP/toolchain.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/source-commit.txt"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/source-tree.txt"
+          dart --packages=.dart_tool/package_config.json tool/release_check.dart --publication | tee "$RUNNER_TEMP/publication-preflight.log"
+          dart --packages=.dart_tool/package_config.json tool/release_check.dart --candidate-manifest > "$RUNNER_TEMP/manifest.json"
+          dart --packages=.dart_tool/package_config.json tool/source_digest.dart > "$RUNNER_TEMP/source-fingerprint.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          temp = Path(os.environ['RUNNER_TEMP'])
+          manifest = json.loads((temp / 'manifest.json').read_text())
+          source = json.loads((temp / 'source-fingerprint.json').read_text())
+          assert manifest['dartVersion'] == '3.13.7'
+          assert manifest['candidateDigest'] == 'f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30'
+          assert len(manifest['files']) == 194
+          assert source['sourceDigest'] == '70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b'
+          print(json.dumps({'publicationPreflight': 'passed', 'candidateDigest': manifest['candidateDigest'], 'fileCount': len(manifest['files']), 'sourceDigest': source['sourceDigest']}))
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: publication-preflight-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/toolchain.json
+            ${{ runner.temp }}/source-commit.txt
+            ${{ runner.temp }}/source-tree.txt
+            ${{ runner.temp }}/source-fingerprint.json
+            ${{ runner.temp }}/manifest.json
+            ${{ runner.temp }}/publication-preflight.log
