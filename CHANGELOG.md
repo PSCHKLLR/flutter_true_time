@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Prevent long refresh, diagnostic and timeout intervals from firing immediately in browsers (#96).
 - Preserve the current anchor if refresh sampling fails and suppress success events and writes after continuity loss (#94).
 - Resolve aliases independently of response order and exclude conflicting endpoint evidence from consensus (#95).
 

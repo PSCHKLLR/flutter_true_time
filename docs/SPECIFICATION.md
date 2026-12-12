@@ -70,6 +70,12 @@ include recovered evidence in a new record.
 
 Defaults: refresh 30 minutes; source timeout 3 seconds; cycle deadline 5 seconds; minimum two sources/two known provider groups; maximum anchor age 24 hours; maximum uncertainty 5 seconds; drift budget 100 ppm. Retry uses capped exponential backoff and jitter.
 
+The built-in scheduler and engine timeouts split delays above 20 days into
+checkpoints of at most 20 days to fit browser timers. Each checkpoint uses
+monotonic elapsed time to calculate the remaining delay. Cancellation releases
+the active timer. Custom schedulers receive the configured maintenance delay
+and must support its range. Availability expiry retains its one-day checkpoints.
+
 ## Lifecycle and diagnostics
 
 Track foreground state separately from clock validity. Native continuous anchors can remain readable while backgrounded; automatic refresh and informational diagnostic polling stop. Portable clocks invalidate on suspension. Initialize from the current Flutter lifecycle state and resume with a fresh cycle if a previous one was invalidated.
