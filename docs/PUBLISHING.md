@@ -12,6 +12,11 @@ platforms on both SDK lanes. Android host configuration affects the external
 example only. Per-lane result artifacts preserve failures. This workflow does not
 publish, grant owner approval, or qualify physical storage/lifecycle behavior.
 
+The release command pushes only `main` and then the planned release tag.
+Both pushes use `--no-follow-tags` so unrelated annotated tags stay local
+even when Git's `push.followTags` setting is enabled. The command leaves
+your Git settings unchanged.
+
 ## Choosing a version bump
 
 Use [Semantic Versioning](https://semver.org/) and choose the bump based on the

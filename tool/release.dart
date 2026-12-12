@@ -236,7 +236,12 @@ void executeRelease(
   }
   if (publish) {
     try {
-      _git(root, ['push', 'origin', 'HEAD:refs/heads/main']);
+      _git(root, [
+        'push',
+        '--no-follow-tags',
+        'origin',
+        'HEAD:refs/heads/main',
+      ]);
     } on StateError catch (error) {
       throw StateError(
         '$error\nThe release tag was not created or pushed. '
@@ -252,7 +257,12 @@ void executeRelease(
     }
     _git(root, ['tag', '-a', plan.tag, '-m', 'Release ${plan.version}']);
     try {
-      _git(root, ['push', 'origin', 'refs/tags/${plan.tag}']);
+      _git(root, [
+        'push',
+        '--no-follow-tags',
+        'origin',
+        'refs/tags/${plan.tag}',
+      ]);
     } on StateError catch (error) {
       throw StateError(
         '$error\nMain was pushed; local tag retained for review. '
