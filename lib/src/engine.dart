@@ -592,6 +592,13 @@ class TrueTimeEngine {
       _availability(TimeAvailability.unavailable);
       return null;
     }
+    final reading = _project(anchor, snapshot);
+    _availability(reading.availability);
+    _scheduleExpiry(anchor, snapshot, reading.availability);
+    return reading;
+  }
+
+  TimeReading _project(_Anchor anchor, ClockSnapshot snapshot) {
     final age = snapshot.elapsed - anchor.at.elapsed;
     final error = _uncertainty([
       anchor.uncertainty,
@@ -602,8 +609,6 @@ class TrueTimeEngine {
         age > config.maxAnchorAge || error > config.maxUncertainty
         ? TimeAvailability.stale
         : TimeAvailability.ready;
-    _availability(availability);
-    _scheduleExpiry(anchor, snapshot, availability);
     return TimeReading(
       utc: anchor.utc.add(age),
       uncertainty: error,
@@ -924,9 +929,23 @@ class TrueTimeEngine {
         );
       }
       final anchor = _consensus(samples, reference, failures, checkDeadline);
+      // Sampling and projection can fail. Keep the current anchor and its
+      // expiry task until both succeed in the same continuity generation.
+      final publication = _snapshot();
+      _checkOpen();
+      if (cycle.generation != _generation ||
+          publication.sessionId != reference.sessionId ||
+          (!clock.includesSleep && !_foreground)) {
+        throw const TrueTimeException(
+          'continuityLost',
+          'Clock continuity changed before publication',
+        );
+      }
+      final reading = _project(anchor, publication);
       _anchor = anchor;
       _lastError = null;
-      estimate();
+      _availability(reading.availability);
+      _scheduleExpiry(anchor, publication, reading.availability);
       _emit(TimeEventKind.synchronized);
       if (store != null) {
         // Readiness does not wait for epoch I/O. Persistence joins the shared
