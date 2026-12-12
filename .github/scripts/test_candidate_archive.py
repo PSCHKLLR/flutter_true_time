@@ -9,9 +9,26 @@ import unittest
 import zipfile
 
 from candidate_archive import freeze, prepare, validated_files
+from select_candidate import selected_pubspec
 
 
 class CandidateTests(unittest.TestCase):
+    def test_selection_preserves_exact_enabled_bytes(self):
+        for newline in (b'\n', b'\r\n'):
+            enabled = b'name: example' + newline + b'version: 1.0.0' + newline
+            guarded = enabled + b'publish_to: none' + newline
+            self.assertEqual(selected_pubspec(guarded), enabled)
+            self.assertEqual(selected_pubspec(enabled), enabled)
+
+    def test_invalid_publication_destinations(self):
+        for field in (b'publish_to: https://example.org',
+                      b'"publish_to": https://example.org',
+                      b'publish_to: none\npublish_to: none',
+                      b'publish_to: none\npublish_to: https://example.org',
+                      b'<<: {publish_to: https://example.org}'):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'publish_to'):
+                selected_pubspec(b'name: example\n' + field + b'\n')
+
     def manifest(self, files):
         return {'files': files, 'candidateDigest': sha256(json.dumps(
             files, separators=(',', ':'), sort_keys=True).encode()).hexdigest()}
