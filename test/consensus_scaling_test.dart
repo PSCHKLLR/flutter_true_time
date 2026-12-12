@@ -20,6 +20,50 @@ class BudgetBurningSource extends FakeSource {
 }
 
 void main() {
+  for (final conflict in ['none', 'time', 'group']) {
+    test('resolved aliases in any completion order ($conflict)', () async {
+      for (final order in ['abc', 'acb', 'bac', 'bca', 'cab', 'cba']) {
+        final a = FakeSource('a', 'g1')..resolvedIdentity = 'Shared';
+        final b = FakeSource('b', conflict == 'group' ? 'g3' : ' g1 ')
+          ..resolvedIdentity = 'shared'
+          ..offset = conflict == 'time'
+              ? const Duration(hours: 1)
+              : const Duration(milliseconds: 5);
+        final c = FakeSource('c', 'g2');
+        final sources = [a, b, c];
+        for (final source in sources) {
+          source.gate = Completer<void>();
+        }
+        final engine = TrueTimeEngine(
+          sources: sources,
+          clock: FakeClock(),
+          autoRefresh: false,
+        );
+        addTearDown(engine.dispose);
+        final result = engine.sync();
+        for (final id in order.split('')) {
+          await Future<void>.delayed(Duration.zero);
+          sources.singleWhere((source) => source.id == id).gate!.complete();
+        }
+        final outcome = await result;
+        if (conflict == 'none') {
+          expect(outcome.success, isTrue, reason: order);
+          expect(engine.read().sourceIds, ['a', 'c']);
+          expect(engine.read().providerGroups, ['g1', 'g2']);
+          expect(engine.now(), DateTime.utc(2026, 11, 11));
+          expect(outcome.failures.keys, ['b']);
+        } else {
+          expect(outcome.error?.code, 'noConsensus', reason: order);
+          expect(outcome.failures.keys, ['a', 'b']);
+        }
+        expect(
+          outcome.failures.values,
+          everyElement(contains('duplicateEndpoint')),
+        );
+      }
+    });
+  }
+
   test('source-count limit is explicit and inclusive', () async {
     final sources = List.generate(
       TrueTimeEngine.maximumSources + 1,

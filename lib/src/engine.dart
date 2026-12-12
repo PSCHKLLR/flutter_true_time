@@ -33,6 +33,8 @@ class _TimerTask implements ScheduledTask {
   void cancel() => timer.cancel();
 }
 
+typedef _Interval = ({BigInt low, BigInt high, TimeSource source});
+
 class _Anchor {
   _Anchor(
     this.utc,
@@ -1045,8 +1047,8 @@ class TrueTimeEngine {
         'Reference clock exceeds uncertainty policy',
       );
     }
-    final endpoints = <String>{};
-    final intervals = <({BigInt low, BigInt high, TimeSource source})>[];
+    final endpoints = <String, List<_Interval>>{};
+    samples.sort((a, b) => a.source.id.compareTo(b.source.id));
     for (final item in samples) {
       checkDeadline();
       final elapsed = reference.elapsed - item.sample.at.elapsed;
@@ -1062,22 +1064,47 @@ class TrueTimeEngine {
         failures[item.source.id] = error.toString();
         continue;
       }
-      if (!endpoints.add(item.endpoint)) {
-        failures[item.source.id] = const TrueTimeException(
-          'duplicateEndpoint',
-          'Resolved endpoint already contributed',
-        ).toString();
-        continue;
-      }
       final center =
           BigInt.from(item.sample.utc.microsecondsSinceEpoch) +
           BigInt.from(elapsed.inMicroseconds);
       final width = BigInt.from(uncertainty.inMicroseconds);
-      intervals.add((
+      (endpoints[item.endpoint] ??= []).add((
         low: center - width,
         high: center + width,
         source: item.source,
       ));
+    }
+    final intervals = <_Interval>[];
+    for (final aliases in endpoints.values) {
+      checkDeadline();
+      final first = aliases.first;
+      if (aliases.length == 1) {
+        intervals.add(first);
+        continue;
+      }
+      final group = knownProviderGroup(first.source.providerGroup);
+      var lower = first.low, upper = first.high;
+      var conflict = false;
+      for (final alias in aliases.skip(1)) {
+        if (alias.low > lower) lower = alias.low;
+        if (alias.high < upper) upper = alias.high;
+        if (lower > upper ||
+            knownProviderGroup(alias.source.providerGroup) != group) {
+          conflict = true;
+          break;
+        }
+      }
+      // Agreement checks consistency only. Correlated aliases cannot narrow
+      // the representative's uncertainty or provide additional votes.
+      if (!conflict) intervals.add(first);
+      for (final alias in aliases.skip(conflict ? 0 : 1)) {
+        failures[alias.source.id] = TrueTimeException(
+          'duplicateEndpoint',
+          conflict
+              ? 'Conflicting resolved endpoint evidence'
+              : 'Resolved endpoint already contributed',
+        ).toString();
+      }
     }
     // Add starts before considering a point, then remove ends: closed intervals
     // that touch count together. Every open-span active set is a subset of an
