@@ -28,6 +28,8 @@ Keep unit tests offline and deterministic through injected clocks, sources, epoc
 
 ## Commit & Pull Request Guidelines
 
+Start each issue on a dedicated branch from updated `trunk` and target `trunk` with the [issue PR](docs/ISSUE_WORKFLOW.md). Reserve `main` for releases. Prepare a [release PR](docs/PUBLISHING.md) from updated `main` by merging `trunk` or cherry-picking selected commits from it.
+
 Use concise imperative subjects; fix:, feat:, and docs: prefixes are recommended. Explain resulting behavior, linked issues, affected platforms, and validation. Update the specification, compatibility matrix, and changelog for public contract changes. Never mark an unexecuted CI lane passed.
 
 ## Security & Publication

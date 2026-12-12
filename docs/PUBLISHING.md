@@ -54,19 +54,25 @@ Version bumps prepare source changes; they do not publish. The README's pub.dev 
 
 One-time uploader setup: open [the package Admin tab](https://pub.dev/packages/flutter_true_time/admin), enable publishing from GitHub Actions, set repository `PSCHKLLR/flutter_true_time`, and use tag pattern `v{{version}}`. The workflow uses short-lived OIDC credentials rather than a stored publisher secret. It does not currently require a GitHub deployment environment. See [Dart's automated publishing instructions](https://dart.dev/tools/pub/automated-publishing).
 
-Main requires a PR, all 17 pinned compatibility checks, an up-to-date branch, and resolved conversations, with no administrator bypass. Prepare release changes on a branch and merge them through that policy before publication. Use the repository release command:
+`main` requires a PR, all 17 pinned compatibility checks, an up-to-date branch, and resolved conversations, with no administrator bypass.
+
+Start a release branch from updated `main`. Choose one way to bring in reviewed [issue work](ISSUE_WORKFLOW.md) from `trunk`. For a selective release, include dependencies in order and check that the Unreleased notes cover only the selected changes.
 
 ```sh
+git fetch origin
+git switch --no-track -c codex/release-next origin/main
+
+# Full release
+git merge --no-ff origin/trunk
+
+# Alternative for a selective release (replace the example SHA)
+# git cherry-pick -x abc1234
+
 # Preview the next patch using committed Unreleased changelog notes.
 dart run tool/release.dart patch
 
 # Or supply a release note directly; this still only previews.
 dart run tool/release.dart patch --notes "Describe the fix"
-
-# Start from clean, updated main and create a release branch.
-git switch main
-git pull --ff-only origin main
-git switch -c codex/release-next
 
 # Prepare four files locally, without a commit or tag.
 dart run tool/release.dart patch --write
@@ -78,12 +84,14 @@ git commit -m "chore: prepare release"
 git push -u origin codex/release-next
 
 # Complete qualification and candidate/owner evidence for the new version.
-# Commit evidence, open a PR, pass checks, resolve conversations, and merge.
+# Commit evidence, open a PR to main, pass checks, resolve conversations, and merge.
 # Only after merge AND explicit publication authorization:
 git switch main
 git pull --ff-only origin main
 dart run tool/release.dart current --publish
 ```
+
+After the release PR merges, sync `main` back into `trunk` through a PR so future work starts with the released version and changelog. Preserve any unreleased work on `trunk`.
 
 `minor` and `major` also reset the lower version components. Automatic bumps require a stable starting version; manually prepared prereleases can use `current --publish`. Bumps update both pubspec files, promote Unreleased notes (or insert supplied notes), and regenerate the qualification manifest without manufacturing passed evidence. `--write` requires a clean checkout and leaves those four files for review. The default preview changes no files or refs.
 
