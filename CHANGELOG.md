@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserve the current anchor if refresh sampling fails and suppress success events and writes after continuity loss (#94).
+
 ## 3.1.0
 
 - Add a separately labeled `loadAdvisoryHint()` API for compatible saved UTC metadata without boot proof; hints never grant readiness or project current time (#84).
