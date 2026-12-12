@@ -40,7 +40,11 @@ jobs:
           assert source['sourceDigest'] == '70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b'
           print(json.dumps({'publicationPreflight': 'passed', 'candidateDigest': manifest['candidateDigest'], 'fileCount': len(manifest['files']), 'sourceDigest': source['sourceDigest']}))
           PY
-          git diff --exit-code
+          # Both SDK lanes resolve independently; lockfiles are not published
+          # or canonical runtime inputs. Every selected byte was checked above.
+          git diff --exit-code -- . ':!pubspec.lock' ':!example/pubspec.lock'
+          cp pubspec.lock "$RUNNER_TEMP/pubspec.lock"
+          cp example/pubspec.lock "$RUNNER_TEMP/example-pubspec.lock"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -52,3 +56,5 @@ jobs:
             ${{ runner.temp }}/source-fingerprint.json
             ${{ runner.temp }}/manifest.json
             ${{ runner.temp }}/publication-preflight.log
+            ${{ runner.temp }}/pubspec.lock
+            ${{ runner.temp }}/example-pubspec.lock
