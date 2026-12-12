@@ -1,8 +1,11 @@
 # Publishing and release verification
 
-The `Qualify frozen release candidate` PR workflow selects Pub's exact bytes
-with the pinned SDK in a disposable checkout. It removes the publication guard
-only there and uploads a candidate ZIP, per-file manifest, digest, original source
+The `Qualify frozen release candidate` workflow uses the same selection for
+PRs and manual runs. In a disposable checkout it removes a single canonical
+`publish_to: none` guard and commits that change locally. When `publish_to`
+is absent, the original commit is also the selection commit. Other publication
+targets fail selection. The pinned SDK selects Pub's exact bytes.
+The workflow uploads a candidate ZIP, per-file manifest, digest, original source
 commit, selection commit, and toolchain metadata. Six external consumers verify
 the complete entry set and hashes before resolving the package and building all
 platforms on both SDK lanes. Android host configuration affects the external
