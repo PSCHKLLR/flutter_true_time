@@ -27,7 +27,9 @@ class FixtureSource implements TimeSource {
     if (offline) throw StateError('Deliberate offline qualification phase');
     final at = clock.snapshot();
     return TimeSample(
-      utc: DateTime.utc(2026, 11, 12),
+      // Pair both fixtures with the same synthetic UTC at monotonic zero.
+      // A delay between queries must not shift their projected intervals.
+      utc: DateTime.utc(2026, 11, 12).add(at.elapsed),
       at: at,
       uncertainty: const Duration(milliseconds: 10),
     );
@@ -120,7 +122,12 @@ void main() {
       if (phase == 'seed') {
         expect((await readSeed()).status, SeedReadStatus.empty);
         final start = clock.snapshot().elapsed;
-        expect((await engine.sync()).success, isTrue);
+        final result = await engine.sync();
+        expect(
+          result.success,
+          isTrue,
+          reason: 'Seed sync failed: ${result.error?.code}',
+        );
         final seed = await readSeed();
         expect(seed.status, SeedReadStatus.readable);
         final record = seed.record!;
