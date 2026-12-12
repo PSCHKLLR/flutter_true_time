@@ -1,0 +1,25 @@
+{
+  "version": "3.1.0",
+  "sourceCommit": "b24749e007dbb0ccc6e1174c34b0db260a627fa9",
+  "sourceDigest": "70829ffa4e468775159983745d34d5abbf180c397a97b40b02f121d0925f909b",
+  "candidateDigest": "f6e076de94817e9a409149f75082c9889180951f0d04efc6f09ca40924df2c30",
+  "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980",
+  "candidateArtifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48819789980/artifacts/16542030011",
+  "selectedFileCount": 194,
+  "approvalDate": "2026-12-12",
+  "approval": "The maintainer replied 'continue' to the explicit release-chat question asking approval of this exact 194-file 3.1.0 candidate, its displayed digest and artifact, and the seven individually named qualification waivers for publication.",
+  "publicationException": {
+    "version": "3.1.0",
+    "approvalReference": "https://github.com/PSCHKLLR/flutter_true_time/pull/92",
+    "waivedGates": [
+      "apple_xcode",
+      "apple_privacy_archive",
+      "physical_lifecycle",
+      "persistence_native",
+      "read_performance",
+      "provenance_dependencies",
+      "owned_repository_security"
+    ]
+  },
+  "publicationAuthorization": "The same affirmative reply authorizes continuing the protected publication flow for this candidate. Preserve the seven recorded pending/blocked qualification statuses; approval is a publication decision, not executed qualification."
+}
