@@ -2,7 +2,7 @@
   "schema": 2,
   "version": "3.1.1",
   "developmentInputs": false,
-  "sourceDigest": "00dd854d37c6d9c0d8e8441c886b15cb123228f2056c84abcf8c86aee4af4ba8",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
   "inputs": {
     ".gitattributes": {
       "mode": "utf8-lf",
@@ -198,7 +198,7 @@
     },
     "example/integration_test/restart_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "9525d1483fb392b59f50a6d0e5d9c982d93bc571f5484ba9995acb0cb6489690"
+      "sha256": "6b2d574536f6b2731af3ecf81f2c42973d9162d3642c5c878059456fb16a9c72"
     },
     "example/integration_test/support/benchmark_driver.dart": {
       "mode": "utf8-lf",
@@ -518,7 +518,7 @@
     },
     "example/test/widget_test.dart": {
       "mode": "utf8-lf",
-      "sha256": "17c72cbb6c3557e56692d2e5e863d9bfbb4e25544fe5884f2d285ef6a1089b1b"
+      "sha256": "43e8634440c42da2a9feadbeaee3826b569214effdec2dc2d3fcc8a353d11877"
     },
     "example/web/favicon.png": {
       "mode": "binary",
