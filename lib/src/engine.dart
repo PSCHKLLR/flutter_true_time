@@ -7,6 +7,7 @@ import 'clock.dart';
 import 'diagnostics.dart';
 import 'models.dart';
 import 'persistence.dart';
+import 'portable_timer.dart';
 import 'sources.dart';
 import 'provider_group.dart';
 
@@ -18,15 +19,16 @@ abstract interface class TimeScheduler {
   ScheduledTask schedule(Duration delay, void Function() callback);
 }
 
+/// Uses bounded monotonic checkpoints for long delays on all platforms.
 class TimerScheduler implements TimeScheduler {
   @override
   ScheduledTask schedule(Duration delay, void Function() callback) =>
-      _TimerTask(Timer(delay, callback));
+      _TimerTask(PortableTimer(delay, callback));
 }
 
 class _TimerTask implements ScheduledTask {
   _TimerTask(this.timer);
-  final Timer timer;
+  final PortableTimer timer;
   @override
   void cancel() => timer.cancel();
 }
@@ -688,7 +690,7 @@ class TrueTimeEngine {
       ),
     );
     try {
-      return await ready.future.timeout(
+      return await ready.future.portableTimeout(
         timeout,
         onTimeout: () => throw const TrueTimeException(
           'notReady',
@@ -823,7 +825,7 @@ class TrueTimeEngine {
     try {
       return await signal
           .race(actual)
-          .timeout(
+          .portableTimeout(
             config.sourceTimeout,
             onTimeout: () {
               signal.cancel('sourceTimeout');
@@ -846,7 +848,7 @@ class TrueTimeEngine {
       }
     }
 
-    final deadline = Timer(
+    final deadline = PortableTimer(
       config.syncDeadline,
       () => cycle.signal.cancel('deadline'),
     );

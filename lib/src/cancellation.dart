@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'models.dart';
+import 'portable_timer.dart';
 
 /// Cooperative cancellation. Register resource cleanup before starting I/O.
 class CancellationSignal {
@@ -78,7 +79,7 @@ class CancellationSignal {
   Future<T> withTimeout<T>(Future<T> operation, Duration timeout) {
     _checkOperation(operation);
     final result = Completer<T>();
-    final timer = Timer(timeout, () {
+    final timer = PortableTimer(timeout, () {
       if (!result.isCompleted) {
         result.completeError(
           const TrueTimeException('timeout', 'Operation exceeded its deadline'),
