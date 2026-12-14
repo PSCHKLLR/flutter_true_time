@@ -1,0 +1,142 @@
+{
+  "version": "3.1.1",
+  "sourceCommit": "6d72283e0bc6cf6e7c5ffd86ccf7ef9964d4c5de",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980045545",
+  "jobs": [
+    {
+      "name": "browser (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980045545/job/150650516752",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Prepare existing live fixtures for Chrome and TrueTime 3.1.1",
+        "Build and verify JavaScript and WebAssembly in Chrome",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "browser (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980045545/job/150650516902",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Prepare existing live fixtures for Chrome and TrueTime 3.1.1",
+        "Build and verify JavaScript and WebAssembly in Chrome",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "live-web-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980045545/artifacts/16619308508",
+      "digest": "sha256:4b6bd7791a9f5d40f0a1e08f142d6e2b49d944f3af3f9af20e562b73c265ba17",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "live-web-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980045545/artifacts/16618364154",
+      "digest": "sha256:dee4305095c81d7220b623967092f179b0342f2031d131fbd742569c68e0ede6",
+      "sdk": "3.41.0"
+    }
+  ],
+  "workflowCommit": "569788282851c7f96cc327f3d9f1b5ce399c7ba9",
+  "cases": [
+    {
+      "sdk": "3.47.9",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.47.9",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.41.0",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.41.0",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    }
+  ],
+  "verification": "Verified both ZIP checksums and source fingerprints. Rejection probes cover hidden Date, CORS denial, nonzero Age, redirect, cancellation, missing Age and hidden Age, in order."
+}

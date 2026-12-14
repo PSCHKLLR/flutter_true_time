@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'clock.dart';
 import 'models.dart';
+import 'portable_timer.dart';
 import 'sources.dart';
 
 Future<TimeSample> queryNtp(
@@ -38,7 +39,7 @@ Future<TimeSample> queryNtp(
     }
   });
   final budget = Stopwatch()..start();
-  final timer = Timer(timeout, () => signal.cancel('sourceTimeout'));
+  final timer = PortableTimer(timeout, () => signal.cancel('sourceTimeout'));
   bool deadlineReached() {
     if (budget.elapsed < timeout) return false;
     signal.cancel('sourceTimeout');

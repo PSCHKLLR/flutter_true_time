@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'clock.dart';
 import 'models.dart';
+import 'portable_timer.dart';
 import 'ntp_stub.dart' if (dart.library.io) 'ntp_io.dart' as ntp;
 
 class TimeSample {
@@ -136,7 +137,7 @@ class HttpsDateSource implements TimeSource {
         return await (cancellation == null
                 ? operation
                 : cancellation.race(operation))
-            .timeout(timeout);
+            .portableTimeout(timeout);
       } finally {
         detach?.call();
         client.close();

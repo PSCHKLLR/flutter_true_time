@@ -3,6 +3,18 @@ import 'package:test/test.dart';
 import 'package:flutter_true_time/core.dart';
 import 'helpers.dart';
 
+class _PublicationClock extends FakeClock {
+  int reads = 0;
+  void Function()? atPublication;
+
+  @override
+  ClockSnapshot snapshot() {
+    // Initial sample, two query/receipt pairs, reference, publication.
+    if (++reads == 7) atPublication?.call();
+    return super.snapshot();
+  }
+}
+
 class _FuturePairingSource extends FakeSource {
   _FuturePairingSource() : super('future', 'future');
 
@@ -74,6 +86,46 @@ void main() {
       expect(next.providerGroupCount, 2);
     },
   );
+  for (final loseSession in [false, true]) {
+    test(
+      'refresh publication failure with session loss = $loseSession',
+      () async {
+        final probe = _PublicationClock();
+        final store = FakeStore();
+        final subject = TrueTimeEngine(
+          sources: [a, b],
+          clock: probe,
+          store: store,
+          autoRefresh: false,
+        );
+        addTearDown(subject.dispose);
+        expect((await subject.sync()).success, isTrue);
+        final before = subject.now();
+        final saved = store.record;
+        expect(saved, isNotNull);
+        final events = <TimeEventKind>[];
+        subject.events.listen((event) => events.add(event.kind));
+        a.offset = b.offset = const Duration(hours: 1);
+        probe.reads = 0;
+        probe.atPublication = () {
+          if (!loseSession) throw StateError('transient read failure');
+          probe.session = 'new session';
+        };
+        final result = await subject.sync();
+        await Future<void>.delayed(Duration.zero);
+        expect(result.success, isFalse);
+        expect(events, contains(TimeEventKind.syncFailed));
+        expect(events, isNot(contains(TimeEventKind.synchronized)));
+        expect(store.record, same(saved));
+        if (loseSession) {
+          expect(events, contains(TimeEventKind.continuityLost));
+          expect(subject.estimate(), isNull);
+        } else {
+          expect(subject.now(), before);
+        }
+      },
+    );
+  }
   test('failed refresh retains a ready anchor', () async {
     await engine.sync();
     final before = engine.now();

@@ -300,6 +300,21 @@ void main() {
     expect(git(['status', '--porcelain']), isEmpty);
   });
 
+  test('release pushes ignore followTags for unrelated annotated tags', () {
+    git(['config', '--local', 'push.followTags', 'true']);
+    git(['tag', '-a', 'v0.0.1-unrelated', '-m', 'Local only']);
+    final head = git(['rev-parse', 'HEAD']);
+
+    executeFixture(root, planRelease(root, 'current'), publish: true);
+
+    // Either push would forward the reachable tag if followTags were inherited.
+    expect(git(['tag', '--list'], at: remote), 'v2.0.5');
+    expect(git(['rev-parse', 'refs/heads/main'], at: remote), head);
+    expect(git(['rev-parse', 'refs/tags/v2.0.5^{}'], at: remote), head);
+    expect(git(['tag', '--list', 'v0.0.1-unrelated']), 'v0.0.1-unrelated');
+    expect(git(['config', '--local', 'push.followTags']), 'true');
+  });
+
   test('current publishes an existing commit without a second bump', () {
     final head = git(['rev-parse', 'HEAD']);
     executeFixture(root, planRelease(root, 'current'), publish: true);

@@ -1,0 +1,11 @@
+{
+  "version": "3.1.1",
+  "sourceCommit": "6d72283e0bc6cf6e7c5ffd86ccf7ef9964d4c5de",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
+  "package": "flutter_true_time",
+  "repository": "https://github.com/PSCHKLLR/flutter_true_time",
+  "latest": "3.1.0",
+  "requestedVersionListed": false,
+  "checkedAt": "2026-12-12T13:31:02.1011711Z",
+  "registryEndpoint": "https://pub.dev/api/packages/flutter_true_time"
+}

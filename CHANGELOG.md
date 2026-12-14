@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.1
+
+- Preserve the current anchor if refresh sampling fails and suppress success events and writes after continuity loss (#94).
+- Resolve aliases independently of response order and exclude conflicting endpoint evidence from consensus (#95).
+- Prevent long refresh, diagnostic and timeout intervals from firing immediately in browsers (#96).
+- Verify release candidates with or without the development publication guard (#97).
+- Keep unrelated annotated tags local during release pushes even when Git automatically follows tags (#99).
+
 ## 3.1.0
 
 - Add a separately labeled `loadAdvisoryHint()` API for compatible saved UTC metadata without boot proof; hints never grant readiness or project current time (#84).

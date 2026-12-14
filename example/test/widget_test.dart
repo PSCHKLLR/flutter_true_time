@@ -6,7 +6,7 @@ import 'package:flutter_true_time/flutter_true_time.dart';
 import 'package:flutter_true_time_example/main.dart';
 
 import '../integration_test/restart_test.dart'
-    show readQualificationSeed, SeedReadStatus;
+    show FixtureSource, readQualificationSeed, SeedReadStatus;
 
 class DemoSource implements TimeSource {
   const DemoSource(this.id, this.ready);
@@ -42,6 +42,16 @@ class DemoClock extends StopwatchClock {
 }
 
 void main() {
+  test('restart sources agree after a scheduling delay', () async {
+    final clock = DemoClock()..elapsed = const Duration(hours: 1);
+    const timeout = Duration(seconds: 3);
+    final a = await FixtureSource('a', false).query(clock, timeout);
+    clock.elapsed += const Duration(milliseconds: 100);
+    final b = await FixtureSource('b', false).query(clock, timeout);
+    expect(b.utc.difference(a.utc), b.at.elapsed - a.at.elapsed);
+    expect(b.uncertainty, const Duration(milliseconds: 10));
+  });
+
   test('restart qualification distinguishes failed seed reads', () async {
     final empty = await readQualificationSeed(() async => null);
     final timeout = await readQualificationSeed(

@@ -7,6 +7,7 @@ import 'clock.dart';
 import 'diagnostics.dart';
 import 'models.dart';
 import 'persistence.dart';
+import 'portable_timer.dart';
 import 'sources.dart';
 import 'provider_group.dart';
 
@@ -18,18 +19,21 @@ abstract interface class TimeScheduler {
   ScheduledTask schedule(Duration delay, void Function() callback);
 }
 
+/// Uses bounded monotonic checkpoints for long delays on all platforms.
 class TimerScheduler implements TimeScheduler {
   @override
   ScheduledTask schedule(Duration delay, void Function() callback) =>
-      _TimerTask(Timer(delay, callback));
+      _TimerTask(PortableTimer(delay, callback));
 }
 
 class _TimerTask implements ScheduledTask {
   _TimerTask(this.timer);
-  final Timer timer;
+  final PortableTimer timer;
   @override
   void cancel() => timer.cancel();
 }
+
+typedef _Interval = ({BigInt low, BigInt high, TimeSource source});
 
 class _Anchor {
   _Anchor(
@@ -592,6 +596,13 @@ class TrueTimeEngine {
       _availability(TimeAvailability.unavailable);
       return null;
     }
+    final reading = _project(anchor, snapshot);
+    _availability(reading.availability);
+    _scheduleExpiry(anchor, snapshot, reading.availability);
+    return reading;
+  }
+
+  TimeReading _project(_Anchor anchor, ClockSnapshot snapshot) {
     final age = snapshot.elapsed - anchor.at.elapsed;
     final error = _uncertainty([
       anchor.uncertainty,
@@ -602,8 +613,6 @@ class TrueTimeEngine {
         age > config.maxAnchorAge || error > config.maxUncertainty
         ? TimeAvailability.stale
         : TimeAvailability.ready;
-    _availability(availability);
-    _scheduleExpiry(anchor, snapshot, availability);
     return TimeReading(
       utc: anchor.utc.add(age),
       uncertainty: error,
@@ -683,7 +692,7 @@ class TrueTimeEngine {
       ),
     );
     try {
-      return await ready.future.timeout(
+      return await ready.future.portableTimeout(
         timeout,
         onTimeout: () => throw const TrueTimeException(
           'notReady',
@@ -818,7 +827,7 @@ class TrueTimeEngine {
     try {
       return await signal
           .race(actual)
-          .timeout(
+          .portableTimeout(
             config.sourceTimeout,
             onTimeout: () {
               signal.cancel('sourceTimeout');
@@ -841,7 +850,7 @@ class TrueTimeEngine {
       }
     }
 
-    final deadline = Timer(
+    final deadline = PortableTimer(
       config.syncDeadline,
       () => cycle.signal.cancel('deadline'),
     );
@@ -924,9 +933,23 @@ class TrueTimeEngine {
         );
       }
       final anchor = _consensus(samples, reference, failures, checkDeadline);
+      // Sampling and projection can fail. Keep the current anchor and its
+      // expiry task until both succeed in the same continuity generation.
+      final publication = _snapshot();
+      _checkOpen();
+      if (cycle.generation != _generation ||
+          publication.sessionId != reference.sessionId ||
+          (!clock.includesSleep && !_foreground)) {
+        throw const TrueTimeException(
+          'continuityLost',
+          'Clock continuity changed before publication',
+        );
+      }
+      final reading = _project(anchor, publication);
       _anchor = anchor;
       _lastError = null;
-      estimate();
+      _availability(reading.availability);
+      _scheduleExpiry(anchor, publication, reading.availability);
       _emit(TimeEventKind.synchronized);
       if (store != null) {
         // Readiness does not wait for epoch I/O. Persistence joins the shared
@@ -1024,8 +1047,8 @@ class TrueTimeEngine {
         'Reference clock exceeds uncertainty policy',
       );
     }
-    final endpoints = <String>{};
-    final intervals = <({BigInt low, BigInt high, TimeSource source})>[];
+    final endpoints = <String, List<_Interval>>{};
+    samples.sort((a, b) => a.source.id.compareTo(b.source.id));
     for (final item in samples) {
       checkDeadline();
       final elapsed = reference.elapsed - item.sample.at.elapsed;
@@ -1041,22 +1064,47 @@ class TrueTimeEngine {
         failures[item.source.id] = error.toString();
         continue;
       }
-      if (!endpoints.add(item.endpoint)) {
-        failures[item.source.id] = const TrueTimeException(
-          'duplicateEndpoint',
-          'Resolved endpoint already contributed',
-        ).toString();
-        continue;
-      }
       final center =
           BigInt.from(item.sample.utc.microsecondsSinceEpoch) +
           BigInt.from(elapsed.inMicroseconds);
       final width = BigInt.from(uncertainty.inMicroseconds);
-      intervals.add((
+      (endpoints[item.endpoint] ??= []).add((
         low: center - width,
         high: center + width,
         source: item.source,
       ));
+    }
+    final intervals = <_Interval>[];
+    for (final aliases in endpoints.values) {
+      checkDeadline();
+      final first = aliases.first;
+      if (aliases.length == 1) {
+        intervals.add(first);
+        continue;
+      }
+      final group = knownProviderGroup(first.source.providerGroup);
+      var lower = first.low, upper = first.high;
+      var conflict = false;
+      for (final alias in aliases.skip(1)) {
+        if (alias.low > lower) lower = alias.low;
+        if (alias.high < upper) upper = alias.high;
+        if (lower > upper ||
+            knownProviderGroup(alias.source.providerGroup) != group) {
+          conflict = true;
+          break;
+        }
+      }
+      // Agreement checks consistency only. Correlated aliases cannot narrow
+      // the representative's uncertainty or provide additional votes.
+      if (!conflict) intervals.add(first);
+      for (final alias in aliases.skip(conflict ? 0 : 1)) {
+        failures[alias.source.id] = TrueTimeException(
+          'duplicateEndpoint',
+          conflict
+              ? 'Conflicting resolved endpoint evidence'
+              : 'Resolved endpoint already contributed',
+        ).toString();
+      }
     }
     // Add starts before considering a point, then remove ends: closed intervals
     // that touch count together. Every open-span active set is a subset of an
