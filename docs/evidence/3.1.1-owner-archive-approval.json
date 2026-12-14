@@ -1,0 +1,25 @@
+{
+  "version": "3.1.1",
+  "sourceCommit": "9c4e39d3813f72fdfd0862d3b53a95e96cb8a2e0",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
+  "candidateDigest": "ee9facc24faccbbdf0414040434c25096fc91f100d8dc4d26790ae3cc23bab97",
+  "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48982296064",
+  "candidateArtifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48982296064/artifacts/16620596262",
+  "selectedFileCount": 196,
+  "approvalDate": "2026-12-14",
+  "approval": "The maintainer approved the reviewed 196-file 3.1.1 archive and all seven exceptions in the release conversation on December 14, 2026.",
+  "publicationException": {
+    "version": "3.1.1",
+    "approvalReference": "https://github.com/PSCHKLLR/flutter_true_time/pull/110#issuecomment-7687755799",
+    "waivedGates": [
+      "apple_xcode",
+      "physical_lifecycle",
+      "persistence_native",
+      "read_performance",
+      "apple_privacy_archive",
+      "provenance_dependencies",
+      "owned_repository_security"
+    ]
+  },
+  "publicationAuthorization": "The maintainer explicitly requested release of 3.1.1. The seven exceptions apply only to this archive. Their recorded qualification results remain pending or blocked."
+}

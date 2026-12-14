@@ -1,0 +1,200 @@
+{
+  "version": "3.1.1",
+  "sourceCommit": "6d72283e0bc6cf6e7c5ffd86ccf7ef9964d4c5de",
+  "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854",
+  "jobs": [
+    {
+      "name": "consumer (ubuntu-24.04, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654866899",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Configure Linux and Android build requirements",
+        "Resolve and test the external consumer",
+        "Build Android, Linux, and Web consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "select",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654867291",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Install YAML parser for candidate selection",
+        "Test archive verification",
+        "Select and verify the revised archive bytes",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (windows-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654867541",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Ensure Windows extraction support",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Windows consumer",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (windows-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654867723",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Ensure Windows extraction support",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Windows consumer",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (macos-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654867829",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Apple consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654867965",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Configure Linux and Android build requirements",
+        "Resolve and test the external consumer",
+        "Build Android, Linux, and Web consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "consumer (macos-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/job/150654909158",
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Verify every file and prepare an isolated consumer",
+        "Resolve and test the external consumer",
+        "Build Apple consumers",
+        "Record consumer result",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "candidate-consumer-ubuntu-24.04-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16620345674",
+      "digest": "sha256:4c2cac8bfe396bcc938d2bf6235596bb64280a3e4f5f5a29b2664b7f97c5224a",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "candidate-consumer-windows-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16619581357",
+      "digest": "sha256:4d077baeaa4df8ea432f515c6d9666e11a1780c70619f56ac8abfaca51a55fcc",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "candidate-consumer-ubuntu-24.04-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16619517581",
+      "digest": "sha256:d6c0245629ab0f7e606cb05595d25d752efe3e021994af4caac7a423b6b7bcf6",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "candidate-consumer-windows-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16619363221",
+      "digest": "sha256:0958ede1456db37754a1832d6b7b11fbe2bd1411b13d1c2161c12c7469ef6b4f",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "candidate-consumer-macos-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16619279864",
+      "digest": "sha256:4864f7ab5f76b394102f9edaa531cb0679334e01942e883a13297232e84759fb",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "candidate-consumer-macos-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16618908251",
+      "digest": "sha256:c1bab4d9aed93723836327bd53ff63dd7ca055070dcbe090734e78f2b5d615cb",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "release-candidate-48980018854",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/48980018854/artifacts/16618593843",
+      "digest": "sha256:a729fedfff3940fa23cf55b9687f62de1122d6dd24da3b7ccc854bb1b5df2a9e",
+      "sdk": "3.47.9"
+    }
+  ],
+  "candidateDigest": "ee9facc24faccbbdf0414040434c25096fc91f100d8dc4d26790ae3cc23bab97",
+  "dartVersion": "3.13.7",
+  "selectionCommit": "4a199e0ba5a1b0a3b3ec9ad14452b47de0d75dde",
+  "selectedFileCount": 196,
+  "verification": [
+    "Verified the selection artifact digest, source fingerprint, exact ZIP entries, file hashes, aggregate candidate digest and unguarded version 3.1.1.",
+    "Verified each consumer result reports success for the same candidate and source commit and resolves flutter_true_time 3.1.1 from a local path.",
+    "Builds and tests cover both pinned Flutter versions. They do not qualify physical devices or authorize publication."
+  ]
+}
