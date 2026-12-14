@@ -1,8 +1,9 @@
 # 3.1.1 release review
 
-The target is Monday, December 14, 2026. If a blocker remains, review readiness
-again as soon as it clears. Keep the publication guard until the owner approves
-the exact package and all required checks are accounted for.
+On December 14, 2026, the maintainer approved this exact archive, authorized
+publication and granted the seven exceptions listed below. The [approval
+record](evidence/3.1.1-owner-archive-approval.json) binds that decision to the
+reviewed digest. Any change to the selected files requires fresh approval.
 
 ## Candidate
 
@@ -41,8 +42,8 @@ investigate before reconsidering. A successful retry alone cannot clear it.
 
 ## Owner review
 
-Review each gap separately. An exception requires explicit approval for this
-version and digest. The recorded status stays pending or blocked.
+The [owner decision](https://github.com/PSCHKLLR/flutter_true_time/pull/110#issuecomment-7687755799)
+covers these seven gaps for 3.1.1 only. Each status stays pending or blocked.
 
 | Gate | Evidence still needed and risk |
 | --- | --- |
@@ -54,7 +55,5 @@ version and digest. The recorded status stays pending or blocked.
 | `provenance_dependencies` | Review native dependencies, notices and redistribution rights for the candidate. Automated license collection leaves obligations unresolved. |
 | `owned_repository_security` | Verify release access, tag controls and owner account settings. A successful build cannot establish who can publish. |
 
-The separate `owner_archive_approval` gate must pass. Record explicit approval
-for the candidate and any named exceptions following the [publication procedure](PUBLISHING.md#candidate-bound-publication-exceptions).
-Any package byte change requires fresh approval. Publication also requires an
-explicit instruction and a clean, updated `main` after the reviewed merge.
+The [publication procedure](PUBLISHING.md#candidate-bound-publication-exceptions)
+verifies the owner record and the exact archive again before upload.

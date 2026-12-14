@@ -1073,8 +1073,11 @@
       "sha256": "1cfcc2a89e72127f79bceb8dca4a8ea19da7b426c8a45edfbd7302f06659d71a"
     },
     "owner_archive_approval": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Owner approved this 196-file candidate and seven named publication exceptions on 2026-12-14.",
+      "evidence": "docs/evidence/3.1.1-owner-archive-approval.json",
+      "sha256": "214c7d8382e386b063d3d7662f59d01b17de412f773dc69219c3ce283a3b8fa8",
+      "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.0-owner-archive-approval.json",
         "sha256": "7876895291847fda3b78066accf4a3f781da1050bc886cd3f6b4fbd833e0b4ac",
