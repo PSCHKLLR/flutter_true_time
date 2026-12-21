@@ -10,6 +10,9 @@ class ClockCapabilities {
     required this.includesSleep,
     this.supportsBootEpoch = false,
   });
+
+  /// Stable identifier for comparable elapsed times. Persistence requires a
+  /// nonempty domain.
   final String domain;
   final Duration resolution;
   final bool includesSleep, supportsBootEpoch;
