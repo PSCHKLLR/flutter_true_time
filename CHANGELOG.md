@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reject blank source IDs and, when persistence is enabled, empty clock domains before synchronization. Valid IDs and existing version-2 anchors are unchanged (#98).
+
 ## 3.1.1
 
 - Preserve the current anchor if refresh sampling fails and suppress success events and writes after continuity loss (#94).

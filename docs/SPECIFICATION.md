@@ -40,6 +40,12 @@ waitUntilReady samples one candidate per check and completes normally only with 
 
 If a readiness check fails while sampling the monotonic clock, waitUntilReady completes with that original error and stack trace, including checks triggered by events or initialization completion. The wait subscription is cancelled on success, failure, disposal, or timeout.
 
+Each `TimeSource.id` must be stable, unique and contain at least one
+non-whitespace character (`id.trim().isNotEmpty`). The engine compares IDs
+exactly and preserves them in readings and saved anchors, including surrounding
+whitespace. Construction throws `ArgumentError` for blank IDs or, when a store
+is supplied, an empty clock domain, before any query or write.
+
 Sources return intervals paired to a monotonic reference. A pairing must be
 within the cycle's monotonic session and at or before the engine's receipt
 snapshot. Pairings beyond receipt are reported as `invalidSample` even if
