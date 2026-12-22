@@ -12,6 +12,15 @@ platforms on both SDK lanes. Android host configuration affects the external
 example only. Per-lane result artifacts preserve failures. This workflow does not
 publish, grant owner approval, or qualify physical storage/lifecycle behavior.
 
+Candidate paths must be portable across case-sensitive and case-insensitive
+hosts. Use one spelling for each directory throughout the manifest. Both
+freezing and staging reject names that collide under Unicode case folding,
+including directory prefixes such as `lib/Api/a.dart` and `lib/api/b.dart`.
+A file cannot also be a directory. Each consumer creates the package entries
+exclusively, then checks the actual directory and file names and every file's
+SHA-256 against the frozen manifest before copying the example. Only the
+external example's dependency path is rewritten.
+
 The release command pushes only `main` and then the planned release tag.
 Both pushes use `--no-follow-tags` so unrelated annotated tags stay local
 even when Git's `push.followTags` setting is enabled. The command leaves
