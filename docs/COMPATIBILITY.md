@@ -95,7 +95,7 @@ The restart table describes the implemented default policy. Physical sleep/resum
 | Platform | Restore after app restart by default |
 | --- | --- |
 | Android | Only matching verified boot and installation |
-| Linux | Only matching verified kernel boot UUID and application scope |
+| Linux | Requires a matching visible kernel boot UUID and application namespace. [VM pause, migration, snapshot and container restores remain unqualified](SPECIFICATION.md#linux-virtualization-and-clock-continuity). |
 | iOS/macOS and Windows | Unavailable without a separately qualified epoch provider |
 | Web | Never across page/browser restart |
 
