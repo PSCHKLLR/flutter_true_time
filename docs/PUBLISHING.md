@@ -12,6 +12,11 @@ platforms on both SDK lanes. Android host configuration affects the external
 example only. Per-lane result artifacts preserve failures. This workflow does not
 publish, grant owner approval, or qualify physical storage/lifecycle behavior.
 
+A new commit on a PR cancels that PR's earlier frozen-candidate run.
+Other PRs have separate groups. Manual runs use their own run IDs and stay
+independent even when they target the same ref. Review the source commit
+and candidate digest from the same completed run as the consumer results.
+
 Candidate paths must be portable across case-sensitive and case-insensitive
 hosts. Use one spelling for each directory throughout the manifest. Both
 freezing and staging reject names that collide under Unicode case folding,
