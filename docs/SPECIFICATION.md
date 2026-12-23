@@ -40,6 +40,12 @@ waitUntilReady samples one candidate per check and completes normally only with 
 
 If a readiness check fails while sampling the monotonic clock, waitUntilReady completes with that original error and stack trace, including checks triggered by events or initialization completion. The wait subscription is cancelled on success, failure, disposal, or timeout.
 
+Each `TimeSource.id` must be stable, unique and contain at least one
+non-whitespace character (`id.trim().isNotEmpty`). The engine compares IDs
+exactly and preserves them in readings and saved anchors, including surrounding
+whitespace. Construction throws `ArgumentError` for blank IDs or, when a store
+is supplied, an empty clock domain, before any query or write.
+
 Sources return intervals paired to a monotonic reference. A pairing must be
 within the cycle's monotonic session and at or before the engine's receipt
 snapshot. Pairings beyond receipt are reported as `invalidSample` even if
@@ -130,6 +136,43 @@ See the [offline restore design note](OFFLINE_RESTORE_DESIGN.md) for the Apple a
 Storage failures, timeouts, and superseded saves leave a valid in-memory anchor usable and emit `storageFailed` diagnostics. Restoring a usable anchor immediately completes readiness, without waiting for the network. Disposal cancels owned deadline timers while preserving ownership of already-running opaque backend writes and the newest queued snapshot.
 
 Successful consensus queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
+
+### Linux virtualization and clock continuity
+
+Linux [`CLOCK_BOOTTIME`](https://man7.org/linux/man-pages/man2/clock_gettime.2.html)
+includes time the kernel spends suspended, both on bare metal and during a
+guest-managed suspend. The default Linux provider reads the boot UUID visible
+at `/proc/sys/kernel/random/boot_id` and uses the application's persistence
+namespace as the installation scope. A match checks boot and storage scope.
+It cannot establish that the elapsed clock tracked real time throughout a
+virtualization operation.
+
+The following operations have no continuity qualification in this package.
+
+- **VM pause and live migration.** The guest may need to catch up after a
+  pause. The result depends on the hypervisor, clocksource and migration
+  mechanism. [KVM's migration notes](https://docs.kernel.org/virt/kvm/x86/timekeeping.html#migration)
+  describe possible timing effects. A migration alone does not imply a stall.
+- **VM snapshot restore.** [A full VM snapshot](https://www.qemu.org/docs/master/system/images.html#vm-snapshots)
+  can restore guest memory and disk together. The clock baseline, live anchor
+  and saved evidence can agree with each other while omitting elapsed time.
+- **Container checkpoint/restore.** [Linux time namespaces](https://man7.org/linux/man-pages/man7/time_namespaces.7.html)
+  can offset `CLOCK_BOOTTIME`. The application namespace does not identify the
+  kernel time namespace. Do not assume readings across restores are comparable.
+
+A nonregressing clock can still miss an interval. Drift accounts for rate
+error over measured elapsed time and cannot bound an arbitrary discontinuity.
+The optional `wallClockChanged` diagnostic can also reflect a user adjustment,
+and a restored baseline can hide a gap. Neither the event nor its absence
+establishes continuity. Never advance or correct the anchor from wall time.
+
+When the host cannot establish continuity, stop serving the old anchor. On a
+live engine call `invalidateContinuity()` and await a successful
+`forceResync()`. Invalidation leaves durable records intact. On restart or
+after `TrueTime.dispose()`, omit persistence and any custom store or select
+a fresh, isolated store namespace. Require a fresh network sync before using
+UTC again. `waitUntilReady()` alone can accept a restored anchor if the old
+store is reused. If sync fails, keep time unavailable.
 
 ## Advisory saved time hint
 

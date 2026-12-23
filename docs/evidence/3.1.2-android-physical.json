@@ -1,0 +1,233 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "status": "partial",
+  "issue": "https://github.com/PSCHKLLR/flutter_true_time/issues/89#issuecomment-7992855861",
+  "scope": "Physical Galaxy A16 5G, isolated app. Resolved lockfiles differ from checkout. Root matches Android current CI and example matches iOS 3.47.9 CI.",
+  "chronology": "USB follow-up completed reboot and forced Doze after the initial session.",
+  "remaining": [
+    "Android backup/restore and storage recovery",
+    "Linux changed boot",
+    "Physical iOS lifecycle",
+    "Release latency and allocation/GC profiling"
+  ],
+  "initialSession": {
+    "candidate": "3.1.2",
+    "revision": "16c98dbb9b35979176130e155725557a2d4613d1",
+    "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+    "date": "2026-12-23",
+    "device": "Samsung Galaxy A16 5G (SM-A166P)",
+    "android": "17 (API 37)",
+    "build": "CP2A.260605.016.A166PXXU9EZK4",
+    "abi": "arm64-v8a",
+    "flutter": "3.47.9",
+    "dart": "3.13.7",
+    "gradle": "9.3.1",
+    "scope": "Physical device, isolated application ID, Android current lane, dependencies resolved in a disposable copy. Diagnostic results only. No release gate changes.",
+    "lockfiles": {
+      "pubspec.lock": {
+        "candidate": "5665ff6045ce9b6772ee20b47120a7f5fb00d0ba452176297e7e22dff2d13bcd",
+        "resolved": "b117709da391a7a7120451cc83da8e7942ac3ce31f3e3c7fd76230b5aa0d051c"
+      },
+      "example-pubspec.lock": {
+        "candidate": "ba323509c8548b2a4237bbab218eb111af37af17a05c6a573a4ed84864172ec3",
+        "resolved": "a8984fc72396b09bb4c9cac0c6c9c673dec430624ed33595e4e89803fc6c48fc"
+      }
+    },
+    "passed": [
+      "platform-clock",
+      "seed",
+      "same-boot",
+      "profile-true-1",
+      "profile-true-2",
+      "profile-true-3",
+      "profile-false-1",
+      "profile-false-2",
+      "profile-false-3",
+      "screen-resume (retry)"
+    ],
+    "logSha256": {
+      "platform-clock.log": "33eac4f1ebac94b29f8b1f550e1af20e63b536255e58df8c5a9edcec6822bb5d",
+      "seed.log": "eb2a045ffcaac1d508b4745f6b7669ded963f4136f548c9f013e18ed1ef48cfb",
+      "same-boot.log": "7965233c3a92e111844f5ba1b44362db43a794c5cd14c1da938e063d73d6a1d7",
+      "profile-true-1.log": "dcd7d5263dd439eac01b68d430e07af0e194b8ac92ebf7f96a794d9792899a01",
+      "profile-true-2.log": "62f35b3f33f8522ab23d66e996b50ca3768cf3bb1f31bc42d7c4819471f9d2be",
+      "profile-true-3.log": "68403bf6c7fbd7455f2977123a86b17818bc844e939698e4af101f75720e7534",
+      "profile-false-1.log": "bc9223eb083ab728da0c91ccf04e51e28059b69f1b792fc9506a8ff0fb4a354f",
+      "profile-false-2.log": "436fc460c25efa0ddd0e9435ed3fc53da2f140713200a74fb1f103a6e06103a6",
+      "profile-false-3.log": "2d49acca2a64d64231419586a19a47c0fe3659c45855f9b1b571473ca5da8480"
+    },
+    "apkSha256": {
+      "platform-clock": "b3f3b2d1fef3e9606ac683d824ce657caed3ec2235130afc76f9cabe1aef4e33",
+      "seed": "14901ab317c2f5bb529763d7bfb2608dcc41c5dbe2f565939a635932588de995",
+      "same-boot": "0725af3e7a10fc968c1b135eedcc0b227ec7db42bee0f0b6c0c9c9064a86ffe0",
+      "profile-true-1": "e72de5e598820e7747ce1d6327d51ea89fed5177600a4a19b8986686a554f9a8",
+      "profile-true-2": "e72de5e598820e7747ce1d6327d51ea89fed5177600a4a19b8986686a554f9a8",
+      "profile-true-3": "e72de5e598820e7747ce1d6327d51ea89fed5177600a4a19b8986686a554f9a8",
+      "profile-false-1": "ee4317fcb5cf6546c3815a8f4e3491bef80ddc1810d4c6caf7c5622bcdd8ffbc",
+      "profile-false-2": "ee4317fcb5cf6546c3815a8f4e3491bef80ddc1810d4c6caf7c5622bcdd8ffbc",
+      "profile-false-3": "ee4317fcb5cf6546c3815a8f4e3491bef80ddc1810d4c6caf7c5622bcdd8ffbc",
+      "screen-resume": "b3ad7c1564c156f7df6bf8a249543ff50ee47cf55f382709d26da6b9f2ae88c2"
+    },
+    "profile": {
+      "foreground=true": {
+        "baseline": 0.0136,
+        "snapshot": 0.7702692,
+        "read": 1.4123385,
+        "now": 1.4194538
+      },
+      "foreground=false": {
+        "baseline": 0.008823,
+        "snapshot": 0.7668308,
+        "read": 1.0158846,
+        "now": 1.0189847
+      },
+      "units": "Microseconds per call. Median of three run medians, each based on 25 batch means of 10,000 calls. Profile mode only."
+    },
+    "lifecycle": [
+      {
+        "status": "timeout",
+        "logSha256": "bcf71682b155add2caa48650ea7a98d942107636d2c6a08c50faf77a2e755b56",
+        "observation": "Screen off, activity stopped, display on again. No completed Flutter pause/resume pair within 120 seconds. No UTC comparison available."
+      },
+      {
+        "status": "passed",
+        "logSha256": "54df5de807a50f00e27902094608c0d479e69af1d88690753496576d519f69f3",
+        "result": {
+          "scenario": "android-sleep-idle",
+          "clockDomain": "android.clock_boottime.us.v1",
+          "utcBefore": "2026-11-13T04:34:16.618033Z",
+          "utcAfter": "2026-11-13T04:34:40.271641Z",
+          "uncertaintyBeforeUs": 10098,
+          "uncertaintyAfterUs": 12494,
+          "pausedToResumedUs": 14748014,
+          "utcAdvanceUs": 23653608,
+          "referenceLowerUs": 23652625,
+          "referenceUpperUs": 23657233,
+          "advanceUncertaintyUs": 22592
+        },
+        "cleanup": true
+      }
+    ],
+    "unexecuted": [
+      "reboot",
+      "forced deep idle",
+      "backup/restore",
+      "storage failure recovery",
+      "release latency",
+      "allocation and GC profiling"
+    ],
+    "cleanup": "Disposable application removed"
+  },
+  "usbFollowUp": {
+    "device": "SM-A166P",
+    "android": "17 API 37",
+    "date": "2026-12-23",
+    "candidate": "3.1.2",
+    "revision": "16c98dbb9b35979176130e155725557a2d4613d1",
+    "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+    "toolchain": "Flutter 3.47.9, Dart 3.13.7, Gradle 9.3.1, Android current lane, isolated application and resolved lockfiles",
+    "restart": {
+      "seedUs": 149460917,
+      "changedBootUs": 198257899,
+      "sameBootOfflineRestore": true,
+      "changedBootOfflineRejected": true,
+      "installationPreserved": true
+    },
+    "attempts": [
+      {
+        "sha256": {
+          "dependencies.log": "af909f7711387a8568950a90ea861c46229c7fc40527cc6dc4e4ea2f844aecfe",
+          "summary.log": "53862a38432717940b89d5da6bcc2987c49e714ef9a613d42ea5abfb5d28a8ca",
+          "pubspec.lock": "b117709da391a7a7120451cc83da8e7942ac3ce31f3e3c7fd76230b5aa0d051c",
+          "example-pubspec.lock": "a8984fc72396b09bb4c9cac0c6c9c673dec430624ed33595e4e89803fc6c48fc",
+          "seed.log": "1a06e660bef48c5901717e7791262226b0434dbb0856b8ce157170bb7680224c",
+          "doze.log": "b6c99b937e48fb58e70c18b28ba0379239aa092e7f09baea932ba67a382f8a2d",
+          "build-same-boot.log": "6b435fc7c2ca3a4e6763eb3eeefc2e743d165e72d86bccd06b621dd7afdee7e1",
+          "changed-boot.log": "480342d76a4ae65f0f9989548349d6f08210c1b1a82844a0aa6b278532c10af9",
+          "android.log": "cc1266d933e221cc17907d12a2f17fa40aac0b4ac98b4543b8831b9cd7c616f9",
+          "same-boot.log": "86683b179fabae12014a11ed1a6f4625b2d84ea3ba6efce0e24d1e9ea90b7176",
+          "build-doze.log": "f8e1cef2b0f1dd28d0ce3242151f2bc8c4f00f66b6de279a1303ca5d354c4736",
+          "build-changed-boot.log": "72890f3b0aa19e5cbee4d2a9d806d026c2ece8f4e15a807085bb0073a7bdf7c3",
+          "flutter_driver_commands_0.log": "df41bd8abede479d929d87c52ebf0cdabbd1531af49a0257e4f413b52edeec15",
+          "build-seed.log": "f2f9018a829259fc4fda02ab3afc86278d50889263d42a947a44e90188b6692f"
+        },
+        "apkSha256": {
+          "seed": "8dbc2bca30545140704b277284e22a54be3591a0679c2ce102c61029a5a1d3f3",
+          "same-boot": "131a850c4b55f6a612a03cf39bf7b30deff22c13d51d7d531fa65df1d82bbd9d",
+          "changed-boot": "0ed98214011480af4d17ff30e57e8d2fbfc9102bfe0ec19c67f362355879a10f",
+          "doze": "c1357a50339eba723f4ee8f0061c6d7f9b0a13147b961f5476c8fa9a11442607"
+        },
+        "idleSamples": 2,
+        "cleanup": true,
+        "idleReleased": true,
+        "sampleSeparationSeconds": 11.18,
+        "status": "Inconclusive. Driver service disappeared before reporting UTC."
+      },
+      {
+        "sha256": {
+          "dependencies.log": "af909f7711387a8568950a90ea861c46229c7fc40527cc6dc4e4ea2f844aecfe",
+          "summary.log": "bba3dd10641c600d7ed0dbbb4348fa1f2793b194b96f9129608496828b039dbb",
+          "pubspec.lock": "b117709da391a7a7120451cc83da8e7942ac3ce31f3e3c7fd76230b5aa0d051c",
+          "example-pubspec.lock": "a8984fc72396b09bb4c9cac0c6c9c673dec430624ed33595e4e89803fc6c48fc",
+          "android.log": "cc1266d933e221cc17907d12a2f17fa40aac0b4ac98b4543b8831b9cd7c616f9",
+          "build-doze.log": "adcf393110a6e03e1e5772356476d5f02c078e86e6c8db6401528ba6e97f20fd"
+        },
+        "apkSha256": {
+          "doze": "f5c81da4873f0d97981c311b1faf841895e1e73456d7cbbee96c166530d6934c"
+        },
+        "idleSamples": 0,
+        "cleanup": true,
+        "idleReleased": false,
+        "status": "Launch check stopped before idle"
+      },
+      {
+        "sha256": {
+          "dependencies.log": "af909f7711387a8568950a90ea861c46229c7fc40527cc6dc4e4ea2f844aecfe",
+          "summary.log": "81d37778217f2d6d37342e2cbf976b34974efa90509937a96c9e0c6b200a5db3",
+          "pubspec.lock": "b117709da391a7a7120451cc83da8e7942ac3ce31f3e3c7fd76230b5aa0d051c",
+          "example-pubspec.lock": "a8984fc72396b09bb4c9cac0c6c9c673dec430624ed33595e4e89803fc6c48fc",
+          "android.log": "cc1266d933e221cc17907d12a2f17fa40aac0b4ac98b4543b8831b9cd7c616f9",
+          "build-doze.log": "52fb42e34462847f7e7773f887d15b3de5729517544e228d43c5a68adee38a59"
+        },
+        "apkSha256": {
+          "doze": "27fbebf91a28689fd7498c0114daab5d488d4ddf1b0c96384d8a649980248d9f"
+        },
+        "idleSamples": 0,
+        "cleanup": true,
+        "idleReleased": false,
+        "status": "Launch check stopped before idle"
+      },
+      {
+        "sha256": {
+          "summary.log": "96ae512875f76b93ffa2ab1506aa25c0e7e9b817c8ad395daa687a2f9f3b58be",
+          "doze.log": "ecd45b27937ff27432bb2495683634923e712c84604796c2cb9074b87b785304"
+        },
+        "apkSha256": {
+          "doze": "27fbebf91a28689fd7498c0114daab5d488d4ddf1b0c96384d8a649980248d9f"
+        },
+        "idleSamples": 2,
+        "cleanup": true,
+        "idleReleased": true,
+        "sampleSeparationSeconds": 11.24,
+        "launch": "Direct Android launcher, Flutter integration test completion captured on device",
+        "adapterSha256": "31b9ad55c1425c6580bea00b94ea6e404f9fea68558bf6cd6fd75d1810193699",
+        "report": {
+          "scenario": "android-sleep-idle",
+          "clockDomain": "android.clock_boottime.us.v1",
+          "utcBefore": "2026-11-12T00:11:30.638312Z",
+          "utcAfter": "2026-11-12T00:11:48.044597Z",
+          "uncertaintyBeforeUs": 10072,
+          "uncertaintyAfterUs": 11837,
+          "pausedToResumedUs": 15860968,
+          "utcAdvanceUs": 17406285,
+          "referenceLowerUs": 17405401,
+          "referenceUpperUs": 17409667,
+          "advanceUncertaintyUs": 21909
+        },
+        "status": "Passed with on-device test completion and UTC report"
+      }
+    ]
+  }
+}

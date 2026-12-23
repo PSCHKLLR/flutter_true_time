@@ -125,12 +125,24 @@ class TrueTimeEngine {
         wallClockJumpThreshold <= Duration.zero) {
       throw ArgumentError('Diagnostic durations must be positive');
     }
+    if (store != null && this.clock.capabilities.domain.isEmpty) {
+      throw ArgumentError(
+        'Persistence requires a nonempty clock domain',
+        'clock',
+      );
+    }
     final ids = <String>{}, endpoints = <String>{};
     for (final source in sources) {
-      if (source.id.isEmpty ||
-          source.endpoint.isEmpty ||
+      final id = source.id;
+      if (id.trim().isEmpty) {
+        throw ArgumentError(
+          'Source IDs must contain non-whitespace text',
+          'sources',
+        );
+      }
+      if (source.endpoint.isEmpty ||
           source.configurationKey.isEmpty ||
-          !ids.add(source.id) ||
+          !ids.add(id) ||
           !endpoints.add(source.endpoint.toLowerCase())) {
         throw ArgumentError(
           'Source ids, endpoints, and configuration identities must be valid and unique',

@@ -3,6 +3,13 @@ import 'package:test/test.dart';
 import 'package:flutter_true_time/core.dart';
 import 'helpers.dart';
 
+class _CustomSource extends FakeSource {
+  _CustomSource(super.id, super.providerGroup, this.endpoint);
+
+  @override
+  final String endpoint;
+}
+
 class _PublicationClock extends FakeClock {
   int reads = 0;
   void Function()? atPublication;
@@ -219,6 +226,32 @@ void main() {
     );
     addTearDown(e.dispose);
     expect((await e.sync()).success, isFalse);
+  });
+  test('blank source IDs fail construction before queries or writes', () {
+    final store = FakeStore();
+    for (final id in ['', ' ', '\t\n\u00a0']) {
+      final source = _CustomSource(id, 'provider-a', 'endpoint-a');
+      expect(
+        () => TrueTimeEngine(sources: [source, b], clock: clock),
+        throwsArgumentError,
+      );
+      expect(
+        () => TrueTimeEngine(sources: [source, b], clock: clock, store: store),
+        throwsArgumentError,
+      );
+      expect(source.calls, 0);
+      expect(b.calls, 0);
+      expect(store.record, isNull);
+    }
+  });
+  test('persistence requires a nonempty clock domain', () {
+    clock.domain = '';
+    final inMemory = TrueTimeEngine(sources: [a, b], clock: clock);
+    addTearDown(inMemory.dispose);
+    expect(
+      () => TrueTimeEngine(sources: [a, b], clock: clock, store: FakeStore()),
+      throwsArgumentError,
+    );
   });
   test('duplicate endpoints are rejected before querying', () {
     expect(
@@ -460,6 +493,37 @@ void main() {
       await e.initialize();
       await e.sync();
       expect(e.isTrusted, isTrue);
+    },
+  );
+  test(
+    'custom IDs round-trip exactly through persistence and restore',
+    () async {
+      const ids = [' Time A ', 'Time A'];
+      final store = FakeStore();
+      TrueTimeEngine create() => TrueTimeEngine(
+        sources: [
+          _CustomSource(ids[0], 'provider-a', 'endpoint-a'),
+          _CustomSource(ids[1], 'provider-b', 'endpoint-b'),
+        ],
+        clock: clock,
+        store: store,
+        epochProvider: FakeEpochProvider(),
+        foreground: false,
+        autoRefresh: false,
+      );
+
+      final writer = create();
+      addTearDown(writer.dispose);
+      expect((await writer.sync()).success, isTrue);
+      expect(writer.read().sourceIds, ids);
+      expect(AnchorRecord.fromMap(store.record!).sourceIds, ids);
+
+      final reader = create();
+      addTearDown(reader.dispose);
+      await reader.initialize();
+      final reading = reader.read();
+      expect(reading.restoredFromStorage, isTrue);
+      expect(reading.sourceIds, ids);
     },
   );
   test(

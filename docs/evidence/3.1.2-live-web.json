@@ -1,0 +1,120 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51336533493",
+  "workflowCommit": "3eb02e86ee263c9f428174d0dddde68ad032a279",
+  "jobs": [
+    {
+      "name": "browser (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51336533493/job/158596763752",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51336533493/job/158596763295",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "live-web-3.41.0",
+      "sdk": "3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51336533493/artifacts/17664173641",
+      "digest": "sha256:0ec4437992d60cc12937d94976322d4bdee97e0e8d07f9325505fb750b851051"
+    },
+    {
+      "name": "live-web-3.47.9",
+      "sdk": "3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51336533493/artifacts/17663144014",
+      "digest": "sha256:1f2729ef9599d985a31588dcd2bb343306c0b557fa9d656be31dff0818583a09"
+    }
+  ],
+  "cases": [
+    {
+      "sdk": "3.41.0",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.41.0",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.47.9",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.47.9",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    }
+  ],
+  "verification": "Both ZIP hashes and source fingerprints verified. Probes in order cover hidden Date, CORS denial, nonzero Age, redirect, cancellation, missing Age and hidden Age."
+}
