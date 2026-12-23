@@ -31,6 +31,12 @@ on:
 permissions:
   contents: read
 
+# Only a newer push to the same PR cancels a run. Main, manual and release
+# runs are isolated by run ID.
+concurrency:
+  group: published-package-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   versions:
     runs-on: ubuntu-24.04
