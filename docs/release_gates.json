@@ -899,49 +899,64 @@
   },
   "gates": {
     "minimum_sdk": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "current_sdk": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "android_baseline": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "android_current": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "android_builtin_kotlin": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "apple_xcode": {
       "status": "blocked",
@@ -953,31 +968,40 @@
       }
     },
     "windows_release": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "linux_release": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-hosted-compatibility.json",
         "sha256": "73ef802ace43bef27863ae51b1e5fec67842c05af744c6f78b97af5143c51fa3",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-hosted-compatibility.json",
+      "sha256": "a7136d13ac0cee3478ee23c3315e36423146bcf0044df0f75b55c0f73264b01d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "web_js_wasm_browser": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-live-web.json",
         "sha256": "0bcc632156e0766c9b101b0d8d318615b410156efeee66222572611ef92dd6fd",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-live-web.json",
+      "sha256": "258f90c0701b154b99af226e109f8a8d7a4003e45db3bf44cb020f0e84fc9b2d",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "physical_lifecycle": {
       "status": "pending",
@@ -1025,31 +1049,40 @@
       }
     },
     "name_availability": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-registry-availability.json",
         "sha256": "94b3e4552923c7a8165a032262cd4b937adf6960428e31b4e675bcfee73fefe0",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-registry-availability.json",
+      "sha256": "465b8d89dd5ce65b8fa86f512508aff24debd7bb888a10e03a95d4e3af8155f3",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "archive_consumer": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Reviewed 3.1.2 evidence.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-archive-consumers.json",
         "sha256": "1cfcc2a89e72127f79bceb8dca4a8ea19da7b426c8a45edfbd7302f06659d71a",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-archive-consumers.json",
+      "sha256": "0d0f9711fa2d363b8d02405d69e392d20540d8815cb820b4856295ae8a1f4ae2",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "owner_archive_approval": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Explicit owner approval for the frozen 3.1.2 candidate.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.1-owner-archive-approval.json",
         "sha256": "214c7d8382e386b063d3d7662f59d01b17de412f773dc69219c3ce283a3b8fa8",
         "sourceDigest": "cbfae34aea2f2532c0917f45aeb25dcfe14ad63573dc5a2700ed6e7b79f92590"
-      }
+      },
+      "evidence": "docs/evidence/3.1.2-owner-archive-approval.json",
+      "sha256": "39ef8f6ff434e0dc5bbbf77ecbdd76126d68591be2f3e01892608fa00aa77012",
+      "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
     },
     "read_performance": {
       "status": "pending",

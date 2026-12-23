@@ -1,0 +1,77 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "testedMergeCommit": "02d0d61a605fbfa1b4c5ab5ce270d3330094c590",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976959",
+  "platform": "Android",
+  "apiLevel": 35,
+  "environment": "x86_64 emulator",
+  "flutterVersion": "3.47.9",
+  "jobs": [
+    {
+      "name": "Android API 35 reboot (instance 1)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976959/job/158568994632",
+      "conclusion": "success",
+      "steps": [
+        "Resolve and prepare Android virtual target",
+        "Prepare the SDK and build debug APKs",
+        "Verify seed, offline restore and reboot rejection"
+      ]
+    },
+    {
+      "name": "Android API 35 reboot (instance 2)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976959/job/158568998305",
+      "conclusion": "success",
+      "steps": [
+        "Resolve and prepare Android virtual target",
+        "Prepare the SDK and build debug APKs",
+        "Verify seed, offline restore and reboot rejection"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "instance": "Android API 35 reboot (instance 1)",
+      "seedElapsedMicroseconds": 68971475,
+      "postRebootElapsedMicroseconds": 84933976,
+      "results": [
+        "phase=seed seed=empty",
+        "phase=seed seed=readable",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "Application data preserved across reboot",
+        "phase=changed-boot seed=readable",
+        "Installation scope matched and boot epoch changed",
+        "Post-reboot uptime exceeded seed uptime",
+        "phase=changed-boot offline engine unavailable"
+      ]
+    },
+    {
+      "instance": "Android API 35 reboot (instance 2)",
+      "seedElapsedMicroseconds": 52473950,
+      "postRebootElapsedMicroseconds": 67678110,
+      "results": [
+        "phase=seed seed=empty",
+        "phase=seed seed=readable",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "Application data preserved across reboot",
+        "phase=changed-boot seed=readable",
+        "Installation scope matched and boot epoch changed",
+        "Post-reboot uptime exceeded seed uptime",
+        "phase=changed-boot offline engine unavailable"
+      ]
+    }
+  ],
+  "retryHistory": [
+    {
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976959/job/158540418816",
+      "conclusion": "cancelled",
+      "observation": "Repeated Flutter VM Service connection refusals before cancellation.",
+      "retryJob": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976959/job/158568994632",
+      "retryConclusion": "success"
+    }
+  ],
+  "limitations": "Both API 35 emulator instances passed same-boot offline restoration and changed-boot rejection. Physical-device lifecycle, Android backup and storage-access recovery, and Linux changed-boot qualification require separate evidence. The historical intermittent empty record in issue #108 remains unexplained."
+}
