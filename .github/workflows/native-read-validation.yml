@@ -13,9 +13,11 @@ on:
   workflow_call:
 permissions:
   contents: read
+# Only a newer push to the same PR cancels a run. Manual and reusable calls
+# are isolated by run ID, so they cannot cancel each other.
 concurrency:
-  group: native-read-${{ github.ref }}
-  cancel-in-progress: true
+  group: native-read-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   host:
     strategy:
@@ -32,6 +34,7 @@ jobs:
         with:
           flutter-version: '3.47.9'
           channel: stable
+          cache: true
       - run: dart pub get --example
       - run: dart test test/native_clock_resources_test.dart test/native_sources_test.dart test/ntp_ownership_test.dart test/native_gc_summary_test.dart
       - run: python3 .github/scripts/native_read_ci.py host
@@ -54,6 +57,7 @@ jobs:
         with:
           flutter-version: '3.47.9'
           channel: stable
+          cache: true
       - run: flutter pub get
       - run: flutter config --jdk-dir "$JAVA_HOME"
       - run: dart run tool/configure_android.dart current
@@ -91,6 +95,7 @@ jobs:
         with:
           flutter-version: '3.47.9'
           channel: stable
+          cache: true
       - run: dart pub get --example
       - name: Execute on iPhone simulator (debug, not physical performance)
         shell: bash

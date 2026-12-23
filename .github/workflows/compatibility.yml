@@ -25,7 +25,22 @@ jobs:
   native-read-validation:
     if: inputs.native_read == true
     uses: ./.github/workflows/native-read-validation.yml
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: dart pub get --example
+      - run: dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test
+      - run: flutter analyze --no-pub
   core:
+    needs: gate
+    timeout-minutes: 45
     continue-on-error: ${{ !inputs.strict }}
     strategy:
       fail-fast: false
@@ -48,6 +63,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
           channel: stable
+          cache: true
       - name: Resolve independently and record toolchain
         shell: bash
         run: |
@@ -55,7 +71,6 @@ jobs:
           flutter --version --machine > toolchain.json
           # Resolve both Dart packages without preparing native example hosts.
           dart pub get --example
-      - run: dart format --output=none --set-exit-if-changed lib test test_flutter example/integration_test tool example/lib example/test
       - run: dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json
       - run: flutter analyze --no-pub
       - run: flutter test test test_flutter --no-pub --coverage
@@ -85,6 +100,7 @@ jobs:
             example/pubspec.lock
             coverage/lcov.info
   android:
+    needs: gate
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     env:
@@ -107,6 +123,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
           channel: stable
+          cache: true
       - run: flutter pub get
       - name: Select JDK 17 for Flutter
         run: flutter config --jdk-dir "$JAVA_HOME"
@@ -191,6 +208,8 @@ jobs:
             example/build/app/outputs/flutter-apk/*.apk
             example/build/app/outputs/bundle/release/*.aab
   ios:
+    needs: gate
+    timeout-minutes: 45
     runs-on: macos-latest
     strategy:
       fail-fast: false
@@ -202,6 +221,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
           channel: stable
+          cache: true
       - name: Resolve dependencies and record toolchain
         run: |
           flutter --version --machine > toolchain.json
@@ -231,6 +251,8 @@ jobs:
             source-fingerprint.json
             example/pubspec.lock
   web:
+    needs: gate
+    timeout-minutes: 45
     continue-on-error: ${{ !inputs.strict }}
     runs-on: ubuntu-24.04
     strategy:
@@ -243,6 +265,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
           channel: stable
+          cache: true
       - run: flutter pub get
       - run: flutter --version --machine > toolchain.json
       - run: dart --packages=.dart_tool/package_config.json tool/source_digest.dart > source-fingerprint.json
@@ -266,6 +289,8 @@ jobs:
             source-fingerprint.json
             pubspec.lock
   desktop:
+    needs: gate
+    timeout-minutes: 45
     continue-on-error: ${{ !inputs.strict }}
     strategy:
       fail-fast: false
@@ -291,6 +316,7 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
           channel: stable
+          cache: true
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
       - run: flutter pub get
