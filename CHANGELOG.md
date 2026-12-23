@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.2
 
 - Reject blank source IDs and empty clock domains when persistence is enabled, preventing invalid anchors from being saved. Valid source IDs and existing version-2 anchors remain unchanged (#98).
 - Document Linux clock continuity limitations and recovery procedures for VM pauses, live migration, snapshot restoration and container checkpoint/restore (#88).
