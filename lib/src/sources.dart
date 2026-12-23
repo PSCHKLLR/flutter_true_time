@@ -24,6 +24,8 @@ class TimeSample {
 }
 
 abstract interface class TimeSource {
+  /// Stable, unique ID containing at least one non-whitespace character.
+  /// Readings and persisted anchors preserve the exact string.
   String get id;
 
   /// Canonical endpoint identity. Aliases must not inflate quorum.

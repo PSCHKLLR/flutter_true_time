@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Document Linux clock limits and recovery after VM pauses, live migration, snapshot restore and container checkpoint/restore (#88).
+- Reject blank source IDs and, when persistence is enabled, empty clock domains before synchronization. Valid IDs and existing version-2 anchors are unchanged (#98).
+
 ## 3.1.1
 
 - Preserve the current anchor if refresh sampling fails and suppress success events and writes after continuity loss (#94).

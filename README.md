@@ -96,7 +96,7 @@ This table describes the implemented clocks and default restart policy. Physical
 | Platform | Clock | Offline restore after app restart |
 | --- | --- | --- |
 | Android API 24+ | CLOCK_BOOTTIME | Only with matching boot count, no-backup installation marker, clock domain, and trust policy |
-| Linux | CLOCK_BOOTTIME | Only with a matching kernel boot UUID and application scope |
+| Linux | CLOCK_BOOTTIME | Requires a matching visible boot UUID and application namespace. See [VM and container limits](#linux-vms-and-containers). |
 | iOS/macOS | mach_continuous_time | Fresh online sync required by the default provider |
 | Windows | QueryPerformanceCounter | Fresh online sync required by the default provider |
 | Web | Session-only portable clock | Fresh online sync after page/browser restart |
@@ -131,6 +131,22 @@ Storage keeps one active write and at most one pending complete record per share
 For several engines sharing one backend object in one isolate, opt into `MonotonicAnchorStore.wrap(backend)` and pass that shared guard as `store` to every engine. It reads before each actual save while holding the writer slot and rejects a smaller monotonic point only when boot/installation, clock domain, and policy match. Rejection throws `storageStaleWrite`; engines emit a sanitized `storageFailed` detail with that code and retain live time. Equal points replace the whole record. Different or missing epochs and different policies remain incomparable and require exclusive namespace ownership. Read/decode failures preserve storage. This adds one storage read per actual save and provides no cross-isolate/process protection. Do not access the raw backend concurrently; use separate namespaces when ownership cannot be coordinated.
 
 For explicit recovery, obtain the cached `SecureAnchorStore.open(persistence)` and call `recoverCorruptRecord()`. It reports an `AnchorRecoveryOutcome` and attempts deletion only for identifiable corrupt version-2 fields. It preserves unsupported schemas, unrecognized/malformed JSON, valid records, and ambiguous native failures. There is at most one deletion attempt per cached namespace/store in an isolate, including a failed deletion. Reads, writes, and recovery share backend ownership through actual completion, so a fresh queued write survives recovery and caller timeouts do not release the slot. Never access that namespace through another backend/isolate/process concurrently. Android broad reset-on-error and automatic algorithm migration are disabled; migration failures require host-managed investigation rather than a namespace reset. See the [platform audit and recovery outcomes](docs/SECURE_STORE_RECOVERY.md). Fresh network time remains usable even when persistence cannot recover.
+
+### Linux VMs and containers
+
+`CLOCK_BOOTTIME` includes ordinary Linux suspend on bare metal and suspend
+observed by a Linux guest. A hypervisor pause or live migration can affect
+elapsed time differently depending on the host and guest clocks. After a VM
+snapshot restore or container checkpoint/restore, even a matching boot UUID
+cannot prove that the clock counted the full interval. These operations are
+unqualified. The drift budget cannot cover arbitrary clock jumps or stalls.
+
+If continuity is uncertain, stop using the old time. On a `TrueTimeEngine`,
+call `invalidateContinuity()` before `forceResync()`. With the
+Flutter facade, await `TrueTime.dispose()` and initialize without the old
+store or with a fresh namespace. Wait for a successful network sync before
+using UTC again. Keep time unavailable while offline. See the
+[Linux recovery guidance](docs/SPECIFICATION.md#linux-virtualization-and-clock-continuity).
 
 ## Browser setup
 
