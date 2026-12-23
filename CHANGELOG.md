@@ -2,7 +2,7 @@
 
 ## 3.1.2
 
-- Reject blank source IDs and empty clock domains when persistence is enabled, preventing invalid anchors from being saved. Valid source IDs and existing version-2 anchors remain unchanged (#98).
+- Reject blank source IDs for all configurations and empty clock domains when persistence is enabled. Valid source IDs and existing version-2 anchors remain unchanged (#98).
 - Document Linux clock continuity limitations and recovery procedures for VM pauses, live migration, snapshot restoration and container checkpoint/restore (#88).
 - Reject case-conflicting release candidate paths and verify staged file inventories and hashes before consumer testing (#100).
 - Cancel superseded release candidate qualification runs for the same pull request while preserving independent runs (#102).
