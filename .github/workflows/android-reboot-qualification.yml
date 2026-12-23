@@ -14,6 +14,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# A new push cancels the older run for the same PR. Manual runs stay separate.
+concurrency:
+  group: android-reboot-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   restart-android:
     name: Android API 35 reboot (instance ${{ matrix.instance }})
@@ -36,6 +40,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: '3.47.9'
+          cache: true
       - name: Resolve and prepare Android virtual target
         run: |
           flutter pub get
