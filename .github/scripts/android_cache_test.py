@@ -39,8 +39,14 @@ class CacheTests(unittest.TestCase):
         output.parent.mkdir(parents=True)
         output.write_text('untrusted output')
         self.assertEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
-        (self.root / 'example/pubspec.lock').write_text('changed dependencies')
-        self.assertNotEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
+        for name in ('pubspec.lock', 'example/pubspec.lock'):
+            with self.subTest(lock=name):
+                path = self.root / name
+                original = path.read_bytes()
+                path.write_text('changed dependencies')
+                self.assertNotEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
+                path.write_bytes(original)
+                self.assertEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
 
     def test_only_successful_main_pushes_can_save(self):
         self.assertTrue(can_save('push', 'refs/heads/main', True))

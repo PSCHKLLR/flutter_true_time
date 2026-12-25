@@ -158,8 +158,11 @@ The demo accepts TRUE_TIME_HTTPS_A, TRUE_TIME_HTTPS_B, TRUE_TIME_PROVIDER_A, and
 
 The minimum declared SDK is Flutter 3.41.0 / Dart 3.11.0. The qualification lanes pin Flutter 3.41.0 and 3.47.9. See the [compatibility matrix](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/COMPATIBILITY.md) and [validation record](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/VALIDATION.md) for platform evidence.
 
+The repository and example lockfiles use Flutter 3.47.9 / Dart 3.13.7. On that SDK, verify both snapshots before ordinary dependency resolution. Other supported SDKs can resolve independently with `dart pub get --example` in a disposable checkout. Pub consumers resolve their own dependencies.
+
 ```sh
-flutter pub get
+dart pub get --example --enforce-lockfile
+git diff --exit-code -- pubspec.lock example/pubspec.lock
 flutter analyze
 flutter test test test_flutter --coverage
 dart test test
