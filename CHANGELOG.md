@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Count synchronous work in custom `TimeSource.query` implementations toward `sourceTimeout` and exclude late samples even when microtasks delay the timer (#126).
 - Document Linux clock limits and recovery after VM pauses, live migration, snapshot restore and container checkpoint/restore (#88).
 - Reject blank source IDs and, when persistence is enabled, empty clock domains before synchronization. Valid IDs and existing version-2 anchors are unchanged (#98).
 

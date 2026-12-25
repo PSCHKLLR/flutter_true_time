@@ -8,6 +8,7 @@ import 'diagnostics.dart';
 import 'models.dart';
 import 'persistence.dart';
 import 'portable_timer.dart';
+import 'source_timeout.dart';
 import 'sources.dart';
 import 'provider_group.dart';
 
@@ -820,9 +821,15 @@ class TrueTimeEngine {
     final detach = cycle.signal.onCancel(
       () => signal.cancel(cycle.signal.reason),
     );
-    final actual = Future<TimeSample>.sync(() {
+    void checkCycle() {
       checkDeadline();
-      signal.throwIfCancelled();
+      cycle.signal.throwIfCancelled();
+    }
+
+    final budget = Stopwatch();
+    final actual = Future<TimeSample>.sync(() {
+      checkCycle();
+      budget.start();
       return source.query(clock, config.sourceTimeout, cancellation: signal);
     });
     void settled() {
@@ -836,22 +843,13 @@ class TrueTimeEngine {
         onError: (Object _, StackTrace _) => settled(),
       ),
     );
-    try {
-      return await signal
-          .race(actual)
-          .portableTimeout(
-            config.sourceTimeout,
-            onTimeout: () {
-              signal.cancel('sourceTimeout');
-              throw const TrueTimeException(
-                'sourceTimeout',
-                'Source query timed out',
-              );
-            },
-          );
-    } finally {
-      /* The REAL operation retains its permit until it settles. */
-    }
+    return awaitSource(
+      actual,
+      timeout: config.sourceTimeout,
+      elapsed: () => budget.elapsed,
+      signal: signal,
+      checkCycle: checkCycle,
+    );
   }
 
   Future<SyncOutcome> _runSync(_Cycle cycle) async {
