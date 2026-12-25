@@ -107,6 +107,12 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
           channel: stable
+      - name: Verify the committed release SDK lockfiles before resolution
+        if: matrix.lane == 'current'
+        run: |
+          git ls-files --error-unmatch pubspec.lock example/pubspec.lock
+          dart pub get --example --enforce-lockfile
+          git diff --exit-code -- pubspec.lock example/pubspec.lock
       - run: flutter pub get
       - name: Select JDK 17 for Flutter
         run: flutter config --jdk-dir "$JAVA_HOME"

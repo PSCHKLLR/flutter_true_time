@@ -55,6 +55,19 @@ void main() {
     put('docs/release_gates.json', jsonEncode(manifest));
   }
 
+  const exampleLock = 'example/pubspec.lock';
+  const lock =
+      'packages:\n'
+      '  flutter_true_time:\n'
+      '    dependency: "direct main"\n'
+      '    description:\n'
+      '      path: ".."\n'
+      '      relative: true\n'
+      '    source: path\n'
+      '    version: "2.0.5"\n'
+      '  unrelated:\n'
+      '    version: "2.0.5"\n';
+
   setUp(() {
     sandbox = Directory.systemTemp.createTempSync('true_time_command_');
     root = Directory('${sandbox.path}/repo')..createSync();
@@ -63,6 +76,7 @@ void main() {
     git(['init', '--initial-branch=main', '-q']);
     git(['config', 'user.name', 'Release test']);
     git(['config', 'user.email', 'release@example.invalid']);
+    put(exampleLock, lock);
     put('.gitattributes', '* text eol=lf\n');
     put('pubspec.yaml', 'name: flutter_true_time\nversion: 2.0.5\n');
     put(
@@ -120,6 +134,7 @@ void main() {
     }.entries) {
       final plan = planRelease(root, entry.key, notes: 'Add automation.');
       expect(plan.version, entry.value);
+      expect(plan.files[exampleLock], lock.replaceFirst('2.0.5', entry.value));
       expect(plan.files['pubspec.yaml'], contains('version: ${entry.value}\n'));
       expect(
         plan.files['example/pubspec.yaml'],
@@ -137,6 +152,22 @@ void main() {
     }
     expect(git(['status', '--porcelain']), isEmpty);
     expect(git(['tag', '--list']), isEmpty);
+  });
+
+  test('release planning rejects stale or ambiguous example path locks', () {
+    for (final broken in [
+      lock.replaceFirst('2.0.5', '0.1.0-dev.1'),
+      lock.replaceFirst('path: ".."', 'path: "elsewhere"'),
+      lock.replaceFirst('source: path', 'source: hosted'),
+      lock.replaceFirst('flutter_true_time:', 'other:'),
+      lock + lock,
+    ]) {
+      put(exampleLock, broken);
+      for (final mode in ['current', 'patch']) {
+        expect(() => planRelease(root, mode), throwsStateError);
+      }
+      expect(read(exampleLock), broken);
+    }
   });
 
   test('requires notes, rejects duplicate sections and version mismatch', () {
@@ -159,6 +190,7 @@ void main() {
   test('write invalidates qualification and leaves Git refs untouched', () {
     final head = git(['rev-parse', 'HEAD']);
     executeFixture(root, planRelease(root, 'patch'));
+    expect(read(exampleLock), lock.replaceFirst('2.0.5', '2.0.6'));
     final manifest = jsonDecode(read('docs/release_gates.json')) as Map;
     expect(manifest['version'], '2.0.6');
     expect(
@@ -226,6 +258,7 @@ void main() {
         'docs/evidence/approved.json',
         'pubspec.yaml',
         'example/pubspec.yaml',
+        exampleLock,
         'CHANGELOG.md',
         'docs/release_gates.json',
       ]);
@@ -276,6 +309,7 @@ void main() {
       throwsFormatException,
     );
     expect(read('pubspec.yaml'), contains('version: 2.0.5\n'));
+    expect(read(exampleLock), lock);
     expect(read('CHANGELOG.md'), before);
     expect(read('docs/release_gates.json'), 'invalid JSON');
     expect(git(['status', '--porcelain']), isEmpty);
@@ -440,11 +474,16 @@ void main() {
     for (final path in [
       'pubspec.yaml',
       'example/pubspec.yaml',
+      exampleLock,
       'CHANGELOG.md',
     ]) {
       put(path, read(path).replaceAll('\n', '\r\n'));
     }
     expect(planRelease(root, 'current').version, '2.0.5');
+    expect(
+      planRelease(root, 'patch').files[exampleLock],
+      lock.replaceFirst('2.0.5', '2.0.6').replaceAll('\n', '\r\n'),
+    );
     expect(
       planRelease(root, 'patch').files['CHANGELOG.md'],
       contains('## 2.0.6\n\n- Fix a bug.'),
