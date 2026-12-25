@@ -71,6 +71,8 @@ Defaults remain: 30-minute foreground refresh, 3-second source timeout, 5-second
 
 `TrueTimeConfig.maximumUncertainty` is the portable arithmetic limit (9007199254740991 microseconds). Values or projected bounds beyond it fail explicitly with `uncertain`; representable bounds above your configured policy remain stale estimates. A `schedulingFailed` event means automatic refresh/retry or diagnostic registration failed. The completed network result and anchor are retained; a later sync retries refresh registration and resume retries diagnostic registration.
 
+Each source gets its own `sourceTimeout` once a concurrency slot is available. This includes synchronous work in `TimeSource.query`. A sample received at or after the cutoff cannot vote, even if microtasks delay the timer. Other sources can still form a quorum.
+
 Up to 1,024 sources (`TrueTimeEngine.maximumSources`) are supported; larger lists fail at construction. The sync deadline stops collection, including immediate-source chains. Previously accepted evidence may finish bounded consensus and queue persistence afterward; synchronous custom callbacks cannot be preempted. See the [deadline contract](docs/SPECIFICATION.md#state-and-synchronization) and [scaling measurements](docs/CONSENSUS_PERFORMANCE.md).
 
 ## Keep time fresh

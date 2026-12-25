@@ -1,22 +1,56 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter_true_time/core.dart';
+import 'package:flutter_true_time/src/source_timeout.dart';
 import 'package:test/test.dart';
 import 'helpers.dart';
 
 // Deliberately performs synchronous work so the deadline Timer cannot run.
 class BudgetBurningSource extends FakeSource {
-  BudgetBurningSource() : super('slow', 'slow');
+  BudgetBurningSource({this.microtasks = false, this.pending})
+    : super('slow', 'slow');
+  final bool microtasks;
+  final Completer<TimeSample>? pending;
+  final cancelled = Completer<String>();
+
   @override
   Future<TimeSample> query(
     MonotonicClock clock,
     Duration timeout, {
     CancellationSignal? cancellation,
   }) {
+    cancellation!.onCancel(() => cancelled.complete(cancellation.reason));
     final watch = Stopwatch()..start();
+    if (microtasks) {
+      return _starveTimers(watch, clock, timeout, cancellation);
+    }
     while (watch.elapsed < const Duration(milliseconds: 150)) {}
-    return super.query(clock, timeout, cancellation: cancellation);
+    return pending?.future ??
+        super.query(clock, timeout, cancellation: cancellation);
   }
+
+  Future<TimeSample> _starveTimers(
+    Stopwatch watch,
+    MonotonicClock clock,
+    Duration timeout,
+    CancellationSignal signal,
+  ) async {
+    while (watch.elapsed < const Duration(milliseconds: 100)) {
+      await Future<void>.value();
+    }
+    return super.query(clock, timeout, cancellation: signal);
+  }
+}
+
+class _ThrowingSource extends FakeSource {
+  _ThrowingSource() : super('throws', 'throws');
+
+  @override
+  Future<TimeSample> query(
+    MonotonicClock clock,
+    Duration timeout, {
+    CancellationSignal? cancellation,
+  }) => throw StateError('synchronous failure');
 }
 
 void main() {
@@ -80,6 +114,133 @@ void main() {
     expect(engine.read().sourceCount, TrueTimeEngine.maximumSources);
   });
 
+  test(
+    'source timer gets the remainder and equality at receipt expires',
+    () async {
+      const timeout = Duration(seconds: 3);
+      var elapsed = const Duration(seconds: 1);
+      final signal = CancellationSignal();
+      final pending = Completer<int>();
+      late Duration delay;
+      final work = runZoned(
+        () => awaitSource(
+          pending.future,
+          timeout: timeout,
+          elapsed: () => elapsed,
+          signal: signal,
+          checkCycle: () {},
+        ),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            delay = duration;
+            return parent.createTimer(zone, duration, callback);
+          },
+        ),
+      );
+      expect(delay, const Duration(seconds: 2));
+      elapsed = timeout;
+      pending.complete(1);
+      await expectLater(
+        work,
+        throwsA(
+          isA<TrueTimeException>().having(
+            (e) => e.code,
+            'code',
+            'sourceTimeout',
+          ),
+        ),
+      );
+      expect(signal.reason, 'sourceTimeout');
+    },
+  );
+
+  const shortSource = TrueTimeConfig(
+    maxConcurrentSources: 1,
+    sourceTimeout: Duration(milliseconds: 30),
+    syncDeadline: Duration(seconds: 2),
+  );
+  test(
+    'synchronous throw releases the only permit for a timely pair',
+    () async {
+      final engine = TrueTimeEngine(
+        clock: FakeClock(),
+        sources: [
+          _ThrowingSource(),
+          FakeSource('a', 'a'),
+          FakeSource('b', 'b'),
+        ],
+        config: shortSource,
+        autoRefresh: false,
+      );
+      addTearDown(engine.dispose);
+      final result = await engine.sync();
+      expect(result.failures['throws'], contains('synchronous failure'));
+      expect(engine.read().sourceIds, ['a', 'b']);
+    },
+  );
+
+  for (final microtasks in [false, true]) {
+    for (final alternate in [false, true]) {
+      test(
+        'source cutoff with microtasks=$microtasks, alternate=$alternate',
+        () async {
+          final slow = BudgetBurningSource(microtasks: microtasks);
+          final engine = TrueTimeEngine(
+            clock: FakeClock(),
+            sources: [
+              FakeSource('a', 'a'),
+              slow,
+              if (alternate) FakeSource('b', 'b'),
+            ],
+            config: shortSource,
+            autoRefresh: false,
+          );
+          addTearDown(engine.dispose);
+          final result = await engine.sync();
+          expect(result.failures.keys, ['slow']);
+          expect(
+            result.failures['slow'],
+            contains('TrueTimeException(sourceTimeout)'),
+          );
+          expect(await slow.cancelled.future, 'sourceTimeout');
+          expect(result.success, alternate);
+          if (alternate) {
+            expect(engine.read().sourceIds, ['a', 'b']);
+          } else {
+            expect(result.error?.code, 'noConsensus');
+            expect(engine.estimate(), isNull);
+          }
+        },
+      );
+    }
+  }
+
+  test(
+    'overrun owns its permit until late error, then waiters get a full budget',
+    () async {
+      final errors = await captureAsyncErrors(() async {
+        final pending = Completer<TimeSample>();
+        final slow = BudgetBurningSource(pending: pending);
+        final a = FakeSource('a', 'a');
+        final engine = TrueTimeEngine(
+          clock: FakeClock(),
+          sources: [slow, a, FakeSource('b', 'b')],
+          config: shortSource,
+          autoRefresh: false,
+        );
+        addTearDown(engine.dispose);
+        final work = engine.sync();
+        expect(await slow.cancelled.future, 'sourceTimeout');
+        await Future<void>.delayed(shortSource.sourceTimeout * 2);
+        expect(a.calls, 0);
+        pending.completeError(StateError('late'));
+        expect((await work).success, isTrue);
+        expect(engine.read().sourceIds, ['a', 'b']);
+      });
+      expect(errors, isEmpty);
+    },
+  );
+
   for (final retainQuorum in [false, true]) {
     test(
       'elapsed budget rejects late immediate samples; retain quorum=$retainQuorum',
@@ -105,7 +266,10 @@ void main() {
         addTearDown(engine.dispose);
         final outcome = await engine.sync();
         expect(outcome.success, retainQuorum);
-        expect(sources.whereType<BudgetBurningSource>().single.calls, 1);
+        final slow = sources.whereType<BudgetBurningSource>().single;
+        expect(slow.calls, 1);
+        expect(await slow.cancelled.future, 'deadline');
+        expect(outcome.failures['slow'], contains('deadline'));
         expect(pending.every((source) => source.calls == 0), isTrue);
         if (retainQuorum) {
           expect(engine.read().sourceIds, ['a', 'b']);
