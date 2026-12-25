@@ -97,6 +97,18 @@ class CacheTests(unittest.TestCase):
         for relative in CACHE_PATHS:
             self.assertFalse((self.home / '.gradle' / relative).exists())
 
+    def test_release_locks_are_checked_before_resolution(self):
+        workflow = (Path(__file__).parents[1] / 'workflows/compatibility.yml').read_text()
+        android = workflow.split('  android:\n', 1)[1].split('  ios:\n', 1)[0]
+        before_get = android.split('- run: flutter pub get', 1)[0]
+        self.assertIn("flutter: '3.47.9', lane: current", before_get)
+        self.assertIn("if: matrix.lane == 'current'", before_get)
+        self.assertIn('dart pub get --example --enforce-lockfile', before_get)
+        self.assertIn('git diff --exit-code -- pubspec.lock example/pubspec.lock', before_get)
+        core = workflow.split('  core:\n', 1)[1].split('  android:\n', 1)[0]
+        self.assertLess(core.index('rm -f pubspec.lock example/pubspec.lock'),
+                        core.index('dart pub get --example'))
+
     def test_workflow_cache_policy_cannot_expand_paths_or_skip_builds(self):
         workflow = (Path(__file__).parents[1] / 'workflows/compatibility.yml').read_text()
         android = workflow.split('  android:\n', 1)[1].split('  ios:\n', 1)[0]

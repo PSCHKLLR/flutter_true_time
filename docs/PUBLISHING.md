@@ -90,18 +90,23 @@ git merge --no-ff origin/trunk
 # Alternative for a selective release (replace the example SHA)
 # git cherry-pick -x abc1234
 
+# On Flutter 3.47.9 / Dart 3.13.7, before ordinary dependency resolution
+dart pub get --example --enforce-lockfile
+git diff --exit-code -- pubspec.lock example/pubspec.lock
+
 # Preview the next patch using committed Unreleased changelog notes.
 dart run tool/release.dart patch
 
 # Or supply a release note directly; this still only previews.
 dart run tool/release.dart patch --notes "Describe the fix"
 
-# Prepare four files locally, without a commit or tag.
+# Prepare five files locally, without a commit or tag.
 dart run tool/release.dart patch --write
+dart pub get --example --enforce-lockfile
 
 # Review the diff, then commit and push only the release files.
 git diff
-git add pubspec.yaml example/pubspec.yaml CHANGELOG.md docs/release_gates.json
+git add pubspec.yaml example/pubspec.yaml example/pubspec.lock CHANGELOG.md docs/release_gates.json
 git commit -m "chore: prepare release"
 git push -u origin codex/release-next
 
@@ -115,7 +120,7 @@ dart run tool/release.dart current --publish
 
 After the release PR merges, sync `main` back into `trunk` through a PR so future work starts with the released version and changelog. Preserve any unreleased work on `trunk`.
 
-`minor` and `major` also reset the lower version components. Automatic bumps require a stable starting version; manually prepared prereleases can use `current --publish`. Bumps update both pubspec files, promote Unreleased notes (or insert supplied notes), and regenerate the qualification manifest without manufacturing passed evidence. `--write` requires a clean checkout and leaves those four files for review. The default preview changes no files or refs.
+`minor` and `major` also reset the lower version components. Automatic bumps require a stable starting version; manually prepared prereleases can use `current --publish`. Release planning checks that the example lock points to `..` at the package version. Bumps update both pubspec files and that path version, promote Unreleased notes (or insert supplied notes), and regenerate the qualification manifest without manufacturing passed evidence. `--write` requires a clean checkout and leaves those five files for review. The default preview changes no files or refs.
 
 `current --publish` is explicit publication authorization. It requires clean main matching `origin/main`, the default pub.dev target, and an unused tag. For a normal release, the shared `checkPublication` preflight validates each required gate and its evidence. It checks both candidate-approval digests against a fresh Pub file selection made with Dart 3.13.7 (Flutter 3.47.9). Pending, blocked, missing, malformed, stale, or incompatible evidence stops a normal release before any tag or push. The [historical 2.0.7 exception](#owner-exception-for-207) applies to recorded qualification only. The command then pushes main (normally a no-op), creates the annotated tag, and pushes it. A rejected main push never creates a tag. A rejected tag push retains the local tag for investigation; never force-push or replace tags.
 
@@ -158,6 +163,12 @@ Required-check configuration pins the compatibility job names. If a workflow cha
 Superseded standalone PR matrices are cancelled by PR number. Main pushes, manual runs, and reusable strict runs use separate run-ID groups and are not cancelled by newer validation. The compatibility concurrency group is separate from the publishing workflow's group, so a strict child cannot cancel its caller. Publication requires metadata, dry-run, the complete strict matrix, and qualification under the exception policies above; cancelled or skipped jobs are not passed evidence. Fork PRs retain the normal read-only `pull_request` policy.
 
 If publication succeeds but consumer verification or GitHub Release creation fails, rerun failed jobs after fixing the cause. Do not rerun a successful upload or move an existing release tag. A registry upload is not rolled back by a later failed job.
+
+### Release SDK lockfiles
+
+The Android `current` lane verifies both tracked locks on a clean checkout before `flutter pub get`. The independent core matrix still removes the locks on each SDK. Repeat the enforcement command with `--offline` after populating the cache. If a lock is stale, regenerate both with `dart pub get --example` on the release SDK in a separate change. Check the local path version and review version, origin, SHA-256 and notice changes against [the license inventory](DEPENDENCY_LICENSES.json) and [provenance](PROVENANCE.json). Keep unrelated upgrades separate.
+
+When changing the release SDK, explicitly update the documented baseline and CI pin with both snapshots. Revert the gate and paired snapshots together if necessary. Changes to either lock invalidate the corresponding Android cache key. The Pub archive excludes the locks.
 
 ### Android dependency rate limits
 
