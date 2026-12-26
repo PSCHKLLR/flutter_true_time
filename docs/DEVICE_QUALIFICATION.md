@@ -6,7 +6,9 @@ Record simulator, emulator, and VM results with the OS and build versions, comma
 
 ## Native persistence harness
 
-Issue #89 remains open for Android backup/restore and storage-access recovery, Linux changed-boot evidence, and representative physical Android variance. On 2026-12-11 the implementation host had no connected Android device and no usable Linux VM/WSL distribution; the owner confirmed no additional devices were available. A local Android emulator profile does not satisfy the missing Linux or physical-device checks. The historical API 35 same-boot/reboot runs from PR #80 and Linux same-boot/unavailable-keyring evidence remain historical results. No additional qualification pass or gate promotion is claimed here.
+Issue #89 remains open for Linux changed-boot evidence, native keyring denial/recovery and evidence review against the frozen candidate. The historical API 35 same-boot/reboot runs from PR #80 and Linux same-boot/unavailable-keyring evidence remain historical results.
+
+On 26 December 2026, a physical Galaxy A16 5G (Android 17 / API 37) passed an app-only local backup/restore into a fresh installation and rejected the unreadable old anchor offline. A separate namespace passed actual reversible storage access denial and subsequent offline recovery, with all four original file byte hashes unchanged. See the [physical Android persistence evidence](evidence/3.1.2-android-physical-persistence-2026-12-26.json). The tested build used v3.1.2 source with disposable example configuration and locally resolved lockfiles; it is supplementary device evidence, not qualification of an exact frozen release candidate. Representative Linux and other unexecuted device coverage remains distinct. No release gate is promoted.
 
 From `example/`, choose a fresh run ID (8–64 ASCII letters, digits, underscores, or hyphens). Use the same ID, installed application, and device for successive phases:
 
