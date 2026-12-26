@@ -71,11 +71,15 @@ Defaults remain: 30-minute foreground refresh, 3-second source timeout, 5-second
 
 `TrueTimeConfig.maximumUncertainty` is the portable arithmetic limit (9007199254740991 microseconds). Values or projected bounds beyond it fail explicitly with `uncertain`; representable bounds above your configured policy remain stale estimates. A `schedulingFailed` event means automatic refresh/retry or diagnostic registration failed. The completed network result and anchor are retained; a later sync retries refresh registration and resume retries diagnostic registration.
 
+Each source gets its own `sourceTimeout` once a concurrency slot is available. This includes synchronous work in `TimeSource.query`. A sample received at or after the cutoff cannot vote, even if microtasks delay the timer. Other sources can still form a quorum.
+
 Up to 1,024 sources (`TrueTimeEngine.maximumSources`) are supported; larger lists fail at construction. The sync deadline stops collection, including immediate-source chains. Previously accepted evidence may finish bounded consensus and queue persistence afterward; synchronous custom callbacks cannot be preempted. See the [deadline contract](docs/SPECIFICATION.md#state-and-synchronization) and [scaling measurements](docs/CONSENSUS_PERFORMANCE.md).
 
 ## Keep time fresh
 
 Automatic refresh runs in the foreground, normally 30 minutes after a successful sync. On resume the Flutter facade resamples availability and starts or joins a fresh synchronization cycle. Recheck time when the app resumes or before a time-sensitive action. Use `forceResync()` for an explicit retry, such as a user tapping Synchronize or connectivity returning while the app is open. Calls coalesce within an engine. Inspect the outcome and sample again before proceeding.
+
+If a refresh would replace a ready reading with a stale one, `sync()` or `forceResync()` returns a failed outcome with error code `staleRefresh`. The engine keeps the ready anchor and its saved record. Automatic refresh retries with backoff. Without a ready anchor, a successful sync can still provide a labeled stale estimate.
 
 - **Ready** means the sampled reading meets your age and uncertainty limits. Take a new reading at the point of use.
 - **Stale** means `estimate()` can still project UTC but the anchor exceeds one of those limits. The defaults are 24 hours of age and 5 seconds of uncertainty. Label the estimate and show its uncertainty if your app can display it. Use `now()` for actions that require a ready reading.
@@ -158,8 +162,13 @@ The demo accepts TRUE_TIME_HTTPS_A, TRUE_TIME_HTTPS_B, TRUE_TIME_PROVIDER_A, and
 
 The minimum declared SDK is Flutter 3.41.0 / Dart 3.11.0. The qualification lanes pin Flutter 3.41.0 and 3.47.9. See the [compatibility matrix](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/COMPATIBILITY.md) and [validation record](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/VALIDATION.md) for platform evidence.
 
+Use the version in `pubspec.yaml` to identify the Flutter package. The Android library leaves its Gradle project version unset. The example app gets its version name and code from Flutter.
+
+The repository and example lockfiles use Flutter 3.47.9 / Dart 3.13.7. On that SDK, verify both snapshots before ordinary dependency resolution. Other supported SDKs can resolve independently with `dart pub get --example` in a disposable checkout. Pub consumers resolve their own dependencies.
+
 ```sh
-flutter pub get
+dart pub get --example --enforce-lockfile
+git diff --exit-code -- pubspec.lock example/pubspec.lock
 flutter analyze
 flutter test test test_flutter --coverage
 dart test test
@@ -167,12 +176,14 @@ cd example
 flutter run -d windows
 ```
 
+The retained-quorum test controls the cycle timer so it can check which votes survive a deadline. Separate tests exercise real elapsed-time limits.
+
 The Flutter-independent engine is exported from core.dart. Inject MonotonicClock, TimeSource, BootEpochProvider, AnchorStore, TimeScheduler, and WallClockReader for deterministic tests. Custom sources must expose an immutable configurationKey and honor CancellationSignal to release resources promptly.
 
 No NTS authentication, TLS bypass, system-clock modification, untrusted wall-clock fallback, or OS-managed background worker is included. See the [threat model](SECURITY.md#threat-model) and the [specification, migration guidance, and release procedures](https://github.com/PSCHKLLR/flutter_true_time/tree/main/docs).
 
 For each [issue](docs/ISSUE_WORKFLOW.md), create a branch from updated `trunk` and merge the reviewed PR back into `trunk`.
 
-Reserve `main` for releases. Create a release branch from updated `main`, then merge `trunk` or cherry-pick selected commits from it. Preview the version bump with `dart run tool/release.dart patch` and follow the [release procedure](docs/PUBLISHING.md) to prepare and qualify the PR to `main`. Publish only from clean, updated `main` after the PR merges and publication is explicitly authorized.
+Reserve `main` for releases. Create a release branch from updated `main`, then merge `trunk` or cherry-pick selected commits from it. The release tool checks that the example locks the local package at the declared version. A bump with `--write` also updates that path entry in `example/pubspec.lock`. Preview the version bump with `dart run tool/release.dart patch` and follow the [release procedure](docs/PUBLISHING.md) to prepare and qualify the PR to `main`. Publish only from clean, updated `main` after the PR merges and publication is explicitly authorized.
 
 `dart run tool/update_release_manifest.dart` records the tracked source digest. Before tagging or uploading, the CLI and tag workflow run the `dart run tool/release_check.dart --publication` preflight. Normal releases require recorded qualification and consumer and owner approval tied to the candidate bytes selected by Dart 3.13.7. The owner authorized a [recorded-qualification exception for 2.0.7](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/PUBLISHING.md#owner-exception-for-207). Later exceptions require [candidate-bound owner approval](docs/PUBLISHING.md#candidate-bound-publication-exceptions). A bump invalidates evidence and cannot be combined with `--publish`. See the [device and browser procedures](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/DEVICE_QUALIFICATION.md).

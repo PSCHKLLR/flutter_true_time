@@ -29,6 +29,7 @@ class LateSource extends FakeSource {
     Duration timeout, {
     CancellationSignal? cancellation,
   }) async {
+    calls++;
     final detach = cancellation?.onCancel(() => cancelled = true);
     try {
       await release.future;
@@ -171,6 +172,7 @@ void main() {
   test(
     'deadline retains a quorum and ignores a late noncooperative response',
     () async {
+      const deadline = Duration(minutes: 1);
       final late = LateSource();
       final store = FakeStore();
       final e = TrueTimeEngine(
@@ -180,20 +182,49 @@ void main() {
         epochProvider: FakeEpochProvider(),
         autoRefresh: false,
         config: const TrueTimeConfig(
-          syncDeadline: Duration(milliseconds: 60),
-          sourceTimeout: Duration(seconds: 2),
+          syncDeadline: deadline,
+          sourceTimeout: Duration(minutes: 2),
         ),
       );
       addTearDown(e.dispose);
-      expect((await e.sync()).success, isTrue);
-      expect(e.read().sourceIds, ['a', 'b']);
-      expect(late.cancelled, isTrue);
+      late void Function() expire;
+      final outcome = await runZoned(
+        () async {
+          final work = e.sync();
+          // Drain both immediate workers while the third remains gated.
+          await Future<void>.delayed(Duration.zero);
+          expire();
+          return work;
+        },
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            final timer = parent.createTimer(zone, duration, callback);
+            if (duration == deadline) {
+              expire = () {
+                timer.cancel();
+                zone.run(callback);
+              };
+            }
+            return timer;
+          },
+        ),
+      ).timeout(const Duration(seconds: 15));
+      final calls = [a.calls, b.calls, late.calls];
+      final reason =
+          'code=${outcome.error?.code}, calls(a,b,late)=$calls, '
+          'failures=${outcome.failures.keys}';
+      expect(outcome.success, isTrue, reason: reason);
+      expect(calls, [1, 1, 1], reason: reason);
+      expect(outcome.failures.keys, ['late'], reason: reason);
+      expect(e.read().sourceIds, ['a', 'b'], reason: reason);
+      expect(late.cancelled, isTrue, reason: reason);
       final before = e.now();
       late.release.complete();
       await Future<void>.delayed(Duration.zero);
       expect(e.now(), before);
       expect(e.read().sourceIds, ['a', 'b']);
-      expect(store.record, isNotNull);
+      expect(store.record, isNotNull, reason: reason);
+      expect(store.record!['sources'], ['a', 'b'], reason: reason);
       await e.dispose();
       clock.session = 'restarted-process';
       a.error = b.error = StateError('offline');

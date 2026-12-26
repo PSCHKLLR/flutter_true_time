@@ -8,7 +8,7 @@ const releaseUsage =
 
 Default: preview the release without changing files or Git refs.
   --notes <text>  Add a changelog bullet (or use existing Unreleased notes).
-  --write         Update versions, changelog, and qualification manifest locally.
+  --write         Update versions, example lock, changelog and qualification manifest.
   --publish       Publish the reviewed version from clean, updated main by
                   pushing its annotated tag to origin (use current).
 
@@ -59,6 +59,34 @@ String _notes(String changelog, String heading) {
       .trim();
 }
 
+// Match Pub's generated local dependency exactly. Preserve all other bytes,
+// including unrelated packages with the same version and CRLF checkouts.
+const _exampleLock = 'example/pubspec.lock';
+
+RegExpMatch _localDependency(String lock, String version) {
+  final entries = RegExp(
+    r'^  flutter_true_time:\r?$',
+    multiLine: true,
+  ).allMatches(lock);
+  final entry = RegExp(
+    r'^  flutter_true_time:\r?\n'
+    r'    dependency: "direct main"\r?\n'
+    r'    description:\r?\n'
+    r'      path: "\.\."\r?\n'
+    r'      relative: true\r?\n'
+    r'    source: path\r?\n'
+    r'    version: "([^"\r\n]+)"$',
+    multiLine: true,
+  ).firstMatch(lock);
+  if (entries.length != 1 || entry == null || entry[1] != version) {
+    throw StateError(
+      'Expected flutter_true_time $version from .. in $_exampleLock. '
+      'Run dart pub get --example on the release SDK and review both locks.',
+    );
+  }
+  return entry;
+}
+
 ReleasePlan planRelease(Directory root, String bump, {String? notes}) {
   if (!['patch', 'minor', 'major', 'current'].contains(bump)) {
     throw ArgumentError('Expected patch, minor, major, or current');
@@ -74,10 +102,13 @@ ReleasePlan planRelease(Directory root, String bump, {String? notes}) {
       exampleVersions.single[1] != ' $previous') {
     throw StateError('Package and example versions must match before release');
   }
+  final lock = File('${root.path}/$_exampleLock').readAsStringSync();
+  final local = _localDependency(lock, previous);
   final changelog = File('${root.path}/CHANGELOG.md').readAsStringSync();
   final originals = {
     'pubspec.yaml': pubspec,
     'example/pubspec.yaml': example,
+    _exampleLock: lock,
     'CHANGELOG.md': changelog,
   };
   if (bump == 'current') {
@@ -151,6 +182,11 @@ ReleasePlan planRelease(Directory root, String bump, {String? notes}) {
   return ReleasePlan._(previous, version, {
     'pubspec.yaml': replaceVersion(pubspec),
     'example/pubspec.yaml': replaceVersion(example),
+    _exampleLock: lock.replaceRange(
+      local.start,
+      local.end,
+      local[0]!.replaceFirst('"$previous"', '"$version"'),
+    ),
     'CHANGELOG.md': updatedChangelog,
   }, originals);
 }
@@ -324,7 +360,7 @@ void main(List<String> args) {
     stdout.writeln(
       publish
           ? 'Pushed ${plan.tag}; follow the Publish package and GitHub Release workflow.'
-          : 'Prepared ${plan.version}; review and commit the four release '
+          : 'Prepared ${plan.version}; review and commit the five release '
                 'files on a release branch, push, and merge a PR to main '
                 'before current --publish.',
     );

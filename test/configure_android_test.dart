@@ -3,6 +3,17 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
+  test('only the example app supplies Android version metadata', () {
+    final library = File('android/build.gradle.kts').readAsStringSync();
+    expect(
+      library,
+      isNot(matches(RegExp(r'^\s*(?:project\.)?version\s*=', multiLine: true))),
+    );
+    final app = File('example/android/app/build.gradle.kts').readAsStringSync();
+    expect(app, contains('versionCode = flutter.versionCode'));
+    expect(app, contains('versionName = flutter.versionName'));
+  });
+
   test(
     'host lane round trips remove legacy DSL and align built-in compiler in settings',
     () async {

@@ -39,8 +39,14 @@ class CacheTests(unittest.TestCase):
         output.parent.mkdir(parents=True)
         output.write_text('untrusted output')
         self.assertEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
-        (self.root / 'example/pubspec.lock').write_text('changed dependencies')
-        self.assertNotEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
+        for name in ('pubspec.lock', 'example/pubspec.lock'):
+            with self.subTest(lock=name):
+                path = self.root / name
+                original = path.read_bytes()
+                path.write_text('changed dependencies')
+                self.assertNotEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
+                path.write_bytes(original)
+                self.assertEqual(before, cache_key(self.root, 'baseline', '3.41.0'))
 
     def test_only_successful_main_pushes_can_save(self):
         self.assertTrue(can_save('push', 'refs/heads/main', True))
@@ -90,6 +96,18 @@ class CacheTests(unittest.TestCase):
         self.assertTrue((self.home / '.gradle/init.d/private.gradle').exists())
         for relative in CACHE_PATHS:
             self.assertFalse((self.home / '.gradle' / relative).exists())
+
+    def test_release_locks_are_checked_before_resolution(self):
+        workflow = (Path(__file__).parents[1] / 'workflows/compatibility.yml').read_text()
+        android = workflow.split('  android:\n', 1)[1].split('  ios:\n', 1)[0]
+        before_get = android.split('- run: flutter pub get', 1)[0]
+        self.assertIn("flutter: '3.47.9', lane: current", before_get)
+        self.assertIn("if: matrix.lane == 'current'", before_get)
+        self.assertIn('dart pub get --example --enforce-lockfile', before_get)
+        self.assertIn('git diff --exit-code -- pubspec.lock example/pubspec.lock', before_get)
+        core = workflow.split('  core:\n', 1)[1].split('  android:\n', 1)[0]
+        self.assertLess(core.index('rm -f pubspec.lock example/pubspec.lock'),
+                        core.index('dart pub get --example'))
 
     def test_workflow_cache_policy_cannot_expand_paths_or_skip_builds(self):
         workflow = (Path(__file__).parents[1] / 'workflows/compatibility.yml').read_text()

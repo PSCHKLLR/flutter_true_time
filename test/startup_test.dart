@@ -27,9 +27,9 @@ class _BudgetConsumingEpoch extends FakeEpochProvider {
   @override
   Future<BootEpoch?> currentEpoch(ClockCapabilities clock) {
     // Restoration measures elapsed time with a real Stopwatch. Consume more
-    // than the one-microsecond test budget before returning any boot evidence.
+    // than the short restore budget before any fresh queries start.
     final elapsed = Stopwatch()..start();
-    while (elapsed.elapsed < const Duration(milliseconds: 2)) {}
+    while (elapsed.elapsed < const Duration(milliseconds: 100)) {}
     return super.currentEpoch(clock);
   }
 }
@@ -41,7 +41,7 @@ void main() {
     'load timeout completes initialization while fresh time stays ready',
     () async {
       const sourceTimeout = Duration(seconds: 30);
-      final expireLoad = Completer<void Function()>();
+      final deadlines = <Timer, void Function()>{};
       final errors = await captureAsyncErrors(() async {
         await runZoned(
           () async {
@@ -59,18 +59,16 @@ void main() {
             final initialization = engine.initialize().then((_) {
               initialized = true;
             });
-            final expire = await expireLoad.future.timeout(
-              _fixtureTimeout,
-              onTimeout: () =>
-                  throw StateError('Restore never armed the load timeout'),
-            );
             expect(
               (await engine.waitUntilReady()).restoredFromStorage,
               isFalse,
             );
             expect(initialized, isFalse);
             await store.started.future.timeout(_fixtureTimeout);
-            expire();
+            // Fresh queries have settled. Only the load still has a live
+            // timer shorter than the full source timeout.
+            final load = deadlines.keys.where((timer) => timer.isActive).single;
+            deadlines[load]!();
             await initialization.timeout(_fixtureTimeout);
             store.loaded.completeError(StateError('late failed load'));
             await Future<void>.delayed(Duration.zero);
@@ -79,15 +77,12 @@ void main() {
           zoneSpecification: ZoneSpecification(
             createTimer: (self, parent, zone, duration, callback) {
               final timer = parent.createTimer(zone, duration, callback);
-              // Epoch and query timers use the full source timeout. Only the
-              // load timer uses the remaining part of that budget.
-              if (!expireLoad.isCompleted &&
-                  duration > const Duration(seconds: 5) &&
+              if (duration > const Duration(seconds: 5) &&
                   duration < sourceTimeout) {
-                expireLoad.complete(() {
+                deadlines[timer] = () {
                   timer.cancel();
                   zone.run(callback);
-                });
+                };
               }
               return timer;
             },
@@ -108,7 +103,7 @@ void main() {
         store: store,
         epochProvider: _BudgetConsumingEpoch(),
         autoRefresh: false,
-        config: const TrueTimeConfig(sourceTimeout: Duration(microseconds: 1)),
+        config: const TrueTimeConfig(sourceTimeout: Duration(milliseconds: 50)),
       );
       addTearDown(engine.dispose);
       await engine.initialize().timeout(_fixtureTimeout);
