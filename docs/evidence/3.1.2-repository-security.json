@@ -15,16 +15,16 @@
   },
   "controls": {
     "releaseTags": {
-      "status": "pending",
-      "review": "Reviewed GitHub collaborator access and applicable rulesets. Owner confirmation required for creation, update and deletion of v{{version}} tags including app and bypass access."
+      "status": "passed",
+      "review": "Owner verified who can create, update and delete v{{version}} tags, including app and bypass permissions. Reviewed applicable GitHub rulesets and collaborator access."
     },
     "ownerApproval": {
-      "status": "pending",
-      "review": "Owner to confirm live approval and bypass controls for release and upload. The 3.1.2 archive approval applies only to that candidate."
+      "status": "passed",
+      "review": "Owner verified approval settings and who can authorize uploads. This review does not authorize a new release."
     },
     "publisher": {
-      "status": "pending",
-      "review": "Owner to confirm current pub.dev uploader and publisher roles and the automated publishing grant for this repository and v{{version}} tags."
+      "status": "passed",
+      "review": "Owner verified intended pub.dev uploader and publisher access and automated publishing from PSCHKLLR/flutter_true_time on v{{version}} tag push."
     },
     "privateReporting": {
       "status": "pending",
