@@ -1,0 +1,35 @@
+{
+  "reviewDateUtc": "2026-12-26",
+  "responsibleOwner": "PSCHKLLR",
+  "repository": "PSCHKLLR/flutter_true_time",
+  "package": "flutter_true_time",
+  "version": "3.1.2",
+  "archiveComparison": {
+    "status": "passed",
+    "tag": "v3.1.2",
+    "commit": "b8a61cfd7273a9970af18703451931300986a33e",
+    "archiveSha256": "df0c9e69f4ec1f37b8580ad15f1d3178c4b74ff4e36b9d8da43c5ae1b2c3a016",
+    "candidateDigest": "0bb38ab9c1a3fdf34fecfcc86bbe3bd9b3a218793b117c3b05e54f079945e6af",
+    "fileCount": 196,
+    "result": "Compressed archive matched pub.dev metadata. All paths and file hashes matched the candidate manifest and tagged source."
+  },
+  "controls": {
+    "releaseTags": {
+      "status": "pending",
+      "review": "Reviewed GitHub collaborator access and applicable rulesets. Owner confirmation required for creation, update and deletion of v{{version}} tags including app and bypass access."
+    },
+    "ownerApproval": {
+      "status": "pending",
+      "review": "Owner to confirm live approval and bypass controls for release and upload. The 3.1.2 archive approval applies only to that candidate."
+    },
+    "publisher": {
+      "status": "pending",
+      "review": "Owner to confirm current pub.dev uploader and publisher roles and the automated publishing grant for this repository and v{{version}} tags."
+    },
+    "privateReporting": {
+      "status": "pending",
+      "review": "GitHub private vulnerability reporting was enabled at review. Owner receipt of a harmless test is unconfirmed.",
+      "receiptDateUtc": null
+    }
+  }
+}

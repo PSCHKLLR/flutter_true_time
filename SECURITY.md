@@ -69,7 +69,12 @@ isolates/processes or raw native writers must not access that namespace
 concurrently. Android broad resets and automatic algorithm migration are disabled.
 No recovery outcome establishes time trust. See the [pinned dependency audit](docs/SECURE_STORE_RECOVERY.md).
 
+## Reporting a security issue
+
 Keep credentials, key material, and logs containing installation or boot
-identifiers private. To report a security issue, ask the maintainer for a
-private contact before sharing details. Verification of a private reporting
-channel remains an open qualification item.
+identifiers private. Ask the maintainer for a private contact before sharing
+details. If you use a public issue, request only a private contact. Wait for
+the maintainer to confirm the channel before sending a report or reproduction.
+This also applies to concerns about release permissions or publishing access.
+
+Verification of private report delivery remains open.

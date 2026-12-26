@@ -257,6 +257,28 @@ physical lifecycle qualification as pending. [Original approval](evidence/3.0.0-
 4. Review the pinned upstream provenance, preserved LICENSE/NOTICE texts, and DEPENDENCY_LICENSES.json. All resolved Dart/Flutter package licenses are collected; native Maven/CocoaPods/binary obligations and substantial-similarity/redistribution rights still need human review. Automated collection is not legal clearance.
 5. Verify repository control, a private security reporting channel, and authorized uploader access before the next upload. Check that the registry is associated with the intended package and that the planned version is available.
 
+The repository and package owner repeats step 5 after permission changes and
+before each release. Keep the [3.1.2 review](evidence/3.1.2-repository-security.json)
+and earlier records as history. Record a dated review for each new check with
+the release, responsible owner, scope and a separate pass or pending result for
+each control. Keep identities of other users, screenshots and bypass details
+private. Report concerns privately under [SECURITY.md](../SECURITY.md).
+
+- In GitHub, check who can create, update and delete tags matching
+  `v{{version}}`. Include inherited rulesets, bypass permissions and apps.
+  Verify who can approve or bypass release review and authorize the upload.
+- In pub.dev, review uploader and publisher roles and the automated publishing
+  grant for this package. Confirm the repository, tag pattern and any required
+  environment match the approved workflow.
+- Send a harmless test through the intended private reporting route. Record
+  the owner's receipt date before adding a stable reporting link to SECURITY.md.
+  If delivery fails or the link becomes invalid, restore the contact-first
+  instructions immediately and mark delivery pending until retested.
+
+Only mark a control passed after the owner verifies it live. Archive equality,
+workflow source and prior release exceptions cannot establish current access
+or delivery. Keep the archive comparison separate from these results.
+
 ## Candidate and approval
 
 6. Once prerequisites pass, prepare a clean isolated Git checkout with the intended version and publication enabled. Run `dart run tool/release_check.dart --technical --candidate` before generating the candidate manifest.
