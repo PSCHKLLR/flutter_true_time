@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Set freshness limits, choose sources and manage saved anchors in flutter_true_time 3.1.2.
+description: Set freshness limits, choose sources and manage saved anchors in Flutter True Time 3.1.2.
 ---
 
 ## Read policy

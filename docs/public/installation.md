@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install flutter_true_time 3.1.2 and check your Flutter and Dart versions.
+description: Install Flutter True Time 3.1.2 and check your Flutter and Dart versions.
 ---
 
 ## Install the package
