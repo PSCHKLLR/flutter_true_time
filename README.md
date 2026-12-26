@@ -160,6 +160,8 @@ The demo accepts TRUE_TIME_HTTPS_A, TRUE_TIME_HTTPS_B, TRUE_TIME_PROVIDER_A, and
 
 The minimum declared SDK is Flutter 3.41.0 / Dart 3.11.0. The qualification lanes pin Flutter 3.41.0 and 3.47.9. See the [compatibility matrix](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/COMPATIBILITY.md) and [validation record](https://github.com/PSCHKLLR/flutter_true_time/blob/main/docs/VALIDATION.md) for platform evidence.
 
+Use the version in `pubspec.yaml` to identify the Flutter package. The Android library leaves its Gradle project version unset. The example app gets its version name and code from Flutter.
+
 The repository and example lockfiles use Flutter 3.47.9 / Dart 3.13.7. On that SDK, verify both snapshots before ordinary dependency resolution. Other supported SDKs can resolve independently with `dart pub get --example` in a disposable checkout. Pub consumers resolve their own dependencies.
 
 ```sh
