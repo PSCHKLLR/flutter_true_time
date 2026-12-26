@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep a ready anchor and its saved record when a refresh is already stale at publication. The refresh reports `staleRefresh` and follows the retry policy (#127).
 - Count synchronous work in custom `TimeSource.query` implementations toward `sourceTimeout` and exclude late samples even when microtasks delay the timer (#126).
 
 ## 3.1.2

@@ -615,6 +615,22 @@ class TrueTimeEngine {
     return reading;
   }
 
+  bool _hasReadyAnchorAt(ClockSnapshot snapshot) {
+    final current = _anchor;
+    if (current == null ||
+        current.at.sessionId != snapshot.sessionId ||
+        current.at.elapsed > snapshot.elapsed) {
+      return false;
+    }
+    try {
+      return _project(current, snapshot).availability == TimeAvailability.ready;
+    } on TrueTimeException catch (error) {
+      // An unrepresentable old uncertainty cannot protect the old estimate.
+      if (error.code != 'uncertain') rethrow;
+      return false;
+    }
+  }
+
   TimeReading _project(_Anchor anchor, ClockSnapshot snapshot) {
     final age = snapshot.elapsed - anchor.at.elapsed;
     final error = _uncertainty([
@@ -956,6 +972,13 @@ class TrueTimeEngine {
         );
       }
       final reading = _project(anchor, publication);
+      if (reading.availability == TimeAvailability.stale &&
+          _hasReadyAnchorAt(publication)) {
+        throw const TrueTimeException(
+          'staleRefresh',
+          'Refresh would replace a ready anchor with a stale estimate',
+        );
+      }
       _anchor = anchor;
       _lastError = null;
       _availability(reading.availability);

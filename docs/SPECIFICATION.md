@@ -36,6 +36,8 @@ Native sampling returns a new immutable snapshot and bounds local error by clock
 
 Availability is unavailable, ready, or stale, independently from synchronization activity. A failed refresh preserves a valid anchor. Informational wall-clock/timezone changes must not invalidate it. Epoch change, monotonic regression, and suspension of a noncontinuous clock invalidate continuity.
 
+At publication, compare the candidate and the continuous current anchor at the same monotonic snapshot. Equality at the age and uncertainty limits is ready. If the candidate is stale and the current anchor is ready, synchronization fails with `staleRefresh`. Emit `syncFailed`, keep the existing expiry task and saved record, and use the usual automatic retry policy. Do not emit `synchronized` or advance the write sequence. With no ready anchor, a valid stale candidate can still be published and saved. Ready candidates may correct UTC backward.
+
 waitUntilReady samples one candidate per check and completes normally only with that same candidate when its availability is ready. This applies to the already-ready fast path, events, and initialization completion. Stale or unavailable candidates continue waiting within the original timeout. Readiness describes the returned reading's sampled instant; callers must take another reading for later decisions because the anchor may expire after sampling.
 
 If a readiness check fails while sampling the monotonic clock, waitUntilReady completes with that original error and stack trace, including checks triggered by events or initialization completion. The wait subscription is cancelled on success, failure, disposal, or timeout.
@@ -137,7 +139,7 @@ See the [offline restore design note](OFFLINE_RESTORE_DESIGN.md) for the Apple a
 
 Storage failures, timeouts, and superseded saves leave a valid in-memory anchor usable and emit `storageFailed` diagnostics. Restoring a usable anchor immediately completes readiness, without waiting for the network. Disposal cancels owned deadline timers while preserving ownership of already-running opaque backend writes and the newest queued snapshot.
 
-Successful consensus queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
+Publishing a new network anchor with persistence enabled queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
 
 ### Linux virtualization and clock continuity
 

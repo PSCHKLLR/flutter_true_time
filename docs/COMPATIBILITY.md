@@ -24,6 +24,8 @@ Restore rejection diagnostics and the opt-in MonotonicAnchorStore are shared Dar
 
 Native scratch/watch reuse preserves the existing platform clock domains, conversions, uncertainty formula, and conservative fallback. Tests cover reentrant scratch isolation, failure cleanup, immutable snapshots, isolate-send rejection, and shared-clock disposal. [Native read performance](NATIVE_READ_PERFORMANCE.md) separates host AOT observations from Android emulator/iOS simulator debug execution. On 3 December 2026, the owner removed physical-device measurements from #10's closure requirements because no devices are available. Physical testing is skipped for that issue, not passed; unrelated platform qualification remains unchanged.
 
+The engine tests cover `staleRefresh`, exact age and uncertainty boundaries, retry, offline restoration and subsequent backward UTC correction. This selection rule leaves the version-2 storage format and public signatures unchanged.
+
 Foreground availability expiry uses the shared injected scheduler on all platforms. Core and Chrome lanes cover age/drift equality boundaries, restored anchors, resync, lifecycle cancellation, sampling changes/failures, and long-delay checkpoints. These deterministic checks do not qualify OS background delivery or physical-device timer behavior.
 
 The VM and Chrome consensus tests cover synchronous and microtask overruns, the exact source cutoff, alternate quorum, cycle cancellation and permit ownership after timeout. The timeout correction requires no changes to custom source signatures or version-2 records.
