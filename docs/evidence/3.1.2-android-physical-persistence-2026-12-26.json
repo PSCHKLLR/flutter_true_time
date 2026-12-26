@@ -1,0 +1,92 @@
+{
+  "version": "3.1.2",
+  "issue": 89,
+  "date": "2026-12-26",
+  "scope": "Physical Android, debug qualification test in disposable example build; supplementary, not frozen-candidate evidence",
+  "sourceCommit": "b8a61cfd7273a9970af18703451931300986a33e",
+  "sourceDigest": "22a33563ce4e91351729943427a3a44d9c9823cb93001fff59aca3090fa16058",
+  "environment": {
+    "device": "Samsung Galaxy A16 5G (SM-A166P)",
+    "os": "Android 17",
+    "api": 37,
+    "build": "CP2A.260605.016.A166PXXU9EZK4",
+    "abi": "arm64-v8a",
+    "connection": "USB ADB",
+    "flutter": "3.47.9",
+    "dart": "3.13.7",
+    "agp": "9.1.0",
+    "gradle": "9.3.1",
+    "appId": "dev.pschkllr.flutter_true_time_example.qual89"
+  },
+  "localBuild": {
+    "sourceDigestBeforeAndAfterMatch": true,
+    "libraryAndRestartHarnessUnchangedFromTag": true,
+    "changes": "Disposable app ID and current Android host lane; Flutter host-generation and locally resolved lockfile changes. No runtime code or restart harness edits.",
+    "rootLockSha256": "b117709da391a7a7120451cc83da8e7942ac3ce31f3e3c7fd76230b5aa0d051c",
+    "exampleLockSha256": "a8984fc72396b09bb4c9cac0c6c9c673dec430624ed33595e4e89803fc6c48fc"
+  },
+  "commands": {
+    "build": "flutter build apk --debug --no-pub --target-platform=android-arm64 --target=integration_test/restart_test.dart --dart-define=TRUE_TIME_RESTART_RUN_ID=<run-id> --dart-define=TRUE_TIME_RESTART_PHASE=<phase>",
+    "driver": "flutter drive --debug --no-pub --keep-app-running -d <A16> --driver=integration_test/support/benchmark_driver.dart --target=integration_test/restart_test.dart --use-application-binary=<phase APK>",
+    "backupUnreadableDefine": "--dart-define=TRUE_TIME_BACKUP_UNREADABLE=true",
+    "forceStop": "adb -s <A16> shell am force-stop <disposable-app-id>",
+    "note": "Use a distinct run ID for each scenario. Existing deterministic harness deliberately fails both fixture time sources outside seed, not a real provider/network qualification."
+  },
+  "observations": [
+    {
+      "scenario": "Android app-only backup and fresh-install restore",
+      "result": "pass",
+      "evidence": [
+        "phase=seed seed=empty",
+        "phase=seed seed=readable",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "Package dev.pschkllr.flutter_true_time_example.qual89 with result: Success",
+        "Disposable app uninstalled; package absent",
+        "Synthetic marker recovered from backup in fresh install: true",
+        "phase=backup-restore seed=storageError",
+        "java.security.InvalidKeyException: Failed to unwrap key",
+        "phase=backup-restore offline engine unavailable",
+        "All tests passed."
+      ],
+      "method": "LocalTransport; temporary encrypted local test transport setting. Initial app-only backup rejected when app was stopped. With launch and local encryption parameter it exceeded quota due to ~84 MB of generated debug assets. Moved only generated flutter_assets into excluded test-app cache, preserved preferences and no-backup data. Retried targeted backup, uninstalled/reinstalled only the disposable app, recovered synthetic marker, then ran the unreadable-backup harness. No full-device backup/restore.",
+      "cleanup": "Original Google backup transport and null local transport parameter restored and independently verified."
+    },
+    {
+      "scenario": "Android reversible native storage denial and recovery",
+      "result": "pass",
+      "evidence": [
+        "phase=seed seed=empty",
+        "phase=seed seed=readable",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "Wrapped-key unreadable, directory nonwritable, anchor readable: true",
+        "phase=unavailable-storage seed=storageError",
+        "phase=unavailable-storage offline engine unavailable",
+        "All tests passed.",
+        "Both original access permissions restored: true",
+        "All four original file byte hashes unchanged: true",
+        "phase=same-boot seed=readable",
+        "same-boot offline restore passed",
+        "All tests passed."
+      ],
+      "method": "Independent namespace. Recorded original modes and four hashes on the disposable app; denied read access to its wrapped-key XML (mode 000), made its shared_prefs directory nonwritable (mode 500) while leaving encrypted anchor readable. Harness required real storage error, storageFailed diagnostic and offline unavailability, exit zero. Force-stopped the dedicated app, restored original modes 660/771, confirmed byte hashes for anchor, wrapped key, config and installation marker unchanged, then ran same-boot offline restoration.",
+      "cleanup": "Original modes verified; disposable app stopped and left installed. No keys deleted/replaced for the storage-denial scenario."
+    }
+  ],
+  "logHashesSha256": {
+    "seed-backup.log": "48a4e7283f7ff29e92fd33b5be68fbab9235158a739637cb84968e2ec80ae4ad",
+    "same-boot-backup.log": "62886d9568a61f12f11d4a464cf576e1e9bba28a426ee580d7fbd8f26a1b7b76",
+    "backup-transport.log": "e739bbddae6ef77c6894bc98b76e72c1f28bae5cc41406383dd2c70ae3090afe",
+    "backup-transport-quota-retry.log": "d8921fbcbd933be106e1a4e84a2a0ce114a5edcfca69bbc7419fd68871d3bdeb",
+    "backup-restore-backup.log": "5b05d0c7060c13e03deaaa98786c670b9e593278f21fa64e73a42e434497d6f5",
+    "seed-storage.log": "1440af4841985c4fafe688c9a759732345a6b696105bc968261eb032590f5a1a",
+    "same-boot-storage.log": "398d435d1e3d539482949540b792430e670c4457c633ef7103f220f451720820",
+    "storage-permission.log": "63c5fb5f8b8f77d11a85ebfb16a19a8650488d68f1f5d946bb87e3a89cf5453f",
+    "unavailable-storage-storage.log": "42e8cc5092e6c21a442d11a45e88057deccc402720f8d2c96418ad62eb080ac4",
+    "recovery-storage.log": "d197e5cb02521574973ad0a496bdc2f41ee323059d4244e130f9383b5497275b"
+  },
+  "sanitizedArchiveSha256": "1261bc1d1517c4113170344b61a3666ccc851c74aa6737877b81bda2eeca0f0e",
+  "archiveNote": "Full raw logs retained locally; sanitized excerpts and hashes privately delivered to owner. Public record omits raw device serials, boot/installation identifiers and VM service tokens.",
+  "limitations": "Physical A16 test-only v3.1.2-based build, locally resolved inputs and disposable example changes, not an exact frozen candidate or a general Android OEM/API qualification. No Linux, Apple or Windows behavior asserted. Preserve historical API 35 emulator and prior Android physical reboot/Doze results separately. Linux native changed-boot and keyring denial/recovery plus same-boot evidence review remain open; no release gate promotion, publication, or waiver expansion."
+}
