@@ -1,6 +1,6 @@
 ---
 title: Offline behavior and errors
-description: Handle unavailable, stale, and restored time readings for flutter_true_time.
+description: Handle unavailable, stale, and restored time readings for Flutter True Time.
 ---
 
 ## While disconnected
