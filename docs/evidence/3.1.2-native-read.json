@@ -1,0 +1,1988 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "testedMergeCommit": "02d0d61a605fbfa1b4c5ab5ce270d3330094c590",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998",
+  "targets": [
+    {
+      "target": "android-emulator-debug",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/job/158554286266",
+      "artifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/artifacts/17658385512",
+      "digest": "sha256:d391ac82822d1de7fe3f208aad5f869b48e398b7ffe3ee4b6b6a140e549765b3",
+      "reports": {
+        "false-1-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.006046,
+            "p95Us": 0.0247898,
+            "callsPerSecond": 112202567.82308617
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.3784778,
+            "p95Us": 0.4963671,
+            "callsPerSecond": 2589251.5259935115
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.9674516,
+            "p95Us": 1.2168985,
+            "callsPerSecond": 994635.8136790744
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.9659002,
+            "p95Us": 1.0507774,
+            "callsPerSecond": 997573.2394929222
+          }
+        ],
+        "false-2-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0061441,
+            "p95Us": 0.0633843,
+            "callsPerSecond": 61206672.40866863
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.2563992,
+            "p95Us": 0.4468234,
+            "callsPerSecond": 3316764.678610743
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 1.0245284,
+            "p95Us": 1.4448544,
+            "callsPerSecond": 921610.3183550226
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.9587847,
+            "p95Us": 1.0510719,
+            "callsPerSecond": 1017625.5596279121
+          }
+        ],
+        "false-3-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0063645,
+            "p95Us": 0.0269461,
+            "callsPerSecond": 98217046.31483749
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.2583281,
+            "p95Us": 0.6942353,
+            "callsPerSecond": 2920662.902625356
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 1.0251814,
+            "p95Us": 1.2637491,
+            "callsPerSecond": 958846.4558591851
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.9762405,
+            "p95Us": 1.1295596,
+            "callsPerSecond": 991507.2800866796
+          }
+        ],
+        "true-1-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0057265,
+            "p95Us": 0.0488686,
+            "callsPerSecond": 68847062.30962066
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.2428611,
+            "p95Us": 0.529964,
+            "callsPerSecond": 3380644.278047931
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 1.0385743,
+            "p95Us": 1.2189936,
+            "callsPerSecond": 937137.8536192697
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 1.0206967,
+            "p95Us": 1.1282366,
+            "callsPerSecond": 953044.7144410802
+          }
+        ],
+        "true-2-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0057776,
+            "p95Us": 0.0153879,
+            "callsPerSecond": 126978515.74305034
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.2489742,
+            "p95Us": 0.3004488,
+            "callsPerSecond": 3937811.311548857
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 1.0670656,
+            "p95Us": 1.3748193,
+            "callsPerSecond": 900693.3908808678
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 1.0496418,
+            "p95Us": 1.2217166,
+            "callsPerSecond": 921836.3559861946
+          }
+        ],
+        "true-3-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0062533,
+            "p95Us": 0.024219,
+            "callsPerSecond": 97554503.70121787
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.2534369,
+            "p95Us": 0.6353718,
+            "callsPerSecond": 2894426.7118999953
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 1.1028439,
+            "p95Us": 1.2571273,
+            "callsPerSecond": 896284.6056113626
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 1.0199095,
+            "p95Us": 1.1283447,
+            "callsPerSecond": 961241.2124818278
+          }
+        ]
+      }
+    },
+    {
+      "target": "ios-simulator-debug",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/job/158554284447",
+      "artifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/artifacts/17660840179",
+      "digest": "sha256:c421909ccc4e62b1424c60942bf0d6ad9ccb05c5a7d0d0abea47a94e1c4b4f9b",
+      "reports": {
+        "false-1-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0092792,
+            "p95Us": 0.009575,
+            "callsPerSecond": 103389351.06226355
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1596041,
+            "p95Us": 0.6869416,
+            "callsPerSecond": 4863261.523775387
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2791917,
+            "p95Us": 0.6285,
+            "callsPerSecond": 2679669.681620192
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3354084,
+            "p95Us": 0.7467542,
+            "callsPerSecond": 2489522.223342507
+          }
+        ],
+        "false-2-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0061875,
+            "p95Us": 0.0105208,
+            "callsPerSecond": 140278660.75401464
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1773042,
+            "p95Us": 0.7328292,
+            "callsPerSecond": 4395765.309597795
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2580417,
+            "p95Us": 0.6220875,
+            "callsPerSecond": 3174505.7827813183
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.2444,
+            "p95Us": 0.2651209,
+            "callsPerSecond": 4069507.1164366235
+          }
+        ],
+        "false-3-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0070667,
+            "p95Us": 0.008925,
+            "callsPerSecond": 128929513.7191317
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1801833,
+            "p95Us": 0.5551542,
+            "callsPerSecond": 4115931.9064176697
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3429083,
+            "p95Us": 0.8529417,
+            "callsPerSecond": 2361053.9801632743
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3069292,
+            "p95Us": 0.6159875,
+            "callsPerSecond": 2700396.4473627545
+          }
+        ],
+        "true-1-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0090958,
+            "p95Us": 0.0195916,
+            "callsPerSecond": 98716839.03942987
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.3347125,
+            "p95Us": 0.740275,
+            "callsPerSecond": 2715005.8470908925
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.5636375,
+            "p95Us": 1.0682875,
+            "callsPerSecond": 1709131.4621192375
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.4048292,
+            "p95Us": 0.8129083,
+            "callsPerSecond": 2246971.4038645015
+          }
+        ],
+        "true-2-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0062334,
+            "p95Us": 0.007425,
+            "callsPerSecond": 139807892.77070165
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1596167,
+            "p95Us": 0.3253917,
+            "callsPerSecond": 4389957.000546778
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3387584,
+            "p95Us": 0.6069458,
+            "callsPerSecond": 2593265.68526636
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.2767625,
+            "p95Us": 0.5807458,
+            "callsPerSecond": 3044209.5329421526
+          }
+        ],
+        "true-3-virtual": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0092375,
+            "p95Us": 0.0110917,
+            "callsPerSecond": 108227075.99012622
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.162525,
+            "p95Us": 0.4029667,
+            "callsPerSecond": 4628462.057219566
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.2581167,
+            "p95Us": 0.7578,
+            "callsPerSecond": 2722883.7752744337
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3081958,
+            "p95Us": 0.6755458,
+            "callsPerSecond": 2652401.527842694
+          }
+        ]
+      }
+    },
+    {
+      "target": "macos-latest-aot",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/job/158554284619",
+      "artifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/artifacts/17659696250",
+      "digest": "sha256:805f718acb7874235d68adad37f059afbd0255a3683c57a39feb87257d21605a",
+      "reports": {
+        "after-false-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-false-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0059875,
+            "p95Us": 0.0068333,
+            "callsPerSecond": 161381945.87895063
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1459958,
+            "p95Us": 0.2884125,
+            "callsPerSecond": 5697243.0790062
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2593667,
+            "p95Us": 0.5239708,
+            "callsPerSecond": 3196488.097799852
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.2902416,
+            "p95Us": 0.4770708,
+            "callsPerSecond": 3137376.440233048
+          }
+        ],
+        "after-false-1-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 412,
+          "sumReportedGcMs": 14.79999999999997,
+          "observedYoungGrowthBytesPerCall": 430.964736,
+          "maximumRoundingErrorBytesPerCall": 21.5482368
+        },
+        "after-false-1-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 412,
+          "sumReportedGcMs": 21.1,
+          "observedYoungGrowthBytesPerCall": 430.964736,
+          "maximumRoundingErrorBytesPerCall": 21.5482368
+        },
+        "after-false-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 77,
+          "sumReportedGcMs": 8.899999999999995,
+          "observedYoungGrowthBytesPerCall": 79.691776,
+          "maximumRoundingErrorBytesPerCall": 3.9845888000000005
+        },
+        "after-false-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-false-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0058083,
+            "p95Us": 0.0071458,
+            "callsPerSecond": 167747970.08181405
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1376625,
+            "p95Us": 0.21775,
+            "callsPerSecond": 6917607.011575785
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2140458,
+            "p95Us": 0.42285,
+            "callsPerSecond": 4276583.7061887095
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.21425,
+            "p95Us": 0.3727417,
+            "callsPerSecond": 4252761.33920135
+          }
+        ],
+        "after-false-2-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 412,
+          "sumReportedGcMs": 29.30000000000007,
+          "observedYoungGrowthBytesPerCall": 430.964736,
+          "maximumRoundingErrorBytesPerCall": 21.5482368
+        },
+        "after-false-2-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 412,
+          "sumReportedGcMs": 34.90000000000016,
+          "observedYoungGrowthBytesPerCall": 430.964736,
+          "maximumRoundingErrorBytesPerCall": 21.5482368
+        },
+        "after-false-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 77,
+          "sumReportedGcMs": 7.299999999999992,
+          "observedYoungGrowthBytesPerCall": 79.691776,
+          "maximumRoundingErrorBytesPerCall": 3.9845888000000005
+        },
+        "after-false-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-false-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0072459,
+            "p95Us": 0.0089084,
+            "callsPerSecond": 132643586.6825839
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1527041,
+            "p95Us": 0.2341291,
+            "callsPerSecond": 6243184.783410809
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3236917,
+            "p95Us": 0.518275,
+            "callsPerSecond": 2884906.6048413487
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.2575125,
+            "p95Us": 0.4570166,
+            "callsPerSecond": 3376114.4655134096
+          }
+        ],
+        "after-false-3-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 412,
+          "sumReportedGcMs": 30.300000000000075,
+          "observedYoungGrowthBytesPerCall": 430.964736,
+          "maximumRoundingErrorBytesPerCall": 21.5482368
+        },
+        "after-false-3-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 412,
+          "sumReportedGcMs": 32.50000000000007,
+          "observedYoungGrowthBytesPerCall": 430.964736,
+          "maximumRoundingErrorBytesPerCall": 21.5482368
+        },
+        "after-false-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 77,
+          "sumReportedGcMs": 9.499999999999991,
+          "observedYoungGrowthBytesPerCall": 79.691776,
+          "maximumRoundingErrorBytesPerCall": 3.9845888000000005
+        },
+        "after-true-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-true-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0073083,
+            "p95Us": 0.0076583,
+            "callsPerSecond": 134601458.54140475
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1495209,
+            "p95Us": 0.2889167,
+            "callsPerSecond": 5165738.163113927
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.2101958,
+            "p95Us": 0.5501292,
+            "callsPerSecond": 3758042.379804689
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.20665,
+            "p95Us": 0.4395541,
+            "callsPerSecond": 4148930.1286642975
+          }
+        ],
+        "after-true-1-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 419,
+          "sumReportedGcMs": 25.60000000000006,
+          "observedYoungGrowthBytesPerCall": 438.304768,
+          "maximumRoundingErrorBytesPerCall": 21.915238400000003
+        },
+        "after-true-1-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 421,
+          "sumReportedGcMs": 30.400000000000077,
+          "observedYoungGrowthBytesPerCall": 440.40192,
+          "maximumRoundingErrorBytesPerCall": 22.020096
+        },
+        "after-true-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 77,
+          "sumReportedGcMs": 8.999999999999993,
+          "observedYoungGrowthBytesPerCall": 79.691776,
+          "maximumRoundingErrorBytesPerCall": 3.9845888000000005
+        },
+        "after-true-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-true-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0058625,
+            "p95Us": 0.0086417,
+            "callsPerSecond": 154122911.17218488
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1633875,
+            "p95Us": 0.2720375,
+            "callsPerSecond": 5868785.689552975
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.2861333,
+            "p95Us": 0.6484666,
+            "callsPerSecond": 2982298.5431388114
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.2402333,
+            "p95Us": 0.4757458,
+            "callsPerSecond": 3650054.7661517225
+          }
+        ],
+        "after-true-2-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 421,
+          "sumReportedGcMs": 22.900000000000038,
+          "observedYoungGrowthBytesPerCall": 440.40192,
+          "maximumRoundingErrorBytesPerCall": 22.020096
+        },
+        "after-true-2-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 420,
+          "sumReportedGcMs": 33.10000000000007,
+          "observedYoungGrowthBytesPerCall": 439.353344,
+          "maximumRoundingErrorBytesPerCall": 21.967667200000005
+        },
+        "after-true-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 77,
+          "sumReportedGcMs": 8.69999999999999,
+          "observedYoungGrowthBytesPerCall": 79.691776,
+          "maximumRoundingErrorBytesPerCall": 3.9845888000000005
+        },
+        "after-true-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-true-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0066333,
+            "p95Us": 0.0091667,
+            "callsPerSecond": 150120216.26918837
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.13145,
+            "p95Us": 0.1538583,
+            "callsPerSecond": 7437340.55457452
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.1950875,
+            "p95Us": 0.2243458,
+            "callsPerSecond": 4966106.324336404
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.2390417,
+            "p95Us": 0.3678458,
+            "callsPerSecond": 3856742.6815222222
+          }
+        ],
+        "after-true-3-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 420,
+          "sumReportedGcMs": 18.999999999999986,
+          "observedYoungGrowthBytesPerCall": 439.353344,
+          "maximumRoundingErrorBytesPerCall": 21.967667200000005
+        },
+        "after-true-3-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 419,
+          "sumReportedGcMs": 16.599999999999973,
+          "observedYoungGrowthBytesPerCall": 438.304768,
+          "maximumRoundingErrorBytesPerCall": 21.915238400000003
+        },
+        "after-true-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 77,
+          "sumReportedGcMs": 8.799999999999994,
+          "observedYoungGrowthBytesPerCall": 79.691776,
+          "maximumRoundingErrorBytesPerCall": 3.9845888000000005
+        },
+        "before-false-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-false-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0060708,
+            "p95Us": 0.0097292,
+            "callsPerSecond": 150689282.91792315
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1776959,
+            "p95Us": 0.2989458,
+            "callsPerSecond": 5184642.433772363
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2496208,
+            "p95Us": 0.4429541,
+            "callsPerSecond": 3330770.549651883
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3619417,
+            "p95Us": 0.6035417,
+            "callsPerSecond": 2819615.1331360796
+          }
+        ],
+        "before-false-1-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 442,
+          "sumReportedGcMs": 35.00000000000012,
+          "observedYoungGrowthBytesPerCall": 462.422016,
+          "maximumRoundingErrorBytesPerCall": 23.1211008
+        },
+        "before-false-1-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 442,
+          "sumReportedGcMs": 34.0000000000001,
+          "observedYoungGrowthBytesPerCall": 462.422016,
+          "maximumRoundingErrorBytesPerCall": 23.1211008
+        },
+        "before-false-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 107,
+          "sumReportedGcMs": 12.699999999999978,
+          "observedYoungGrowthBytesPerCall": 111.149056,
+          "maximumRoundingErrorBytesPerCall": 5.557452800000001
+        },
+        "before-false-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-false-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0060709,
+            "p95Us": 0.0207417,
+            "callsPerSecond": 59938210.897150345
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1534875,
+            "p95Us": 0.3045,
+            "callsPerSecond": 5569256.917663125
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2527167,
+            "p95Us": 0.4886542,
+            "callsPerSecond": 3512761.1939931503
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3090959,
+            "p95Us": 0.5722334,
+            "callsPerSecond": 3129116.5875546723
+          }
+        ],
+        "before-false-2-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 442,
+          "sumReportedGcMs": 18.699999999999978,
+          "observedYoungGrowthBytesPerCall": 462.422016,
+          "maximumRoundingErrorBytesPerCall": 23.1211008
+        },
+        "before-false-2-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 442,
+          "sumReportedGcMs": 29.700000000000063,
+          "observedYoungGrowthBytesPerCall": 462.422016,
+          "maximumRoundingErrorBytesPerCall": 23.1211008
+        },
+        "before-false-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 107,
+          "sumReportedGcMs": 11.399999999999986,
+          "observedYoungGrowthBytesPerCall": 111.149056,
+          "maximumRoundingErrorBytesPerCall": 5.557452800000001
+        },
+        "before-false-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-false-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0064708,
+            "p95Us": 0.012075,
+            "callsPerSecond": 134390900.12337086
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1513625,
+            "p95Us": 0.1762708,
+            "callsPerSecond": 6426053.95767297
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.2380041,
+            "p95Us": 0.4731041,
+            "callsPerSecond": 3772657.3159996932
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.2638917,
+            "p95Us": 0.5126625,
+            "callsPerSecond": 3170819.9334482946
+          }
+        ],
+        "before-false-3-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 442,
+          "sumReportedGcMs": 28.80000000000005,
+          "observedYoungGrowthBytesPerCall": 462.422016,
+          "maximumRoundingErrorBytesPerCall": 23.1211008
+        },
+        "before-false-3-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 442,
+          "sumReportedGcMs": 35.300000000000125,
+          "observedYoungGrowthBytesPerCall": 462.422016,
+          "maximumRoundingErrorBytesPerCall": 23.1211008
+        },
+        "before-false-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 107,
+          "sumReportedGcMs": 11.89999999999998,
+          "observedYoungGrowthBytesPerCall": 111.149056,
+          "maximumRoundingErrorBytesPerCall": 5.557452800000001
+        },
+        "before-true-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-true-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0061416,
+            "p95Us": 0.0075541,
+            "callsPerSecond": 158978366.8597512
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1664333,
+            "p95Us": 0.2934583,
+            "callsPerSecond": 5144624.236028446
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.227125,
+            "p95Us": 0.4659875,
+            "callsPerSecond": 3767254.099119047
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.2247834,
+            "p95Us": 0.4755792,
+            "callsPerSecond": 3561539.042452876
+          }
+        ],
+        "before-true-1-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 451,
+          "sumReportedGcMs": 36.80000000000019,
+          "observedYoungGrowthBytesPerCall": 471.8592,
+          "maximumRoundingErrorBytesPerCall": 23.59296
+        },
+        "before-true-1-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 454,
+          "sumReportedGcMs": 34.40000000000013,
+          "observedYoungGrowthBytesPerCall": 475.004928,
+          "maximumRoundingErrorBytesPerCall": 23.7502464
+        },
+        "before-true-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 107,
+          "sumReportedGcMs": 11.99999999999998,
+          "observedYoungGrowthBytesPerCall": 111.149056,
+          "maximumRoundingErrorBytesPerCall": 5.557452800000001
+        },
+        "before-true-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-true-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0062,
+            "p95Us": 0.0137125,
+            "callsPerSecond": 114092161.8228459
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1763208,
+            "p95Us": 0.2901333,
+            "callsPerSecond": 5225957.3300584005
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.2402375,
+            "p95Us": 0.5802917,
+            "callsPerSecond": 3398077.954681112
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.2750042,
+            "p95Us": 0.5036583,
+            "callsPerSecond": 3359520.7528078607
+          }
+        ],
+        "before-true-2-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 447,
+          "sumReportedGcMs": 31.200000000000085,
+          "observedYoungGrowthBytesPerCall": 467.664896,
+          "maximumRoundingErrorBytesPerCall": 23.3832448
+        },
+        "before-true-2-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 451,
+          "sumReportedGcMs": 36.80000000000015,
+          "observedYoungGrowthBytesPerCall": 471.8592,
+          "maximumRoundingErrorBytesPerCall": 23.59296
+        },
+        "before-true-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 107,
+          "sumReportedGcMs": 12.999999999999977,
+          "observedYoungGrowthBytesPerCall": 111.149056,
+          "maximumRoundingErrorBytesPerCall": 5.557452800000001
+        },
+        "before-true-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-true-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0057834,
+            "p95Us": 0.006875,
+            "callsPerSecond": 165243698.1010855
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1346125,
+            "p95Us": 0.1707375,
+            "callsPerSecond": 7182437.71016531
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.1990583,
+            "p95Us": 0.3543125,
+            "callsPerSecond": 4555535.448434427
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.2090209,
+            "p95Us": 0.3071458,
+            "callsPerSecond": 4481554.986286531
+          }
+        ],
+        "before-true-3-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 450,
+          "sumReportedGcMs": 31.400000000000073,
+          "observedYoungGrowthBytesPerCall": 470.810624,
+          "maximumRoundingErrorBytesPerCall": 23.540531200000004
+        },
+        "before-true-3-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 450,
+          "sumReportedGcMs": 33.00000000000013,
+          "observedYoungGrowthBytesPerCall": 470.810624,
+          "maximumRoundingErrorBytesPerCall": 23.540531200000004
+        },
+        "before-true-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 107,
+          "sumReportedGcMs": 10.299999999999985,
+          "observedYoungGrowthBytesPerCall": 111.149056,
+          "maximumRoundingErrorBytesPerCall": 5.557452800000001
+        }
+      }
+    },
+    {
+      "target": "ubuntu-24.04-aot",
+      "job": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/job/158554287464",
+      "artifact": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976998/artifacts/17655878435",
+      "digest": "sha256:19dec956cda2bf5b4bccdbdde111f4f523bc1b4db9866836c3c5b3cf2da58210",
+      "reports": {
+        "after-false-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-false-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0052458,
+            "p95Us": 0.0061024,
+            "callsPerSecond": 175350367.5694405
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.1874832,
+            "p95Us": 0.207813,
+            "callsPerSecond": 5262689.2384109795
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3020892,
+            "p95Us": 0.3088708,
+            "callsPerSecond": 3292576.8512460664
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3056086,
+            "p95Us": 0.3180188,
+            "callsPerSecond": 3241372.3581599765
+          }
+        ],
+        "after-false-1-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 473,
+          "sumReportedGcMs": 47.0000000000004,
+          "observedYoungGrowthBytesPerCall": 494.927872,
+          "maximumRoundingErrorBytesPerCall": 24.7463936
+        },
+        "after-false-1-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 473,
+          "sumReportedGcMs": 47.1000000000004,
+          "observedYoungGrowthBytesPerCall": 494.927872,
+          "maximumRoundingErrorBytesPerCall": 24.7463936
+        },
+        "after-false-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 138,
+          "sumReportedGcMs": 13.699999999999967,
+          "observedYoungGrowthBytesPerCall": 143.654912,
+          "maximumRoundingErrorBytesPerCall": 7.1827456000000005
+        },
+        "after-false-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-false-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0052448,
+            "p95Us": 0.0067045,
+            "callsPerSecond": 185134718.8321998
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.187373,
+            "p95Us": 0.2085044,
+            "callsPerSecond": 5251112.616243355
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3011334,
+            "p95Us": 0.3097453,
+            "callsPerSecond": 3296672.8803675785
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3067478,
+            "p95Us": 0.3152439,
+            "callsPerSecond": 3247569.9895174936
+          }
+        ],
+        "after-false-2-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 473,
+          "sumReportedGcMs": 46.700000000000394,
+          "observedYoungGrowthBytesPerCall": 494.927872,
+          "maximumRoundingErrorBytesPerCall": 24.7463936
+        },
+        "after-false-2-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 473,
+          "sumReportedGcMs": 46.800000000000395,
+          "observedYoungGrowthBytesPerCall": 494.927872,
+          "maximumRoundingErrorBytesPerCall": 24.7463936
+        },
+        "after-false-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 138,
+          "sumReportedGcMs": 13.799999999999967,
+          "observedYoungGrowthBytesPerCall": 143.654912,
+          "maximumRoundingErrorBytesPerCall": 7.1827456000000005
+        },
+        "after-false-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-false-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0052457,
+            "p95Us": 0.0052527,
+            "callsPerSecond": 186406770.8904204
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.200691,
+            "p95Us": 0.223827,
+            "callsPerSecond": 4900865.296776799
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3248397,
+            "p95Us": 0.3388137,
+            "callsPerSecond": 3072985.79732341
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3304952,
+            "p95Us": 0.3409917,
+            "callsPerSecond": 3007694.283516091
+          }
+        ],
+        "after-false-3-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 473,
+          "sumReportedGcMs": 46.60000000000039,
+          "observedYoungGrowthBytesPerCall": 494.927872,
+          "maximumRoundingErrorBytesPerCall": 24.7463936
+        },
+        "after-false-3-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 473,
+          "sumReportedGcMs": 46.50000000000039,
+          "observedYoungGrowthBytesPerCall": 494.927872,
+          "maximumRoundingErrorBytesPerCall": 24.7463936
+        },
+        "after-false-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 138,
+          "sumReportedGcMs": 13.599999999999968,
+          "observedYoungGrowthBytesPerCall": 143.654912,
+          "maximumRoundingErrorBytesPerCall": 7.1827456000000005
+        },
+        "after-true-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-true-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0052487,
+            "p95Us": 0.0061063,
+            "callsPerSecond": 176680193.30226588
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1874152,
+            "p95Us": 0.2167157,
+            "callsPerSecond": 5242724.513910311
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3075144,
+            "p95Us": 0.3244188,
+            "callsPerSecond": 3226473.7696523066
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3136849,
+            "p95Us": 0.3422302,
+            "callsPerSecond": 3161265.8441853793
+          }
+        ],
+        "after-true-1-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 478,
+          "sumReportedGcMs": 47.600000000000406,
+          "observedYoungGrowthBytesPerCall": 500.170752,
+          "maximumRoundingErrorBytesPerCall": 25.0085376
+        },
+        "after-true-1-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 478,
+          "sumReportedGcMs": 46.800000000000395,
+          "observedYoungGrowthBytesPerCall": 500.170752,
+          "maximumRoundingErrorBytesPerCall": 25.0085376
+        },
+        "after-true-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 138,
+          "sumReportedGcMs": 13.299999999999969,
+          "observedYoungGrowthBytesPerCall": 143.654912,
+          "maximumRoundingErrorBytesPerCall": 7.1827456000000005
+        },
+        "after-true-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-true-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0054762,
+            "p95Us": 0.0055914,
+            "callsPerSecond": 181128444.70076132
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1869255,
+            "p95Us": 0.2080467,
+            "callsPerSecond": 5264216.057577216
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3088231,
+            "p95Us": 0.3144656,
+            "callsPerSecond": 3242801.493048069
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3048176,
+            "p95Us": 0.3144705,
+            "callsPerSecond": 3251367.10557825
+          }
+        ],
+        "after-true-2-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 479,
+          "sumReportedGcMs": 47.600000000000406,
+          "observedYoungGrowthBytesPerCall": 501.219328,
+          "maximumRoundingErrorBytesPerCall": 25.0609664
+        },
+        "after-true-2-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 478,
+          "sumReportedGcMs": 47.400000000000404,
+          "observedYoungGrowthBytesPerCall": 500.170752,
+          "maximumRoundingErrorBytesPerCall": 25.0085376
+        },
+        "after-true-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 138,
+          "sumReportedGcMs": 13.799999999999967,
+          "observedYoungGrowthBytesPerCall": 143.654912,
+          "maximumRoundingErrorBytesPerCall": 7.1827456000000005
+        },
+        "after-true-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "after-true-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0060873,
+            "p95Us": 0.006998,
+            "callsPerSecond": 173036126.48248702
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.1885615,
+            "p95Us": 0.212457,
+            "callsPerSecond": 5202243.024073026
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3401434,
+            "p95Us": 0.3549068,
+            "callsPerSecond": 2940677.0398382694
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3381757,
+            "p95Us": 0.3553215,
+            "callsPerSecond": 2942988.8670027307
+          }
+        ],
+        "after-true-3-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 478,
+          "sumReportedGcMs": 47.400000000000404,
+          "observedYoungGrowthBytesPerCall": 500.170752,
+          "maximumRoundingErrorBytesPerCall": 25.0085376
+        },
+        "after-true-3-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 477,
+          "sumReportedGcMs": 47.600000000000406,
+          "observedYoungGrowthBytesPerCall": 499.122176,
+          "maximumRoundingErrorBytesPerCall": 24.9561088
+        },
+        "after-true-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 138,
+          "sumReportedGcMs": 13.899999999999967,
+          "observedYoungGrowthBytesPerCall": 143.654912,
+          "maximumRoundingErrorBytesPerCall": 7.1827456000000005
+        },
+        "before-false-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-false-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.005905,
+            "p95Us": 0.0071042,
+            "callsPerSecond": 172390490.66471016
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.2139194,
+            "p95Us": 0.2403164,
+            "callsPerSecond": 4612274.069369008
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3358339,
+            "p95Us": 0.3454638,
+            "callsPerSecond": 2956739.2852085144
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3458786,
+            "p95Us": 0.3500072,
+            "callsPerSecond": 2893818.5512335873
+          }
+        ],
+        "before-false-1-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 565,
+          "sumReportedGcMs": 56.40000000000053,
+          "observedYoungGrowthBytesPerCall": 591.396864,
+          "maximumRoundingErrorBytesPerCall": 29.569843200000005
+        },
+        "before-false-1-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 565,
+          "sumReportedGcMs": 54.90000000000051,
+          "observedYoungGrowthBytesPerCall": 591.396864,
+          "maximumRoundingErrorBytesPerCall": 29.569843200000005
+        },
+        "before-false-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 229,
+          "sumReportedGcMs": 22.50000000000005,
+          "observedYoungGrowthBytesPerCall": 239.075328,
+          "maximumRoundingErrorBytesPerCall": 11.953766400000001
+        },
+        "before-false-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-false-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0053589,
+            "p95Us": 0.0058859,
+            "callsPerSecond": 179871643.5951305
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.2132813,
+            "p95Us": 0.2407673,
+            "callsPerSecond": 4612088.320384434
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.331001,
+            "p95Us": 0.3337119,
+            "callsPerSecond": 3025472.9086448774
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3449207,
+            "p95Us": 0.3487199,
+            "callsPerSecond": 2934321.584673564
+          }
+        ],
+        "before-false-2-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 565,
+          "sumReportedGcMs": 55.10000000000051,
+          "observedYoungGrowthBytesPerCall": 591.396864,
+          "maximumRoundingErrorBytesPerCall": 29.569843200000005
+        },
+        "before-false-2-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 565,
+          "sumReportedGcMs": 56.20000000000053,
+          "observedYoungGrowthBytesPerCall": 591.396864,
+          "maximumRoundingErrorBytesPerCall": 29.569843200000005
+        },
+        "before-false-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 229,
+          "sumReportedGcMs": 22.900000000000055,
+          "observedYoungGrowthBytesPerCall": 239.075328,
+          "maximumRoundingErrorBytesPerCall": 11.953766400000001
+        },
+        "before-false-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-false-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": false,
+            "medianUs": 0.0049372,
+            "p95Us": 0.0050153,
+            "callsPerSecond": 198476021.71486458
+          },
+          {
+            "mode": "snapshot",
+            "foreground": false,
+            "medianUs": 0.2125008,
+            "p95Us": 0.2391633,
+            "callsPerSecond": 4643340.985621189
+          },
+          {
+            "mode": "read",
+            "foreground": false,
+            "medianUs": 0.3339614,
+            "p95Us": 0.3548944,
+            "callsPerSecond": 2978284.316432225
+          },
+          {
+            "mode": "now",
+            "foreground": false,
+            "medianUs": 0.3424692,
+            "p95Us": 0.3522054,
+            "callsPerSecond": 2864290.1941174148
+          }
+        ],
+        "before-false-3-now-gc": {
+          "mode": "now",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 565,
+          "sumReportedGcMs": 55.60000000000052,
+          "observedYoungGrowthBytesPerCall": 591.396864,
+          "maximumRoundingErrorBytesPerCall": 29.569843200000005
+        },
+        "before-false-3-read-gc": {
+          "mode": "read",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 565,
+          "sumReportedGcMs": 55.80000000000052,
+          "observedYoungGrowthBytesPerCall": 591.396864,
+          "maximumRoundingErrorBytesPerCall": 29.569843200000005
+        },
+        "before-false-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": false,
+          "calls": 2000000,
+          "scavenges": 229,
+          "sumReportedGcMs": 22.50000000000005,
+          "observedYoungGrowthBytesPerCall": 239.075328,
+          "maximumRoundingErrorBytesPerCall": 11.953766400000001
+        },
+        "before-true-1-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-true-1-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0049371,
+            "p95Us": 0.0049431,
+            "callsPerSecond": 202517371.940165
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.2150175,
+            "p95Us": 0.243842,
+            "callsPerSecond": 4581517.418361116
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3448987,
+            "p95Us": 0.3683953,
+            "callsPerSecond": 2901329.576057374
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3496876,
+            "p95Us": 0.3591953,
+            "callsPerSecond": 2864681.979850927
+          }
+        ],
+        "before-true-1-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 576,
+          "sumReportedGcMs": 57.50000000000055,
+          "observedYoungGrowthBytesPerCall": 602.9312,
+          "maximumRoundingErrorBytesPerCall": 30.14656
+        },
+        "before-true-1-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 575,
+          "sumReportedGcMs": 56.40000000000053,
+          "observedYoungGrowthBytesPerCall": 601.882624,
+          "maximumRoundingErrorBytesPerCall": 30.094131200000003
+        },
+        "before-true-1-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 229,
+          "sumReportedGcMs": 22.50000000000005,
+          "observedYoungGrowthBytesPerCall": 239.075328,
+          "maximumRoundingErrorBytesPerCall": 11.953766400000001
+        },
+        "before-true-2-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-true-2-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0052307,
+            "p95Us": 0.0067806,
+            "callsPerSecond": 185103465.43303844
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.2159702,
+            "p95Us": 0.3498359,
+            "callsPerSecond": 4306858.796671232
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3438668,
+            "p95Us": 0.3657364,
+            "callsPerSecond": 2868743.366819869
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3396741,
+            "p95Us": 0.3476669,
+            "callsPerSecond": 2942266.1475096894
+          }
+        ],
+        "before-true-2-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 575,
+          "sumReportedGcMs": 56.90000000000054,
+          "observedYoungGrowthBytesPerCall": 601.882624,
+          "maximumRoundingErrorBytesPerCall": 30.094131200000003
+        },
+        "before-true-2-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 575,
+          "sumReportedGcMs": 57.10000000000054,
+          "observedYoungGrowthBytesPerCall": 601.882624,
+          "maximumRoundingErrorBytesPerCall": 30.094131200000003
+        },
+        "before-true-2-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 229,
+          "sumReportedGcMs": 22.60000000000005,
+          "observedYoungGrowthBytesPerCall": 239.075328,
+          "maximumRoundingErrorBytesPerCall": 11.953766400000001
+        },
+        "before-true-3-baseline-gc": {
+          "mode": "baseline",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 0,
+          "sumReportedGcMs": 0.0,
+          "observedYoungGrowthBytesPerCall": null,
+          "maximumRoundingErrorBytesPerCall": null
+        },
+        "before-true-3-latency": [
+          {
+            "mode": "baseline",
+            "foreground": true,
+            "medianUs": 0.0058629,
+            "p95Us": 0.0059441,
+            "callsPerSecond": 177622038.7741806
+          },
+          {
+            "mode": "snapshot",
+            "foreground": true,
+            "medianUs": 0.2437188,
+            "p95Us": 0.2737917,
+            "callsPerSecond": 4044100.495314958
+          },
+          {
+            "mode": "read",
+            "foreground": true,
+            "medianUs": 0.3746772,
+            "p95Us": 0.3852177,
+            "callsPerSecond": 2653248.9532243037
+          },
+          {
+            "mode": "now",
+            "foreground": true,
+            "medianUs": 0.3937134,
+            "p95Us": 0.6026296,
+            "callsPerSecond": 2174117.5617720284
+          }
+        ],
+        "before-true-3-now-gc": {
+          "mode": "now",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 575,
+          "sumReportedGcMs": 57.50000000000055,
+          "observedYoungGrowthBytesPerCall": 601.882624,
+          "maximumRoundingErrorBytesPerCall": 30.094131200000003
+        },
+        "before-true-3-read-gc": {
+          "mode": "read",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 574,
+          "sumReportedGcMs": 57.10000000000054,
+          "observedYoungGrowthBytesPerCall": 600.834048,
+          "maximumRoundingErrorBytesPerCall": 30.041702400000002
+        },
+        "before-true-3-snapshot-gc": {
+          "mode": "snapshot",
+          "foreground": true,
+          "calls": 2000000,
+          "scavenges": 229,
+          "sumReportedGcMs": 22.300000000000047,
+          "observedYoungGrowthBytesPerCall": 239.075328,
+          "maximumRoundingErrorBytesPerCall": 11.953766400000001
+        }
+      }
+    }
+  ],
+  "baselineAdapter": "305b2043ac94eae487733805a770147fc9660068",
+  "methodology": "Host AOT adapter comparison. Latency quantiles use batch means. Separate GC traces estimate young heap growth.",
+  "limitations": "Mobile debug runs on virtual targets only. No physical release performance qualification."
+}
