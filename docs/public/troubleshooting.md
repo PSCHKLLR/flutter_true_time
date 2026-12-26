@@ -1,6 +1,6 @@
 ---
 title: Offline behavior and errors
-description: Handle unavailable, stale, and restored time readings for flutter_true_time.
+description: Handle unavailable, stale, and restored time readings for Flutter True Time.
 ---
 
 ## While disconnected
@@ -9,7 +9,7 @@ An existing continuous monotonic anchor can continue to project UTC without the 
 
 ## After a restart
 
-Restoration requires opt-in persistence and evidence that the clock and boot epoch still match. The default providers can prove continuity on qualifying Android and Linux configurations. On iOS, macOS, Windows, and the web, plan for a fresh network sync after restart. See the [persistence policy](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.1/docs/SPECIFICATION.md#persistence-and-restart-policy).
+Restoration requires opt-in persistence and evidence that the clock and boot epoch still match. The default providers can prove continuity on qualifying Android and Linux configurations. On iOS, macOS, Windows, and the web, plan for a fresh network sync after restart. See the [persistence policy](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/docs/SPECIFICATION.md#persistence-and-restart-policy).
 
 Use `TrueTime.restoreRejections` for typed rejection reasons. Empty storage and attempts superseded by a fresh sync are silent. Without a live anchor, `await TrueTime.loadAdvisoryHint()` may return saved UTC metadata even without boot proof. The record can be replayed. Never advance it to estimate current time or use it to authorize an action.
 

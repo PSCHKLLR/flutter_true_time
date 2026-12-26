@@ -8,6 +8,7 @@ import 'diagnostics.dart';
 import 'models.dart';
 import 'persistence.dart';
 import 'portable_timer.dart';
+import 'source_timeout.dart';
 import 'sources.dart';
 import 'provider_group.dart';
 
@@ -614,6 +615,22 @@ class TrueTimeEngine {
     return reading;
   }
 
+  bool _hasReadyAnchorAt(ClockSnapshot snapshot) {
+    final current = _anchor;
+    if (current == null ||
+        current.at.sessionId != snapshot.sessionId ||
+        current.at.elapsed > snapshot.elapsed) {
+      return false;
+    }
+    try {
+      return _project(current, snapshot).availability == TimeAvailability.ready;
+    } on TrueTimeException catch (error) {
+      // An unrepresentable old uncertainty cannot protect the old estimate.
+      if (error.code != 'uncertain') rethrow;
+      return false;
+    }
+  }
+
   TimeReading _project(_Anchor anchor, ClockSnapshot snapshot) {
     final age = snapshot.elapsed - anchor.at.elapsed;
     final error = _uncertainty([
@@ -820,9 +837,15 @@ class TrueTimeEngine {
     final detach = cycle.signal.onCancel(
       () => signal.cancel(cycle.signal.reason),
     );
-    final actual = Future<TimeSample>.sync(() {
+    void checkCycle() {
       checkDeadline();
-      signal.throwIfCancelled();
+      cycle.signal.throwIfCancelled();
+    }
+
+    final budget = Stopwatch();
+    final actual = Future<TimeSample>.sync(() {
+      checkCycle();
+      budget.start();
       return source.query(clock, config.sourceTimeout, cancellation: signal);
     });
     void settled() {
@@ -836,22 +859,13 @@ class TrueTimeEngine {
         onError: (Object _, StackTrace _) => settled(),
       ),
     );
-    try {
-      return await signal
-          .race(actual)
-          .portableTimeout(
-            config.sourceTimeout,
-            onTimeout: () {
-              signal.cancel('sourceTimeout');
-              throw const TrueTimeException(
-                'sourceTimeout',
-                'Source query timed out',
-              );
-            },
-          );
-    } finally {
-      /* The REAL operation retains its permit until it settles. */
-    }
+    return awaitSource(
+      actual,
+      timeout: config.sourceTimeout,
+      elapsed: () => budget.elapsed,
+      signal: signal,
+      checkCycle: checkCycle,
+    );
   }
 
   Future<SyncOutcome> _runSync(_Cycle cycle) async {
@@ -958,6 +972,13 @@ class TrueTimeEngine {
         );
       }
       final reading = _project(anchor, publication);
+      if (reading.availability == TimeAvailability.stale &&
+          _hasReadyAnchorAt(publication)) {
+        throw const TrueTimeException(
+          'staleRefresh',
+          'Refresh would replace a ready anchor with a stale estimate',
+        );
+      }
       _anchor = anchor;
       _lastError = null;
       _availability(reading.availability);

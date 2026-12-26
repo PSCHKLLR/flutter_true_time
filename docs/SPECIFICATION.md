@@ -36,6 +36,8 @@ Native sampling returns a new immutable snapshot and bounds local error by clock
 
 Availability is unavailable, ready, or stale, independently from synchronization activity. A failed refresh preserves a valid anchor. Informational wall-clock/timezone changes must not invalidate it. Epoch change, monotonic regression, and suspension of a noncontinuous clock invalidate continuity.
 
+At publication, compare the candidate and the continuous current anchor at the same monotonic snapshot. Equality at the age and uncertainty limits is ready. If the candidate is stale and the current anchor is ready, synchronization fails with `staleRefresh`. Emit `syncFailed`, keep the existing expiry task and saved record, and use the usual automatic retry policy. Do not emit `synchronized` or advance the write sequence. With no ready anchor, a valid stale candidate can still be published and saved. Ready candidates may correct UTC backward.
+
 waitUntilReady samples one candidate per check and completes normally only with that same candidate when its availability is ready. This applies to the already-ready fast path, events, and initialization completion. Stale or unavailable candidates continue waiting within the original timeout. Readiness describes the returned reading's sampled instant; callers must take another reading for later decisions because the anchor may expire after sampling.
 
 If a readiness check fails while sampling the monotonic clock, waitUntilReady completes with that original error and stack trace, including checks triggered by events or initialization completion. The wait subscription is cancelled on success, failure, disposal, or timeout.
@@ -52,6 +54,8 @@ snapshot. Pairings beyond receipt are reported as `invalidSample` even if
 elapsed time catches up before consensus. Query in bounded concurrency, deduplicate configured and resolved endpoints, require named provider diversity, and select deterministic maximum-support interval consensus. Equally supported disjoint results fail. A provider label is an application assertion, not proof of independence.
 
 Construction rejects source lists above `TrueTimeEngine.maximumSources` (1,024) with `ArgumentError`; no source is silently dropped. Consensus uses O(n log n) endpoint processing and O(n) retained state, with exact closed-interval boundary and provider-diversity semantics. Collection uses a separate monotonic Stopwatch budget, checked before transport invocation and after a query returns. Results observed at or after the budget expire are rejected even if the deadline Timer has not run. Each worker yields after 32 attempts so queued lifecycle/timer callbacks can run. Already accepted evidence may finalize and queue persistence after expiry; this bounded finalization and at most one synchronous injected callback/check step are deadline overhead. Synchronous application code and platform scheduling cannot be preempted, so the deadline is not a hard real-time return guarantee. No additional storage wait begins after the budget expires.
+
+The per-query `sourceTimeout` begins immediately before `TimeSource.query`, after permit acquisition. Waiting for a permit counts only against the cycle deadline. Synchronous invocation and asynchronous completion share one budget. At or beyond the cutoff the engine cancels the query with `sourceTimeout`, records the failure and excludes the sample, even when microtasks delay the timer. An expired or cancelled cycle retains its own cancellation reason. Other timely sources can establish quorum.
 
 One cycle runs per engine. Calls normally coalesce; invalidating an active cycle queues a replacement for a foreground resume. Cancellation propagates to built-in sockets/clients on deadline, disposal, or continuity loss. Permits belong to actual query futures, so noncooperative external implementations cannot inflate concurrency after timeout.
 
@@ -135,7 +139,7 @@ See the [offline restore design note](OFFLINE_RESTORE_DESIGN.md) for the Apple a
 
 Storage failures, timeouts, and superseded saves leave a valid in-memory anchor usable and emit `storageFailed` diagnostics. Restoring a usable anchor immediately completes readiness, without waiting for the network. Disposal cancels owned deadline timers while preserving ownership of already-running opaque backend writes and the newest queued snapshot.
 
-Successful consensus queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
+Publishing a new network anchor with persistence enabled queues a version-2 record even when sample collection runs to its deadline. Sync waits for persistence only within the cycle budget. Storage observation remains bounded by the source timeout and can report a failure after sync returns. The writer keeps its position until the backend settles.
 
 ### Linux virtualization and clock continuity
 

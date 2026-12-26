@@ -93,6 +93,137 @@ void main() {
       expect(next.providerGroupCount, 2);
     },
   );
+  group('refresh publication policy', () {
+    const policy = TrueTimeConfig(
+      maxUncertainty: Duration(milliseconds: 20),
+      driftPpm: 0,
+    );
+    late _PublicationClock probe;
+    late FakeScheduler scheduler;
+    late FakeStore store;
+    TrueTimeEngine create({bool auto = false}) {
+      final subject = TrueTimeEngine(
+        sources: [a, b],
+        clock: probe,
+        config: policy,
+        scheduler: scheduler,
+        store: store,
+        epochProvider: FakeEpochProvider(),
+        autoRefresh: auto,
+      );
+      addTearDown(subject.dispose);
+      return subject;
+    }
+
+    setUp(() {
+      probe = _PublicationClock()
+        ..samplingError = const Duration(milliseconds: 1);
+      scheduler = FakeScheduler();
+      store = FakeStore();
+    });
+
+    test(
+      'rejects one microsecond over, retries and accepts equality backwards',
+      () async {
+        final subject = create(auto: true);
+        expect((await subject.sync()).success, isTrue);
+        final before = subject.read();
+        expect(before.uncertainty, const Duration(milliseconds: 13));
+        final saved = store.record;
+        final events = <TimeEventKind>[];
+        subject.events.listen((event) => events.add(event.kind));
+        a.width = b.width = const Duration(microseconds: 17001);
+        a.offset = b.offset = const Duration(seconds: -1);
+        probe.reads = 0;
+        final result = await subject.sync();
+        expect(probe.reads, 7);
+        await Future<void>.delayed(Duration.zero);
+        expect(result.success, isFalse);
+        expect(result.error?.code, 'staleRefresh');
+        expect(subject.status.lastError?.code, 'staleRefresh');
+        expect(result.failures, isEmpty);
+        expect(subject.now(), before.utc);
+        expect(store.record, same(saved));
+        expect(events, contains(TimeEventKind.syncFailed));
+        expect(events, isNot(contains(TimeEventKind.synchronized)));
+        expect(scheduler.delay, lessThanOrEqualTo(const Duration(seconds: 1)));
+        a.width = b.width = const Duration(milliseconds: 17);
+        expect((await subject.sync()).success, isTrue);
+        expect(subject.read().uncertainty, policy.maxUncertainty);
+        expect(subject.now(), before.utc.subtract(const Duration(seconds: 1)));
+        expect(subject.status.lastError, isNull);
+        expect(store.record!['sequence'], 2);
+        expect(scheduler.delay, policy.refreshInterval);
+      },
+    );
+
+    test('retains expiry and restores the ready record offline', () async {
+      final subject = create();
+      expect((await subject.sync()).success, isTrue);
+      final expiry = scheduler.callback;
+      expect(expiry, isNotNull);
+      final before = subject.now();
+      a.width = b.width = const Duration(milliseconds: 18);
+      expect((await subject.sync()).error?.code, 'staleRefresh');
+      expect(scheduler.callback, same(expiry));
+      await subject.dispose();
+      probe.session = 'restart';
+      a.error = b.error = StateError('offline');
+      final restarted = create();
+      await restarted.initialize();
+      expect(restarted.read().restoredFromStorage, isTrue);
+      expect(restarted.now(), before);
+    });
+
+    test(
+      'publishes labeled stale estimates on cold start and stale refresh',
+      () async {
+        final subject = create();
+        a.width = b.width = const Duration(milliseconds: 18);
+        for (final seconds in [0, 1]) {
+          a.offset = b.offset = Duration(seconds: seconds);
+          expect((await subject.sync()).success, isTrue);
+          final reading = subject.read();
+          expect(reading.availability, TimeAvailability.stale);
+          expect(reading.utc, DateTime.utc(2026, 11, 11, 0, 0, seconds));
+          expect(store.record!['sequence'], seconds + 1);
+        }
+      },
+    );
+
+    for (final expired in [false, true]) {
+      test('incumbent age at publication, expired=$expired', () async {
+        final subject = create();
+        expect((await subject.sync()).success, isTrue);
+        probe.advance(policy.maxAnchorAge);
+        a.width = b.width = const Duration(milliseconds: 18);
+        probe.reads = 0;
+        probe.atPublication = () {
+          if (expired) probe.advance(const Duration(microseconds: 1));
+        };
+        final result = await subject.sync();
+        expect(result.success, expired);
+        expect(
+          subject.read().availability,
+          expired ? TimeAvailability.stale : TimeAvailability.ready,
+        );
+        expect(store.record!['sequence'], expired ? 2 : 1);
+      });
+    }
+
+    test('invalidation at publication discards both anchors', () async {
+      final subject = create();
+      expect((await subject.sync()).success, isTrue);
+      final saved = store.record;
+      a.width = b.width = const Duration(milliseconds: 18);
+      probe.reads = 0;
+      probe.atPublication = subject.invalidateContinuity;
+      expect((await subject.sync()).error?.code, 'continuityLost');
+      expect(subject.estimate(), isNull);
+      expect(store.record, same(saved));
+    });
+  });
+
   for (final loseSession in [false, true]) {
     test(
       'refresh publication failure with session loss = $loseSession',
