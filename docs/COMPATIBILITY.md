@@ -28,6 +28,8 @@ Foreground availability expiry uses the shared injected scheduler on all platfor
 
 The VM and Chrome consensus tests cover synchronous and microtask overruns, the exact source cutoff, alternate quorum, cycle cancellation and permit ownership after timeout. The timeout correction requires no changes to custom source signatures or version-2 records.
 
+The retained-quorum regression in `test/first_release_test.dart` fires the cycle timer after two immediate responses drain while a third stays pending. It checks cancellation, the saved source IDs and restoration after restart. The elapsed-time regressions in `test/consensus_scaling_test.dart` still use real time.
+
 Consensus scaling, source-count validation, starved-timer deadline handling, and exhaustive interval-oracle regressions run in core lanes and Chrome on both pinned SDKs. The 1,024-source limit applies to all platforms. [Windows AOT scaling measurements](CONSENSUS_PERFORMANCE.md) describe host observations, not mobile latency or a real-time deadline qualification.
 
 Checked uncertainty arithmetic and exact consensus intervals share a portable maximum of 2^53 - 1 microseconds. Overflow, drift, restore, and scheduler-registration regressions run in the core lanes and Chrome on both pinned SDKs. Native ownership tests also cover synchronous receive failure, original stack propagation, and cancellation races. These checks do not add platform or physical-device qualification; see the [uncertainty contract](SPECIFICATION.md#anchor-and-uncertainty) and [scheduling failure behavior](SPECIFICATION.md#lifecycle-and-diagnostics).

@@ -172,6 +172,8 @@ cd example
 flutter run -d windows
 ```
 
+The retained-quorum test controls the cycle timer so it can check which votes survive a deadline. Separate tests exercise real elapsed-time limits.
+
 The Flutter-independent engine is exported from core.dart. Inject MonotonicClock, TimeSource, BootEpochProvider, AnchorStore, TimeScheduler, and WallClockReader for deterministic tests. Custom sources must expose an immutable configurationKey and honor CancellationSignal to release resources promptly.
 
 No NTS authentication, TLS bypass, system-clock modification, untrusted wall-clock fallback, or OS-managed background worker is included. See the [threat model](SECURITY.md#threat-model) and the [specification, migration guidance, and release procedures](https://github.com/PSCHKLLR/flutter_true_time/tree/main/docs).
