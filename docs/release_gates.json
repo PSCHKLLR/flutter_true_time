@@ -1029,13 +1029,16 @@
       }
     },
     "name_availability": {
-      "status": "pending",
-      "note": "Source changed; fresh qualification evidence required.",
+      "status": "passed",
+      "note": "Verified package repository and availability of 3.1.3 on pub.dev.",
       "historicalEvidence": {
         "evidence": "docs/evidence/3.1.2-registry-availability.json",
         "sha256": "465b8d89dd5ce65b8fa86f512508aff24debd7bb888a10e03a95d4e3af8155f3",
         "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f"
-      }
+      },
+      "evidence": "docs/evidence/3.1.3-registry-availability.json",
+      "sha256": "5a3758c4651e46b947608bcebf36c7472e0c583ee1344529248e5f39d3cb69d2",
+      "sourceDigest": "829f84c048fcad7fa3b005d8b072d2348916e4fe79881a7f254566960522b173"
     },
     "archive_consumer": {
       "status": "pending",
