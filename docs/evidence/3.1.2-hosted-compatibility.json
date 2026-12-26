@@ -1,0 +1,227 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163",
+  "jobs": [
+    {
+      "name": "android (3.41.0, baseline)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578807153",
+      "conclusion": "success"
+    },
+    {
+      "name": "android (3.47.9, builtin)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578906210",
+      "conclusion": "success"
+    },
+    {
+      "name": "android (3.47.9, current)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578864078",
+      "conclusion": "success"
+    },
+    {
+      "name": "core (macos-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578804829",
+      "conclusion": "success"
+    },
+    {
+      "name": "core (macos-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578915768",
+      "conclusion": "success"
+    },
+    {
+      "name": "core (ubuntu-24.04, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578864117",
+      "conclusion": "success"
+    },
+    {
+      "name": "core (ubuntu-24.04, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578862828",
+      "conclusion": "success"
+    },
+    {
+      "name": "core (windows-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578806177",
+      "conclusion": "success"
+    },
+    {
+      "name": "core (windows-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578874721",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (ubuntu-24.04, linux, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578884418",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (ubuntu-24.04, linux, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578874064",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (windows-latest, windows, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578867114",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (windows-latest, windows, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578908886",
+      "conclusion": "success"
+    },
+    {
+      "name": "ios (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578805093",
+      "conclusion": "success"
+    },
+    {
+      "name": "ios (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578903213",
+      "conclusion": "success"
+    },
+    {
+      "name": "web (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578868951",
+      "conclusion": "success"
+    },
+    {
+      "name": "web (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/job/158578891833",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "android-baseline",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17658065094",
+      "digest": "sha256:55cca276a7c32f9315b5f64e52d9b3c7488ace9d52f7923dcce0e744aef3928c",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "android-builtin",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17657331577",
+      "digest": "sha256:6de5a708e6576e7b9a3a642335ac44286c59866709be4a5d8aae2ef4250beddc",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "android-current",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17658544893",
+      "digest": "sha256:ff06ee8aaf7c80b1d69609c79ee8b1b7707a41718dfa5befb161f394a7d88f76",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "core-macos-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17663265397",
+      "digest": "sha256:8463cfba59c11b493706bda5d0ba533923f1423bc405be4e03db38036db95600",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-macos-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17659095010",
+      "digest": "sha256:08cd4f7dce7a339fcdd6b1f61f1a95234bb2a5d3923e18337061939ea1f839e4",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "core-ubuntu-24.04-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17657835407",
+      "digest": "sha256:420ab3e4a101af8f7e6c6c9aa19eb3a6da114da19c26676ee75f00245584a46e",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-ubuntu-24.04-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17655999598",
+      "digest": "sha256:6b2f5ac1a094547ddfa6117fd23a10df8c1f0428490893b3237a332d07caae65",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "core-windows-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17657327520",
+      "digest": "sha256:2587310ab016a8e4f8cef73a45dca71dc1b40f7883138f661a937616a8766a3c",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "core-windows-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17655889495",
+      "digest": "sha256:bb61d235fe124ef7e0594fff999f5f145c4c52054edaacc4a8ec191485b200e8",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "desktop-linux-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17656867575",
+      "digest": "sha256:dd202aa4bc9f4498aec8f5c2f7b9cf3e56d930eb1711e2d4cbd8e8d9c5b5678c",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "desktop-linux-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17656298944",
+      "digest": "sha256:0def9b335286fdb4153e0d6eff5d8e5f56320f2bfc8e07adee6ec1589e5089c1",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "desktop-windows-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17658025238",
+      "digest": "sha256:6c962d0ef4a972938df198748b50acffe788b132679702e4064fe9f56f712b56",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "desktop-windows-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17657341388",
+      "digest": "sha256:66f81b7a717c940737d58eb0a239acc6346f718a5c80afd653224a86f06d40e7",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "ios-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17658135352",
+      "digest": "sha256:47dc900db87498bf4a009ff8fc58777947b1282145686067c8b67a32501bb462",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "ios-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17659419537",
+      "digest": "sha256:2ffbab3bc17cd85a65275884801b5c6ce712b0aead9362542c92fe6688c0b2a2",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "web-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17655924278",
+      "digest": "sha256:7482cb917866f43c4ced7db2e0bb1fbe23d4a3f91327db91498d92b27faed4d3",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "web-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319977163/artifacts/17656243803",
+      "digest": "sha256:4ebefdabc81814437e907a2bdc266844731f0a9fdc230adc95c2b7f380ab4b0e",
+      "sdk": "3.47.9"
+    }
+  ],
+  "gates": {
+    "linux_release": [
+      "desktop (ubuntu-24.04, linux, 3.47.9)",
+      "desktop (ubuntu-24.04, linux, 3.41.0)"
+    ],
+    "minimum_sdk": [
+      "core (ubuntu-24.04, 3.41.0)",
+      "core (macos-latest, 3.41.0)",
+      "core (windows-latest, 3.41.0)"
+    ],
+    "android_current": [
+      "android (3.47.9, current)"
+    ],
+    "android_builtin_kotlin": [
+      "android (3.47.9, builtin)"
+    ],
+    "windows_release": [
+      "desktop (windows-latest, windows, 3.47.9)",
+      "desktop (windows-latest, windows, 3.41.0)"
+    ],
+    "current_sdk": [
+      "core (windows-latest, 3.47.9)",
+      "core (ubuntu-24.04, 3.47.9)",
+      "core (macos-latest, 3.47.9)"
+    ],
+    "android_baseline": [
+      "android (3.41.0, baseline)"
+    ]
+  },
+  "verification": "All 17 jobs passed. ZIP hashes matched GitHub and all source inputs matched the manifest. Android current passed after Maven HTTP 429. Hosted Apple builds do not establish Xcode 27.2 or privacy archive qualification."
+}

@@ -1,0 +1,88 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926",
+  "candidateDigest": "0bb38ab9c1a3fdf34fecfcc86bbe3bd9b3a218793b117c3b05e54f079945e6af",
+  "dartVersion": "3.13.7",
+  "selectionCommit": "98a0a8375a74991faaa8c0f850249326126337da",
+  "selectedFileCount": 196,
+  "jobs": [
+    {
+      "name": "consumer (macos-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/job/158570191352",
+      "conclusion": "success"
+    },
+    {
+      "name": "consumer (macos-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/job/158570193727",
+      "conclusion": "success"
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/job/158570193396",
+      "conclusion": "success"
+    },
+    {
+      "name": "consumer (ubuntu-24.04, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/job/158570193463",
+      "conclusion": "success"
+    },
+    {
+      "name": "consumer (windows-latest, 3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/job/158570193432",
+      "conclusion": "success"
+    },
+    {
+      "name": "consumer (windows-latest, 3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/job/158570193961",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "candidate-consumer-macos-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/artifacts/17662342324",
+      "digest": "sha256:40165b19621c166174fe959251e69a4c23bdda0c5d9546c34b751ad407e6db1c",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "candidate-consumer-macos-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/artifacts/17657662231",
+      "digest": "sha256:b7aa0c0f841d52858f1aabb0210f7842b6fe72ba3614cb15e0860d2ccdd72235",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "candidate-consumer-ubuntu-24.04-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/artifacts/17658386440",
+      "digest": "sha256:ca42c26355a36f82ab1cb7edc4503a1253db08b9e1931880890f55f1d52b016a",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "candidate-consumer-ubuntu-24.04-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/artifacts/17659263884",
+      "digest": "sha256:36227c4744f67e9428bb7c5816523265002f100b5942f5508f848345b2d2b967",
+      "sdk": "3.47.9"
+    },
+    {
+      "name": "candidate-consumer-windows-latest-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/artifacts/17657288513",
+      "digest": "sha256:9f8c28c1ff605238915c06ec44f8423bc4d56f8feb1fd301fa55f56a61790863",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "candidate-consumer-windows-latest-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926/artifacts/17656263555",
+      "digest": "sha256:64a8964957c9329454e1fe1a5eb377a2540e5f23a42bf7b167640fed2394b690",
+      "sdk": "3.47.9"
+    }
+  ],
+  "verification": [
+    "All six external consumers passed.",
+    "Artifact checksums matched GitHub Actions records.",
+    "All consumers used the same source commit and candidate digest.",
+    "Each consumer resolved flutter_true_time 3.1.2 from a local path.",
+    "Ubuntu Flutter 3.47.9 passed after a Maven Central HTTP 429 retry.",
+    "Physical-device qualification and publication approval remain separate."
+  ]
+}

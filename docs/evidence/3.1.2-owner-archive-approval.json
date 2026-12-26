@@ -1,0 +1,24 @@
+{
+  "version": "3.1.2",
+  "sourceCommit": "16c98dbb9b35979176130e155725557a2d4613d1",
+  "sourceDigest": "7ba7dd61d78c45f8dcc777f772415d2dadb402c09ca18cb47ceea82b9594da5f",
+  "candidateDigest": "0bb38ab9c1a3fdf34fecfcc86bbe3bd9b3a218793b117c3b05e54f079945e6af",
+  "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/51319976926",
+  "selectedFileCount": 196,
+  "approvalDate": "2026-12-24",
+  "approval": "The maintainer explicitly approved the reviewed 196-file release candidate and seven publication exceptions in the release conversation.",
+  "publicationException": {
+    "version": "3.1.2",
+    "approvalReference": "Explicit maintainer approval in the flutter_true_time v3.1.2 release conversation, 24 December 2026 MYT.",
+    "waivedGates": [
+      "apple_xcode",
+      "physical_lifecycle",
+      "persistence_native",
+      "read_performance",
+      "apple_privacy_archive",
+      "provenance_dependencies",
+      "owned_repository_security"
+    ]
+  },
+  "publicationAuthorization": "The maintainer authorizes publication of this exact candidate after the remaining release preflight and CI checks pass. Outstanding qualification results remain pending or blocked."
+}
