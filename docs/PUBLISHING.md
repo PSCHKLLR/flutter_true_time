@@ -33,7 +33,7 @@ your Git settings unchanged.
 
 ## Choosing a version bump
 
-When preparing the release PR, [align the public docs with the candidate version](PORTFOLIO.md#312-compatibility-review) before qualification. The version bump tool leaves `docs/public/` unchanged. Review those pages in a separate documentation commit before tagging.
+When preparing the release PR, [align the public docs with the candidate version](PORTFOLIO.md#release-compatibility-review) before qualification. The version bump tool leaves `docs/public/` unchanged. Review those pages in a separate documentation commit before tagging.
 
 Use [Semantic Versioning](https://semver.org/) and choose the bump based on the
 changes shipping since the previous release.

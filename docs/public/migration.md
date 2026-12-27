@@ -3,7 +3,13 @@ title: Releases and changelog
 description: Flutter True Time release notes and migration steps for HTTPS sources, saved anchors, and the TrueTime API.
 ---
 
-These notes cover the [published 3.1.2 package](https://pub.dev/packages/flutter_true_time/versions/3.1.2). See [installation](installation.md) for the SDK requirements.
+These notes cover the [3.1.3 package](https://pub.dev/packages/flutter_true_time/versions/3.1.3). See [installation](installation.md) for the SDK requirements.
+
+## Upgrade from 3.1.2 to 3.1.3
+
+No API or saved anchor migration is required. If your app handles sync failures, check for `staleRefresh`. The previous reading can still be ready. Sample it again before use. Automatic refresh retries with backoff.
+
+For custom sources, include synchronous setup in the [source timeout](configuration.md#sources-and-storage). The Android library no longer sets its own Gradle version. Use the Flutter package version in `pubspec.yaml`.
 
 ## Upgrade from 3.1.1 to 3.1.2
 
@@ -35,7 +41,7 @@ Existing event switches and implementations still work. A valid v2 anchor from 3
 
 ## Migrate from 1.x
 
-Version 2.0.0 introduced these breaking renames, which also apply when upgrading directly to 3.1.2.
+Version 2.0.0 introduced these breaking renames, which also apply when upgrading directly to 3.1.3.
 
 | Through 1.0.0 | From 2.0.0 |
 | --- | --- |
@@ -53,10 +59,10 @@ Update your dependency and import to `flutter_true_time` and `package:flutter_tr
 ## Release history and sources
 
 - [Published versions on pub.dev](https://pub.dev/packages/flutter_true_time/versions)
-- [Full changelog through 3.1.2](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/CHANGELOG.md)
-- [3.0.0 upgrade notes](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/README.md#upgrading-to-300)
-- [Migration guide](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/docs/MIGRATION.md)
+- [Full changelog through 3.1.3](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/CHANGELOG.md)
+- [3.0.0 upgrade notes](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/README.md#upgrading-to-300)
+- [Migration guide](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/docs/MIGRATION.md)
 - [Issue tracker](https://github.com/PSCHKLLR/flutter_true_time/issues)
-- [3.1.2 source](https://github.com/PSCHKLLR/flutter_true_time/tree/v3.1.2)
+- [3.1.3 source](https://github.com/PSCHKLLR/flutter_true_time/tree/v3.1.3)
 
-PSCHKLLR maintains flutter_true_time independently. Its design and API draw on trusted_time. See the [project license](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/LICENSE) and [full third-party notices](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/THIRD_PARTY_NOTICES.md), including Copyright (c) 2026 TrustedTime Contributors and Copyright 2024-2026 Sahad2701.
+PSCHKLLR maintains flutter_true_time independently. Its design and API draw on trusted_time. See the [project license](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/LICENSE) and [full third-party notices](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/THIRD_PARTY_NOTICES.md), including Copyright (c) 2026 TrustedTime Contributors and Copyright 2024-2026 Sahad2701.
