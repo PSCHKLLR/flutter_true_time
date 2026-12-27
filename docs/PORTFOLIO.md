@@ -20,11 +20,15 @@ Compare `docs/public/` with `_astro/src/content/docs/docs/flutter_true_time/` at
 
 Preserve `upgrade-from-300-to-311` alongside `upgrade-from-311-to-312` on the migration page. The platform page adds `linux-clock-continuity`. Keep both deep links to boot verification. Preserve the [project license](../LICENSE), [third-party notices](../THIRD_PARTY_NOTICES.md) and attribution when reviewing republication rights. The Git tree supplies these pages. `.pubignore` excludes `docs/` from the package.
 
-## 3.1.2 compatibility review
+## Release compatibility review
 
-The [v3.1.2 tag](https://github.com/PSCHKLLR/flutter_true_time/tree/b8a61cfd7273a9970af18703451931300986a33e) contains all nine pages but still installs 3.1.1. The updated pages here target [pub.dev 3.1.2](https://pub.dev/packages/flutter_true_time/versions/3.1.2). The archive SHA-256 is `df0c9e69f4ec1f37b8580ad15f1d3178c4b74ff4e36b9d8da43c5ae1b2c3a016`. All 23 files under `lib/` and three under `example/lib/` matched the tag byte for byte. The SDK requirements remain Flutter 3.41.0 or later and Dart `>=3.11.0 <4.0.0`.
+The 3.1.3 guides cover source deadlines and refresh failures. Keep the new `upgrade-from-312-to-313` heading alongside the earlier migration links. SDK requirements are unchanged. The versioned links target the upcoming tag and package.
 
 Before the next tag, compare the candidate version in `pubspec.yaml` with [installation](public/installation.md), including the exact `flutter pub add` command. Update current version labels, API and example links, SDK constraints and migration notes together. Preserve historical headings and release notes. The [portfolio importer](https://github.com/PSCHKLLR/PSCHKLLR.github.io/pull/121) rejects a stale installation pin even when GitHub and pub.dev agree.
+
+## Historical 3.1.2 compatibility review
+
+The [v3.1.2 tag](https://github.com/PSCHKLLR/flutter_true_time/tree/b8a61cfd7273a9970af18703451931300986a33e) contains all nine pages but still installs 3.1.1. The previous guides targeted [pub.dev 3.1.2](https://pub.dev/packages/flutter_true_time/versions/3.1.2). The archive SHA-256 is `df0c9e69f4ec1f37b8580ad15f1d3178c4b74ff4e36b9d8da43c5ae1b2c3a016`. All 23 files under `lib/` and three under `example/lib/` matched the tag byte for byte. The SDK requirements remain Flutter 3.41.0 or later and Dart `>=3.11.0 <4.0.0`.
 
 ## Historical 3.1.1 baseline
 
