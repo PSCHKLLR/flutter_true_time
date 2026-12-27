@@ -1,0 +1,24 @@
+{
+  "version": "3.1.3",
+  "sourceCommit": "89122245cfad99842ce2d1ef4b2e3cdda5f3742e",
+  "sourceDigest": "829f84c048fcad7fa3b005d8b072d2348916e4fe79881a7f254566960522b173",
+  "candidateDigest": "20096bdfff6b6739e8b7a37708b95caaa9afe4d268325b4adffcc1fe1611e12d",
+  "candidateManifestRun": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/52004143633",
+  "selectedFileCount": 197,
+  "approvalDate": "2026-12-26",
+  "approval": "The owner explicitly approved this exact 197-file archive and seven exceptions. Private reporting verification remains pending under #104.",
+  "publicationException": {
+    "version": "3.1.3",
+    "approvalReference": "Owner confirmation in the 3.1.3 release conversation on 26 December 2026 UTC for this candidate digest.",
+    "waivedGates": [
+      "apple_xcode",
+      "physical_lifecycle",
+      "persistence_native",
+      "read_performance",
+      "apple_privacy_archive",
+      "provenance_dependencies",
+      "owned_repository_security"
+    ]
+  },
+  "publicationAuthorization": "The owner authorized auto-merge and publication of this exact candidate after all required checks pass. The exceptions do not establish qualification."
+}
