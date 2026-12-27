@@ -1,0 +1,120 @@
+{
+  "version": "3.1.3",
+  "sourceCommit": "89122245cfad99842ce2d1ef4b2e3cdda5f3742e",
+  "sourceDigest": "829f84c048fcad7fa3b005d8b072d2348916e4fe79881a7f254566960522b173",
+  "run": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/52004515050",
+  "jobs": [
+    {
+      "name": "browser (3.41.0)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/52004515050/job/160792266334",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser (3.47.9)",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/52004515050/job/160792266605",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "live-web-3.41.0",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/52004515050/artifacts/17933858029",
+      "digest": "sha256:4244ba86c1759571c2a577fc15aae5f59740cec978c48b6a95f2792d3a587376",
+      "sdk": "3.41.0"
+    },
+    {
+      "name": "live-web-3.47.9",
+      "url": "https://github.com/PSCHKLLR/flutter_true_time/actions/runs/52004515050/artifacts/17933497980",
+      "digest": "sha256:de9b60f50939f2979ea0884c70bfd8a939656b99a64755f67d6e936854da67fe",
+      "sdk": "3.47.9"
+    }
+  ],
+  "cases": [
+    {
+      "sdk": "3.41.0",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.41.0",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.47.9",
+      "mode": "js",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    },
+    {
+      "sdk": "3.47.9",
+      "mode": "wasm",
+      "browser": "Chrome/158.0.8127.88",
+      "groups": [
+        "httpbin-org",
+        "httpbingo-org"
+      ],
+      "availability": "ready",
+      "failures": [
+        "invalidDate",
+        "httpTransport",
+        "cachedResponse",
+        "httpTransport",
+        "cancelled",
+        "cachedResponse",
+        "cachedResponse"
+      ],
+      "aborted": true,
+      "offline": "unavailable"
+    }
+  ],
+  "workflowCommit": "51474abe0bc784272ea1dea3029413d904b4ce73",
+  "verification": "Verified both archive hashes and source fingerprints. Chrome ran JavaScript and WebAssembly on both SDKs with live HTTPS, CORS, cache, cancellation and offline reload probes."
+}
