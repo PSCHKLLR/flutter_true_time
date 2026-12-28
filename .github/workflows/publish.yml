@@ -142,6 +142,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    outputs:
+      verified_stable: ${{ steps.portfolio.outputs.verified_stable }}
     steps:
       - uses: actions/checkout@v7.0.1
       - run: python3 .github/scripts/release.py metadata
@@ -167,3 +169,32 @@ jobs:
             args+=(--latest=false)
           fi
           gh release create "$tag" "${args[@]}"
+      - name: Verify eligibility for optional portfolio notification
+        id: portfolio
+        if: >-
+          success() && vars.PORTFOLIO_NOTIFY_ENABLED == 'true' &&
+          github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') &&
+          github.event.deleted == false && github.event.forced == false &&
+          needs.metadata.outputs.prerelease == 'false'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
+        run: python3 .github/scripts/release_notification.py
+
+  notify-portfolio:
+    # Never a dependency of package publication or GitHub Release creation.
+    needs: github-release
+    if: >-
+      vars.PORTFOLIO_NOTIFY_ENABLED == 'true' &&
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') &&
+      github.event.deleted == false && github.event.forced == false &&
+      needs.github-release.result == 'success' &&
+      needs.github-release.outputs.verified_stable == 'true'
+    permissions: {}
+    uses: PSCHKLLR/PSCHKLLR.github.io/.github/workflows/notify-project-release.yml@ffd7a9cbfea1cd9bb8902948e1d7fe459124729e
+    with:
+      project: flutter_true_time
+      ref: ${{ github.ref }}
+    secrets:
+      PORTFOLIO_SYNC_TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}
