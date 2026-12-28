@@ -2,12 +2,59 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import release_notification as notification
+
+
+class NotificationWorkflowTests(unittest.TestCase):
+    """Check the release wiring without credentials, checkout actions or a dispatch."""
+
+    @classmethod
+    def setUpClass(cls):
+        workflow = (Path(__file__).parents[1] / 'workflows/publish.yml').read_text()
+        before, caller = workflow.split('  notify-portfolio:\n', 1)
+        cls.release = before.split('  github-release:\n', 1)[1]
+        cls.caller = re.split(r'\n  [\w-]+:', caller, maxsplit=1)[0]
+        cls.verifier = cls.release.split('        id: portfolio\n', 1)[1]
+
+    def test_only_a_successful_verified_release_can_notify(self):
+        self.assertIn('    needs: github-release\n', self.caller)
+        self.assertIn('verified_stable: ${{ steps.portfolio.outputs.verified_stable }}', self.release)
+        # All guards must be conjunctive. A failed, skipped or cancelled job
+        # cannot send a hint even if its verification step produced an output.
+        condition = self.caller.split('if: >-', 1)[1].split('\n    permissions:', 1)[0]
+        self.assertEqual({part.strip() for part in condition.split('&&')}, {
+            "vars.PORTFOLIO_NOTIFY_ENABLED == 'true'",
+            "github.event_name == 'push'",
+            "startsWith(github.ref, 'refs/tags/v')",
+            'github.event.deleted == false',
+            'github.event.forced == false',
+            "needs.github-release.result == 'success'",
+            "needs.github-release.outputs.verified_stable == 'true'",
+        })
+
+    def test_verification_is_optional_and_skips_prereleases(self):
+        self.assertIn("success() && vars.PORTFOLIO_NOTIFY_ENABLED == 'true'", self.verifier)
+        self.assertIn("needs.metadata.outputs.prerelease == 'false'", self.verifier)
+        self.assertIn('continue-on-error: true', self.verifier)
+        self.assertIn('run: python3 .github/scripts/release_notification.py', self.verifier)
+
+    def test_caller_is_pinned_and_passes_only_the_notification_secret(self):
+        self.assertRegex(self.caller, r'(?m)^    uses: PSCHKLLR/PSCHKLLR\.github\.io/'
+                         r'\.github/workflows/notify-project-release\.yml@[a-f0-9]{40}$')
+        self.assertIn('    permissions: {}\n', self.caller)
+        inputs = self.caller.split('    with:', 1)[1].strip().splitlines()
+        self.assertEqual([line.strip() for line in inputs], [
+            'project: flutter_true_time',
+            'ref: ${{ github.ref }}',
+            'secrets:',
+            'PORTFOLIO_SYNC_TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}',
+        ])
 
 
 class VerifiedStableTests(unittest.TestCase):
