@@ -66,11 +66,43 @@ sleep 10
 xcrun simctl launch <simulator-udid> dev.pschkllr.flutterTrueTimeExample
 ```
 
-Record each run with the environment type and device/runtime build, OS and Flutter versions, exact commands, source digest, observations, and test and launcher logs. Include the transition, both UTC readings and their uncertainties, the pause-to-resume duration, UTC advance, and reference bounds from `NATIVE_LIFECYCLE_REPORT`. The Android scenario exercises display sleep and forced device idle in the emulator. The iOS scenario exercises app background and foreground in the simulator. Physical sleep/resume qualification remains pending.
+Record each run with the environment type and device/runtime build, OS and Flutter versions, exact commands, source digest, observations, and test and launcher logs. Include the transition, both UTC readings and their uncertainties, the pause-to-resume duration, UTC advance, and reference bounds from `NATIVE_LIFECYCLE_REPORT`. The Android scenario exercises display sleep and forced device idle in the emulator. The iOS scenario exercises app background and foreground in the simulator. Full frozen-candidate physical lifecycle qualification remains pending; the supplementary physical iPhone run below is separate.
+
+## Supplementary physical iPhone evidence — 29 December 2026
+
+Issue #147 records a physical iPhone 11 (iOS 26.6, build 23G71, arm64e) run against trunk commit `1e3994a585e2f2be43440b70702bd1fc854d29eb` (3.1.3), using Flutter 3.47.9, Dart 3.13.7 and Xcode 26.6. The [sanitized report](evidence/3.1.3-ios-physical-2026-12-29.json) retains the actual observations, raw benchmark reports, harness/fixture/lockfile hashes and executable identities. The [archived test-only harness](evidence/ios-physical-qualification-harness.dart.txt) adapts the existing deterministic lifecycle and restart fixtures and reuses the native read fixture. Package runtime source and lockfiles were unchanged; the disposable example host had development signing and generated platform configuration changes.
+
+| Scenario | Observation |
+| --- | --- |
+| Native clock | `darwin.mach_continuous.us.v1`, 1 µs resolution; sleep-inclusive, stable session and nondecreasing elapsed time. |
+| Background / foreground | Automated app switch to Settings and back; paused 14.696768 s. Projected UTC advance 55.641208 s; independently sampled wall-clock interval 55.641065–55.641098 s, within 25.574 ms combined uncertainty. |
+| Screen lock / unlock | Owner-assisted screen lock; paused 24.349104 s. Projected UTC advance 46.746292 s; reference interval 46.746049–46.746228 s, within 36.417 ms combined uncertainty. |
+| Native persistence | Fresh private Keychain namespace initially empty; fixture synchronization persisted a readable record with bounded monotonic sampling and no verified iOS boot proof. |
+| Process restart | Three profile and three release fresh processes (six distinct PIDs). Seed remained readable, fixture sources rejected sync, estimate remained null and strict UTC threw. No offline anchor restoration was claimed. |
+
+The lifecycle and restart sources are deterministic synthetic UTC fixtures; this is not live network qualification. Screen lock was owner-observed and the pause/resume transition measured in the same app process, not independently instrumented deep sleep. The default iOS failure-closed restart contract is unchanged. No OS reboot, system time changes, or personal app data access was required.
+
+To reproduce the supplementary procedure in an isolated checkout of the tested revision, copy the archived harness into `example/lib/ios_qualification.dart`, choose a fresh run ID and a disposable app identifier with valid development signing, then:
+
+```sh
+cd example
+flutter pub get --enforce-lockfile
+flutter build ios --profile -t lib/ios_qualification.dart
+# Install and launch the development-signed app on the physical device.
+# At READY background, leave it for at least 10 seconds and return to the same process.
+# At READY lock-sleep, lock for at least 10 seconds, unlock and return.
+# At READY for process restart, copy the generated JSON before relaunch.
+# Use an installation-preserving relaunch via Xcode/devicectl; repeat three times.
+flutter build ios --release -t lib/ios_qualification.dart
+# Update the same disposable installation, preserving its seed and marker.
+# Relaunch three fresh processes; copy each completed report before the next launch.
+```
+
+The harness writes complete JSON atomically to its private temporary directory. Use Xcode/device tools to copy only this test app's report. For a different revision update the harness source label; for a new run change its namespace/run ID. The archived source is evidence, not a supported production example. See [read timings](NATIVE_READ_PERFORMANCE.md#supplementary-physical-iphone-latency) for the separate profile and release latency lanes. The run is supplemental, not qualification of the exact frozen publication candidate; no release gate is promoted.
 
 ## Read performance
 
-Issue #10 adds a shared offline fixture, a standalone release app with JSON export, a profile integration driver, and separate host GC telemetry. Follow the [native measurement procedure](NATIVE_READ_PERFORMANCE.md) for paired before/after runs. Representative Android and iOS release-build latency, allocation/GC, and native resource observations remain pending until executed on physical targets.
+Issue #10 adds a shared offline fixture, a standalone release app with JSON export, a profile integration driver, and separate host GC telemetry. Follow the [native measurement procedure](NATIVE_READ_PERFORMANCE.md) for paired before/after runs. Current-version physical iPhone release/profile latency is recorded in the supplementary report above; representative Android measurements, paired mobile comparisons, allocation/GC and native-resource observations remain pending.
 
 Measure synchronous `now()` and `read()` on representative release builds. Record the hardware, OS, SDK, clock adapter, build mode, warmup, iteration count, latency distribution and allocations per read. Use an allocation profiler appropriate to the target and distinguish sampled results from exact counts. `tool/benchmark.dart` provides a Windows/Linux/macOS AOT latency smoke measurement when compiled with `dart compile exe`. Record representative mobile and browser results separately. Attach the methodology and raw results to the `read_performance` gate.
 

@@ -69,6 +69,19 @@ The driver saves `build/integration_response_data.json`; rename each result befo
 
 Collect a separate allocation/GC trace for the same workload and configuration, clearly naming what the tool measures and its instrumentation overhead. Flutter release and profile measurements are different lanes. Host AOT GC logs, Dart heap allocations, and native allocator calls must not be presented as interchangeable. Physical targets were not available during initial host collection; their qualification remains pending.
 
+## Supplementary physical iPhone latency
+
+On 29 December 2026, the owner supplied an iPhone 11 (iOS 26.6, build 23G71). Issue #147 records [raw device reports](evidence/3.1.3-ios-physical-2026-12-29.json) from trunk `1e3994a585e2f2be43440b70702bd1fc854d29eb`, with the identical shared fixture. Three profile and three release fresh app processes each ran all four modes for both foreground settings: 25 batches of 10,000 calls per mode after 10,000 warmup calls. The total measured workload was 12 million calls including loop baseline. The host verified six distinct process IDs and the native Darwin domain on all reports; signed build and fixture hashes are recorded. See the [device procedure](DEVICE_QUALIFICATION.md#supplementary-physical-iphone-evidence--29-december-2026).
+
+Release-mode run-median ranges, in µs per call (quantiles of batch means):
+
+| Foreground maintenance | Snapshot | Read | Now |
+| --- | ---: | ---: | ---: |
+| Disabled | 0.154–0.157 | 0.225–0.259 | 0.218–0.223 |
+| Enabled | 0.137–0.138 | 0.211–0.219 | 0.210–0.213 |
+
+The exact values and profile observations are in the JSON; this is a current-version latency smoke, not a paired before/after comparison or an individual-call tail distribution. Allocation/GC, native resource and thermal/power profiling were not collected. This supplements the historical scope of #10 without reopening it or qualifying a frozen release candidate.
+
 ## Separate host GC telemetry
 
 `tool/benchmark_native_gc.dart` warms up 100,000 calls and marks a two-million-call loop. Run baseline/snapshot/read/now and both foreground settings three times each for both source revisions:
@@ -100,4 +113,4 @@ Loop/callback baseline medians ranged 0.00565–0.01258 µs. Thermal/power state
 
 The [paired GC artifact](evidence/native-read-gc-paired-windows.json) retains all 48 marked runs as raw numeric rows plus summaries, source/fixture/parser/snapshot hashes, and toolchain identity. Before and after groups ran sequentially, separately from the latency runs. With foreground maintenance disabled, observed young growth was approximately 208 → 144 bytes/snapshot and 462 → 398 bytes/read or now. The respective rounding contributions were at most about 10.4 → 7.2 and 23.2 → 19.9 bytes/call; omitted edge spans remain additional uncertainty. Foreground read/now observations ranged about 683–705 → 435–448 bytes/call, including timer maintenance. No-read controls produced no marked scavenges and therefore no growth estimate. These are rounded young-heap observations, not exact allocation totals or proof of native allocator behavior.
 
-Local validation passed 253 Dart core tests, 258 Flutter core/facade tests, two example tests, and formatting. Analysis of the changed files passed; whole-example analysis on the installed newer SDK also reports the pre-existing Material import deprecation in `example/lib/main.dart`. The attempted Windows standalone release-app build could not run without a suitable Visual Studio toolchain. Android/iOS CI now compiles the benchmark entry point separately from the demo; no build check establishes runtime/device qualification. Representative mobile timing, allocation/GC, and native-resource profiling remain pending, so #10 is not closed by this comparison.
+Local validation passed 253 Dart core tests, 258 Flutter core/facade tests, two example tests, and formatting. Analysis of the changed files passed; whole-example analysis on the installed newer SDK also reports the pre-existing Material import deprecation in `example/lib/main.dart`. The attempted Windows standalone release-app build could not run without a suitable Visual Studio toolchain. Android/iOS CI now compiles the benchmark entry point separately from the demo; no build check establishes runtime/device qualification. At the time of this Windows comparison, representative mobile timing, allocation/GC, and native-resource profiling remained pending. #10 subsequently closed under its revised non-physical scope; see the supplementary physical iPhone results above.
