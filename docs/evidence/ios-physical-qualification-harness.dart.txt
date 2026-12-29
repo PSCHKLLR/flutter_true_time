@@ -1,0 +1,279 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_true_time/flutter_true_time.dart';
+import 'src/native_read_fixture.dart';
+
+const runId = 'ios-20261229-fzqvW9';
+final reportPath = '${Directory.systemTemp.path}/ft-ios-$runId.json';
+final markerPath = '${Directory.systemTemp.path}/ft-ios-$runId-seeded';
+final report = <String, Object?>{
+  'runId': runId,
+  'source': '1e3994a585e2f2be43440b70702bd1fc854d29eb',
+  'buildMode': kReleaseMode
+      ? 'release'
+      : kProfileMode
+      ? 'profile'
+      : 'debug',
+  'os': Platform.operatingSystemVersion,
+};
+final phaseText = ValueNotifier<String>('Starting qualification…');
+void check(bool value, String name) {
+  if (!value) throw StateError('FAIL: $name');
+  debugPrintSynchronously('FT_QA PASS $name');
+}
+
+Future<void> save(String stage) async {
+  report['stage'] = stage;
+  final f = File('$reportPath.pending');
+  await f.writeAsString(jsonEncode(report), flush: true);
+  await f.rename(reportPath);
+  phaseText.value = stage;
+  debugPrintSynchronously('FT_QA_REPORT ${jsonEncode(report)}');
+}
+
+class Fixture implements TimeSource {
+  Fixture(this.id, {this.offline = false, this.kind = 'restart'});
+  @override
+  final String id;
+  bool offline;
+  final String kind;
+  @override
+  String get endpoint => id;
+  @override
+  String get providerGroup => id;
+  @override
+  String get configurationKey => 'native-$kind-fixture:$id:v1';
+  @override
+  Future<TimeSample> query(
+    MonotonicClock clock,
+    Duration timeout, {
+    CancellationSignal? cancellation,
+  }) async {
+    cancellation?.throwIfCancelled();
+    if (offline) throw StateError('Deliberately offline');
+    final at = clock.snapshot();
+    return TimeSample(
+      utc: DateTime.utc(2026, 11, 12).add(at.elapsed),
+      at: at,
+      uncertainty: const Duration(milliseconds: 10),
+    );
+  }
+}
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('True Time Hardware QA')),
+        body: Center(
+          child: ValueListenableBuilder<String>(
+            valueListenable: phaseText,
+            builder: (_, value, __) => Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(value, textAlign: TextAlign.center),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(run());
+  });
+}
+
+Future<void> run() async {
+  try {
+    final clock = createPlatformClock();
+    final first = clock.snapshot();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final second = clock.snapshot();
+    check(Platform.isIOS, 'physical-target build reports iOS');
+    check(
+      clock.capabilities.domain == 'darwin.mach_continuous.us.v1',
+      'native Darwin mach_continuous clock',
+    );
+    check(clock.includesSleep, 'clock includes sleep');
+    check(
+      first.sessionId == second.sessionId && second.elapsed >= first.elapsed,
+      'stable session and monotonic tick',
+    );
+    check(
+      clock.capabilities.resolution >= Duration.zero,
+      'nonnegative resolution',
+    );
+    report['clock'] = {
+      'domain': clock.capabilities.domain,
+      'includesSleep': clock.includesSleep,
+      'resolutionUs': clock.capabilities.resolution.inMicroseconds,
+      'sessionStable': true,
+      'monotonic': true,
+    };
+    final config = PersistenceConfig(
+      namespace: 'dev.pschkllr.flutter_true_time.qualification.$runId',
+    );
+    final epoch = createPlatformEpochProvider(config);
+    final store = SecureAnchorStore.open(config);
+    final proof = await epoch.currentEpoch(clock.capabilities);
+    check(!(proof?.isValid ?? false), 'iOS does not claim boot proof');
+    final seeded = await File(markerPath).exists();
+    final engine = TrueTimeEngine(
+      clock: clock,
+      store: store,
+      epochProvider: epoch,
+      sources: [
+        Fixture('fixture-a', offline: seeded),
+        Fixture('fixture-b', offline: seeded),
+      ],
+      autoRefresh: false,
+    );
+    try {
+      if (!seeded) {
+        check(
+          await store.load().timeout(const Duration(seconds: 3)) == null,
+          'fresh namespace empty',
+        );
+        final start = clock.snapshot().elapsed;
+        check((await engine.sync()).success, 'fixture seed sync');
+        final stored = await store.load().timeout(const Duration(seconds: 3));
+        check(stored != null, 'native keychain seed readable');
+        final record = AnchorRecord.fromMap(stored!);
+        check(record.epoch == proof, 'record epoch equals unknown proof');
+        check(
+          record.monotonic >= start &&
+              record.monotonic <= clock.snapshot().elapsed,
+          'persisted sample bounded',
+        );
+        report['persistenceSeed'] = {
+          'readable': true,
+          'unknownProof': true,
+          'sampleBounded': true,
+        };
+      } else {
+        final stored = await store.load().timeout(const Duration(seconds: 3));
+        check(stored != null, 'seed survives process relaunch');
+        final record = AnchorRecord.fromMap(stored!);
+        check(record.epoch == proof, 'relaunch has no verified boot proof');
+        await engine.initialize();
+        check(!(await engine.sync()).success, 'offline sources reject sync');
+        check(engine.estimate() == null, 'offline estimate unavailable');
+        bool rejectsNow = false;
+        try {
+          engine.now();
+        } on TrueTimeException {
+          rejectsNow = true;
+        }
+        check(rejectsNow, 'offline strict now rejected');
+        report['restart'] = {
+          'seedReadable': true,
+          'strictUnavailable': true,
+          'estimateUnavailable': true,
+          'sourceOffline': true,
+        };
+      }
+    } finally {
+      await engine.dispose();
+    }
+    if (!seeded) {
+      final a = Fixture('fixture-a', kind: 'lifecycle'),
+          b = Fixture('fixture-b', kind: 'lifecycle');
+      await TrueTime.initialize(clock: clock, sources: [a, b]);
+      await TrueTime.waitUntilReady();
+      a.offline = b.offline = true;
+      try {
+        final transitions = <Map<String, Object?>>[];
+        for (final scenario in ['background', 'lock-sleep']) {
+          check(
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+            'foreground before $scenario',
+          );
+          DateTime? pausedAt;
+          final resumed = Completer<Duration>();
+          final listener = AppLifecycleListener(
+            onPause: () => pausedAt ??= DateTime.timestamp(),
+            onResume: () {
+              if (pausedAt != null && !resumed.isCompleted)
+                resumed.complete(DateTime.timestamp().difference(pausedAt!));
+            },
+          );
+          try {
+            final before = capture();
+            await save(
+              'READY $scenario (pause for at least 10 seconds, return to app)',
+            );
+            final dwell = await resumed.future.timeout(
+              const Duration(minutes: 4),
+            );
+            final after = capture();
+            final advance = after.$2.utc.difference(before.$2.utc);
+            final bound = before.$2.uncertainty + after.$2.uncertainty;
+            final low = after.$1.difference(before.$3),
+                high = after.$3.difference(before.$1);
+            check(dwell >= const Duration(seconds: 5), '$scenario dwell >=5s');
+            check(
+              before.$2.availability == TimeAvailability.ready &&
+                  after.$2.availability == TimeAvailability.ready,
+              '$scenario stays ready offline',
+            );
+            check(
+              low >= advance - bound && high <= advance + bound,
+              '$scenario UTC advance within reference uncertainty',
+            );
+            transitions.add({
+              'scenario': scenario,
+              'utcBefore': before.$2.utc.toIso8601String(),
+              'utcAfter': after.$2.utc.toIso8601String(),
+              'uncertaintyBeforeUs': before.$2.uncertainty.inMicroseconds,
+              'uncertaintyAfterUs': after.$2.uncertainty.inMicroseconds,
+              'pausedToResumedUs': dwell.inMicroseconds,
+              'utcAdvanceUs': advance.inMicroseconds,
+              'referenceLowerUs': low.inMicroseconds,
+              'referenceUpperUs': high.inMicroseconds,
+              'advanceUncertaintyUs': bound.inMicroseconds,
+            });
+            report['lifecycle'] = transitions;
+            await save('PASS $scenario');
+          } finally {
+            listener.dispose();
+          }
+          if (scenario == 'background')
+            await Future<void>.delayed(const Duration(seconds: 3));
+        }
+      } finally {
+        await TrueTime.dispose();
+      }
+      await File(markerPath).writeAsString(runId, flush: true);
+      await save('READY for process restart');
+    } else {
+      final results = <Map<String, Object?>>[];
+      for (final foreground in [false, true]) {
+        for (final mode in ['baseline', 'snapshot', 'read', 'now']) {
+          final r = await benchmarkReads(mode: mode, foreground: foreground);
+          check(
+            r['clockDomain'] == 'darwin.mach_continuous.us.v1',
+            'benchmark $foreground/$mode native domain',
+          );
+          results.add(r);
+        }
+      }
+      report['benchmark'] = results;
+      await save('PASS restart + latency smoke');
+    }
+  } catch (e, st) {
+    report['error'] = e.toString();
+    debugPrintSynchronously('FT_QA_ERROR $e\n$st');
+    await save('FAIL qualification');
+  }
+}
+
+(DateTime, TimeReading, DateTime) capture() {
+  final before = DateTime.timestamp(),
+      reading = TrueTime.read(),
+      after = DateTime.timestamp();
+  check(!after.isBefore(before), 'stable wall reference bracket');
+  return (before, reading, after);
+}
