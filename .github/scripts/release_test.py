@@ -10,6 +10,19 @@ from urllib.error import HTTPError
 from release import main, metadata, smoke_versions, verify
 
 
+class ProtectedPublishingWorkflowTests(unittest.TestCase):
+    def test_only_tag_upload_uses_the_protected_environment(self):
+        workflow = (Path(__file__).parents[1] / 'workflows/publish.yml').read_text()
+        publish = workflow.split('  publish:\n', 1)[1].split('  registry:\n', 1)[0]
+        self.assertIn('    environment: pub.dev\n', publish)
+        self.assertEqual(workflow.count('    environment: pub.dev\n'), 1)
+        self.assertIn("    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')", publish)
+        self.assertIn('    needs: [metadata, dry-run, compatibility, qualification]', publish)
+        self.assertIn('      id-token: write\n', publish)
+        self.assertEqual(workflow.count('      id-token: write\n'), 1)
+        self.assertLess(publish.index('environment: pub.dev'), publish.index('dart pub publish --force'))
+
+
 class SmokeVersionTests(unittest.TestCase):
     def setUp(self):
         self.index = {

@@ -4,7 +4,7 @@
   "repository": "PSCHKLLR/flutter_true_time",
   "package": "flutter_true_time",
   "version": "3.1.3",
-  "scope": "Read-only follow-up for the published release. The repository owner's admin role was confirmed. Owner sign-off and release authorization are separate from these observations.",
+  "scope": "Owner-authorized review on 2027-01-01 for the published release and staged hardening of future releases. Observed current hosted controls separately from the historical archive comparison. No release or tag creation was authorized.",
   "archiveComparison": {
     "status": "passed",
     "tag": "v3.1.3",
@@ -16,16 +16,16 @@
   },
   "controls": {
     "releaseTags": {
-      "status": "pending",
-      "review": "Reviewed GitHub tag settings, rulesets and direct collaborator access. Owner confirmation of effective create, update and delete access for v{{version}} tags, including apps and bypass rights, remains pending."
+      "status": "passed",
+      "review": "Owner approved protected setup. Active v* tag creation ruleset restricts creation to repository administrators only; a separate active immutable v* ruleset blocks updates, deletions and force pushes with no bypass. Both saved configurations verified. Only the owner has direct repository access; no deploy keys exist and no app bypass is configured. Existing main protection was retained."
     },
     "ownerApproval": {
       "status": "pending",
-      "review": "Reviewed the archive-specific approval and release workflow. The owner must confirm current approval and bypass permissions separately."
+      "review": "Owner approved protected setup. GitHub pub.dev environment created and verified: sole maintainer reviewer, self-review permitted, admin bypass disabled, selected v* tags only (zero branches), no environment secrets or variables. Existing main requires PR, required checks, up-to-date branch and conversation resolution, no admin bypass, force pushes or deletion. The upload workflow change is pending promotion; do not treat this as live deployment acceptance."
     },
     "publisher": {
       "status": "pending",
-      "review": "Reviewed uploader access and automated publishing settings in pub.dev Admin. The repository and v{{version}} tag pattern match the release workflow. Owner confirmation of all authorized uploaders, publishing methods and event grants remains pending."
+      "review": "Verified sole authorized uploader; GitHub Actions OIDC configuration matches this package repository and v{{version}} tag pattern. Push enabled, workflow_dispatch disabled and saved/reloaded; Google Cloud service-account publishing disabled and manual fallback unchanged. Require pub.dev environment in registry only after the reviewed upload workflow reaches main; binding and live exchange remain pending."
     },
     "privateReporting": {
       "status": "pending",

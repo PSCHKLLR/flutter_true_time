@@ -100,6 +100,7 @@ jobs:
     needs: [metadata, dry-run, compatibility, qualification]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    environment: pub.dev
     permissions:
       contents: read
       id-token: write
