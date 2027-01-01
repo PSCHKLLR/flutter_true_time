@@ -14,6 +14,40 @@ void main() {
   });
   tearDown(() => TrueTime.dispose());
   test(
+    'initial diagnostic fault leaves one working lifecycle observer',
+    () async {
+      final clock = OneShotClock();
+      final wall = SwitchableWall();
+      wall.onNextRead = () => clock.failNext = true;
+      final source = FakeSource('a', 'a');
+      await Future.wait([
+        TrueTime.initialize(
+          clock: clock,
+          wallClock: wall,
+          sources: [source, FakeSource('b', 'b')],
+        ),
+        TrueTime.initialize(),
+      ]);
+      await TrueTime.waitUntilReady();
+      await TrueTime.initialize();
+      expect(source.calls, 1);
+      expect(wall.calls, 1);
+
+      final binding = WidgetsBinding.instance;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(wall.calls, 2);
+      expect(TrueTime.status.syncInProgress, isTrue);
+      expect((await TrueTime.forceResync()).success, isTrue);
+      expect(TrueTime.isTrusted, isTrue);
+      await TrueTime.dispose();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(wall.calls, 2);
+    },
+  );
+
+  test(
     'equivalent newly constructed custom source configurations are idempotent',
     () async {
       final clock = FakeClock();

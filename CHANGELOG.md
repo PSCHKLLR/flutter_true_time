@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Report `configurationConflict` when repeated `TrueTime.initialize()` calls change a source ID, including NTP hostname case. Existing IDs and saved anchors keep their exact spelling (#130).
+- Keep initialization, resume sync, and scheduled diagnostics running after a transient monotonic sampling failure in an automatic poll. The engine reports `schedulingFailed` and retries at the normal interval with a fresh baseline (#101).
 
 ## 3.1.3
 

@@ -1,7 +1,7 @@
 name: Qualify frozen release candidate
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited, converted_to_draft]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,8 +10,16 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   select:
-    # Draft PRs wait until marked ready; consumer is skipped along with this job.
-    if: github.event.pull_request.draft != true
+    # Keep the workflow/check context on all PRs, but only freeze a release
+    # candidate after explicit designation or promotion to main. Ordinary and
+    # draft PRs skip this job and its dependent consumers without resolving an
+    # archive. Manual qualification remains independent of any PR designation.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.draft == false &&
+       (github.base_ref == 'main' ||
+        contains(github.event.pull_request.labels.*.name, 'release-candidate')))
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     outputs:
