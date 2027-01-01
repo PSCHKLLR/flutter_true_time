@@ -18,6 +18,25 @@ http.Client _validDateClient() => MockClient(
   ),
 );
 
+// Keep the built-in ID, endpoint and policy key. Replace only transport.
+class _OfflineNtpSource extends NtpSource {
+  const _OfflineNtpSource(
+    super.host, {
+    super.port,
+    super.providerGroup = 'one',
+  });
+
+  @override
+  Future<TimeSample> query(
+    MonotonicClock clock,
+    Duration timeout, {
+    CancellationSignal? cancellation,
+  }) => FakeSource(
+    id,
+    providerGroup,
+  ).query(clock, timeout, cancellation: cancellation);
+}
+
 class _LegacyHttpsDateSource extends HttpsDateSource {
   _LegacyHttpsDateSource(super.url)
     : super(
@@ -35,6 +54,104 @@ class _LegacyHttpsDateSource extends HttpsDateSource {
 }
 
 void main() {
+  group('NTP source identity', () {
+    const mixed = _OfflineNtpSource('Time.Example');
+    const lower = _OfflineNtpSource('time.example');
+    late FakeStore store;
+    late FakeEpochProvider epoch;
+    var process = 0;
+
+    TrueTimeEngine engine(TimeSource source) {
+      final result = TrueTimeEngine(
+        sources: [source, FakeSource('other', 'two')],
+        clock: FakeClock()..session = 'process-${++process}',
+        store: store,
+        epochProvider: epoch,
+        foreground: false,
+        autoRefresh: false,
+      );
+      addTearDown(result.dispose);
+      return result;
+    }
+
+    Future<TrueTimeEngine> expectRejected(
+      TimeSource source,
+      RestoreRejectionReason reason,
+    ) async {
+      final restarted = engine(source);
+      final rejections = <RestoreRejectionReason>[];
+      restarted.restoreRejections.listen(rejections.add);
+      await restarted.initialize();
+      await Future<void>.delayed(Duration.zero);
+      expect(restarted.estimate(), isNull);
+      expect(rejections, [reason]);
+      return restarted;
+    }
+
+    setUp(() async {
+      store = FakeStore();
+      epoch = FakeEpochProvider();
+      final writer = engine(mixed);
+      expect((await writer.sync()).success, isTrue);
+      expect(writer.read().sourceIds, contains('ntp:Time.Example:123'));
+      await writer.dispose();
+    });
+
+    test(
+      'a case edit requires fresh evidence before offline restore',
+      () async {
+        final same = engine(mixed);
+        await same.initialize();
+        expect(same.read().restoredFromStorage, isTrue);
+        await same.dispose();
+
+        final changed = await expectRejected(
+          lower,
+          RestoreRejectionReason.evidenceMismatch,
+        );
+        expect((await changed.sync()).success, isTrue);
+        await changed.dispose();
+
+        final restarted = engine(lower);
+        await restarted.initialize();
+        expect(restarted.read().restoredFromStorage, isTrue);
+        expect(restarted.read().sourceIds, contains('ntp:time.example:123'));
+      },
+    );
+
+    test('a different port changes the policy', () async {
+      await expectRejected(
+        const _OfflineNtpSource('Time.Example', port: 124),
+        RestoreRejectionReason.policyChanged,
+      );
+    });
+
+    test('a different provider changes the policy', () async {
+      await expectRejected(
+        const _OfflineNtpSource('Time.Example', providerGroup: 'new'),
+        RestoreRejectionReason.policyChanged,
+      );
+    });
+
+    test('the same hostname cannot restore across a reboot', () async {
+      epoch.boot = 'boot-2';
+      await expectRejected(mixed, RestoreRejectionReason.epochMismatch);
+    });
+  });
+
+  test('case variants of one NTP endpoint cannot vote twice', () {
+    expect(
+      () => TrueTimeEngine(
+        clock: FakeClock(),
+        sources: const [
+          NtpSource('Time.Example', providerGroup: 'one'),
+          NtpSource('time.example', providerGroup: 'two'),
+        ],
+      ),
+      throwsArgumentError,
+    );
+  });
+
   final url = Uri.parse('https://clock.example/time');
   final privateUrl = Uri.parse(
     'https://clock.example/private-path?token=fixture',

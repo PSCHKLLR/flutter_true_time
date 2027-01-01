@@ -42,6 +42,8 @@ Foreground startup attempts restoration and fresh synchronization concurrently. 
 
 Native defaults query time.cloudflare.com and ntp.netnod.se (distinct configured provider labels). Network/server policies may prevent consensus. These servers are external services, and the labels do not cryptographically prove operational independence. See [Cloudflare](https://developers.cloudflare.com/time-services/ntp/usage/) and [Netnod](https://www.netnod.se/ntp/connect-to-ntp-servers).
 
+Use lowercase DNS hostnames for new `NtpSource` configurations. Keep the exact spelling for existing sources across launches and background jobs. Changing `Time.Example` to `time.example` changes the source ID. Repeating `TrueTime.initialize()` with that change throws `configurationConflict`. To switch, call `await TrueTime.dispose()` first. If a saved anchor used the old ID, plan for a fresh sync before offline restoration can work again.
+
 ## Upgrading to 3.0.0
 
 - HTTPS source IDs are opaque. Update code that compares or displays the old URL-based IDs.
