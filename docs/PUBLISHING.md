@@ -33,7 +33,7 @@ your Git settings unchanged.
 
 ## Choosing a version bump
 
-When preparing the release PR, [align the public docs with the candidate version](PORTFOLIO.md#312-compatibility-review) before qualification. The version bump tool leaves `docs/public/` unchanged. Review those pages in a separate documentation commit before tagging.
+When preparing the release PR, [align the public docs with the candidate version](PORTFOLIO.md#release-compatibility-review) before qualification. The version bump tool leaves `docs/public/` unchanged. Review those pages in a separate documentation commit before tagging.
 
 Use [Semantic Versioning](https://semver.org/) and choose the bump based on the
 changes shipping since the previous release.
@@ -149,6 +149,16 @@ Open a PR from that branch to main, pass required checks, resolve conversations,
 4. The workflow publishes to pub.dev, waits for registry confirmation, and tests clean consumers on both pinned Flutter SDKs. Only then does it create the matching GitHub Release using changelog notes. Stable releases are marked Latest only when they match the registry's latest version; prereleases never replace Latest.
 
 Manual Run workflow performs strict compatibility and publication preflight validation only, even when a tag ref is selected. Normal releases fail while required qualification remains pending unless explicitly waived by candidate-bound owner approval; the historical 2.0.7 exception follows its exact-version policy above. PR runs test the preflight with isolated fixtures; they do not require the current package to be qualified or upload it. Only a pushed release tag can start an upload.
+
+### Optional portfolio notification
+
+[Issue #113](https://github.com/PSCHKLLR/flutter_true_time/issues/113) uses the reviewed [portfolio reusable workflow](https://github.com/PSCHKLLR/PSCHKLLR.github.io/blob/ffd7a9cbfea1cd9bb8902948e1d7fe459124729e/.github/workflows/notify-project-release.yml), pinned to an immutable commit. It is separate from release success. After registry verification, both hosted consumers and GitHub Release creation succeed, the source checks the exact stable tag against the checkout, confirms the existing GitHub Release is neither draft nor prerelease, and verifies the nine mapped public files, exact installation pin and current migration link. An unavailable or mismatched check suppresses the hint. The portfolio independently resolves the current approved release again.
+
+The feature is **off by default**. Only after the owner approves live notification, use the [credential scope and rotation guide](https://github.com/PSCHKLLR/PSCHKLLR.github.io/blob/d5c20819caec64b85d06eef95439969cdd8d120d/.github/portfolio/RELEASE_NOTIFICATION.md) and the current portfolio main rules. Create a short-lived fine-grained token limited to the portfolio repository with Actions write (and mandatory Metadata read), store it only as the source repository Actions secret `PORTFOLIO_SYNC_TOKEN`, then set the source Actions variable `PORTFOLIO_NOTIFY_ENABLED` to `true`. Do not share the portfolio publishing App key or use inherited secrets. Actions write also permits other eligible portfolio workflow dispatches and run management; review the trust boundary and expiration before granting it. Remove the source variable and revoke the token to disable delivery.
+
+The caller uses no additional GitHub token permissions and sends only a fixed project slug and exact tag hint. The portfolio publication variable `PORTFOLIO_SYNC_APPROVED` remains a separate owner-controlled gate: when unset a hint can only request a preview, not write to main. Do not turn that gate on for this issue or create a new release just to test delivery. Manual, PR, prerelease, deleted/forced tag, incomplete and unverified runs do not notify. Existing matching stable releases can send a duplicate hint; central reconciliation is idempotent. Failed optional verification or notification does not undo or invalidate the package/GitHub Release; inspect the job warnings and the next scheduled preview/reconciliation separately. Do not republish, move tags or retry the upload to recover a missed hint.
+
+Run `python3 -B -m unittest discover -s .github/scripts -p '*_test.py'` and inspect the source PR workflow with the notification job skipped. Record the first separately approved stable tag, exact source SHA, accepted dispatch, validated portfolio revision, no-change replay and scheduled recovery evidence on #113 and the parent portfolio tracker. A dispatch acknowledgement alone is not production verification.
 
 ### Compatibility event coverage
 

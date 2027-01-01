@@ -1,11 +1,11 @@
 ---
 title: Examples
-description: Try the Flutter True Time 3.1.2 example and interpret the clock display.
+description: Try the Flutter True Time 3.1.3 example and interpret the clock display.
 ---
 
 ## Native setup
 
-Use the [quick start](quick-start.md) in your own app or follow the [example instructions](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/example/README.md) with a connected native target. The [demo](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/example/lib/main.dart) enables persistence and uses the two default NTP providers.
+Use the [quick start](quick-start.md) in your own app or follow the [example instructions](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/example/README.md) with a connected native target. The [demo](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/example/lib/main.dart) enables persistence and uses the two default NTP providers.
 
 Choose **Synchronize** to request a fresh reading. **Ready** means the sampled time meets policy. **Stale estimate** shows projected time with its uncertainty after a limit expires. **Unavailable** means the app cannot sample a continuous anchor.
 

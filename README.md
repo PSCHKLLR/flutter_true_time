@@ -79,6 +79,8 @@ Up to 1,024 sources (`TrueTimeEngine.maximumSources`) are supported; larger list
 
 Automatic refresh runs in the foreground, normally 30 minutes after a successful sync. On resume the Flutter facade resamples availability and starts or joins a fresh synchronization cycle. Recheck time when the app resumes or before a time-sensitive action. Use `forceResync()` for an explicit retry, such as a user tapping Synchronize or connectivity returning while the app is open. Calls coalesce within an engine. Inspect the outcome and sample again before proceeding.
 
+If a refresh would replace a ready reading with a stale one, `sync()` or `forceResync()` returns a failed outcome with error code `staleRefresh`. The engine keeps the ready anchor and its saved record. Automatic refresh retries with backoff. Without a ready anchor, a successful sync can still provide a labeled stale estimate.
+
 - **Ready** means the sampled reading meets your age and uncertainty limits. Take a new reading at the point of use.
 - **Stale** means `estimate()` can still project UTC but the anchor exceeds one of those limits. The defaults are 24 hours of age and 5 seconds of uncertainty. Label the estimate and show its uncertainty if your app can display it. Use `now()` for actions that require a ready reading.
 - **Unavailable** means there is no usable continuous anchor. Show unavailable when `estimate()` returns null or sampling fails. Avoid substituting the device wall clock.

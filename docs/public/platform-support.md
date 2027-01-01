@@ -5,7 +5,7 @@ description: Choose time sources and check restart requirements on each Flutter 
 
 ## Declared platforms
 
-The [3.1.2 plugin](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/pubspec.yaml) declares Android, iOS, Linux, macOS, web and Windows. Test sleep, resume and offline restart on your target devices. Physical lifecycle behavior remains unqualified.
+The [3.1.3 plugin](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/pubspec.yaml) declares Android, iOS, Linux, macOS, web and Windows. Test sleep, resume and offline restart on your target devices. Physical lifecycle behavior remains unqualified.
 
 ## Platform differences
 
@@ -24,7 +24,7 @@ A saved anchor must also pass the current policy checks. See [offline behavior](
 
 A matching boot UUID cannot prove that the clock measured all elapsed time during a VM pause, live migration, snapshot restore or container checkpoint and restore.
 
-If continuity is uncertain, stop using the old anchor. With a live `TrueTimeEngine`, call `invalidateContinuity()` and wait for `forceResync()` to succeed. Invalidation leaves saved records intact. On restart, omit persistence and any custom store or use a fresh, isolated namespace. Require a successful network sync before using UTC again. See the [Linux recovery procedure](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.2/docs/SPECIFICATION.md#linux-virtualization-and-clock-continuity).
+If continuity is uncertain, stop using the old anchor. With a live `TrueTimeEngine`, call `invalidateContinuity()` and wait for `forceResync()` to succeed. Invalidation leaves saved records intact. On restart, omit persistence and any custom store or use a fresh, isolated namespace. Require a successful network sync before using UTC again. See the [Linux recovery procedure](https://github.com/PSCHKLLR/flutter_true_time/blob/v3.1.3/docs/SPECIFICATION.md#linux-virtualization-and-clock-continuity).
 
 ## Browser configuration
 
