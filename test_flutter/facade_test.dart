@@ -34,6 +34,58 @@ void main() {
       );
     },
   );
+  test('repeated NTP initialization requires the same ID and policy', () async {
+    // Use real NtpSource identities without starting network queries.
+    WidgetsBinding.instance.handleAppLifecycleStateChanged(
+      AppLifecycleState.paused,
+    );
+    final clock = FakeClock();
+    Future<void> initialize(
+      String host, {
+      int port = 123,
+      String group = 'one',
+    }) => TrueTime.initialize(
+      clock: clock,
+      sources: [
+        FakeSource('other', 'two'),
+        NtpSource(host, port: port, providerGroup: group),
+      ],
+    );
+    await initialize('Time.Example');
+    await initialize('Time.Example');
+    await TrueTime.initialize();
+    await expectLater(initialize('time.example'), _configurationConflict);
+    await expectLater(
+      initialize('Time.Example', port: 124),
+      _configurationConflict,
+    );
+    await expectLater(
+      initialize('Time.Example', group: 'new'),
+      _configurationConflict,
+    );
+    await initialize('Time.Example');
+    await TrueTime.dispose();
+    await initialize('time.example');
+  });
+
+  test(
+    'a matching custom configuration key cannot hide an ID change',
+    () async {
+      await TrueTime.initialize(
+        clock: FakeClock(),
+        sources: [_NamedSource('Clock'), FakeSource('other', 'two')],
+      );
+      await TrueTime.waitUntilReady();
+      await expectLater(
+        TrueTime.initialize(
+          sources: [_NamedSource('clock'), FakeSource('other', 'two')],
+        ),
+        _configurationConflict,
+      );
+      expect(TrueTime.read().sourceIds, contains('Clock'));
+    },
+  );
+
   test(
     'Flutter pause/resume invalidates and replaces a portable anchor',
     () async {
@@ -102,6 +154,22 @@ void main() {
     await tester.pump();
     store.pending.complete(null);
   });
+}
+
+final _configurationConflict = throwsA(
+  isA<TrueTimeException>().having(
+    (e) => e.code,
+    'code',
+    'configurationConflict',
+  ),
+);
+
+class _NamedSource extends FakeSource {
+  _NamedSource(String id) : super(id, 'one');
+  @override
+  String get endpoint => 'custom.example';
+  @override
+  String get configurationKey => 'custom.example|one';
 }
 
 class HangingLoadStore implements AnchorStore {

@@ -48,6 +48,20 @@ exactly and preserves them in readings and saved anchors, including surrounding
 whitespace. Construction throws `ArgumentError` for blank IDs or, when a store
 is supplied, an empty clock domain, before any query or write.
 
+When callers supply sources again, `TrueTime.initialize()` compares the list
+length and each source's exact ID and configuration key in order. A mismatch
+throws `configurationConflict` and leaves the active engine unchanged.
+Omitting sources retains the existing list. Call `TrueTime.dispose()` before
+reconfiguring.
+
+`NtpSource.id` preserves the supplied hostname case in `ntp:<host>:<port>`.
+The endpoint and configuration key still normalize hostname case. A case-only
+edit therefore preserves the policy fingerprint, but a saved anchor that
+selected the old ID fails the exact evidence check with `evidenceMismatch`.
+A fresh sync can save evidence for the new spelling. Changes to the port or
+normalized provider group change the fingerprint and yield `policyChanged`
+when earlier restore checks pass.
+
 Sources return intervals paired to a monotonic reference. A pairing must be
 within the cycle's monotonic session and at or before the engine's receipt
 snapshot. Pairings beyond receipt are reported as `invalidSample` even if

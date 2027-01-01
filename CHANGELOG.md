@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Report `configurationConflict` when repeated `TrueTime.initialize()` calls change a source ID, including NTP hostname case. Existing IDs and saved anchors keep their exact spelling (#130).
+
 ## 3.1.3
 
 - Keep a ready anchor and its saved record when a refresh is already stale at publication. The refresh reports `staleRefresh` and follows the retry policy (#127).

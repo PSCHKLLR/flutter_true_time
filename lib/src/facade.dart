@@ -26,8 +26,10 @@ class TrueTime {
         'Call TrueTime.initialize first',
       ));
 
-  /// Omitted options retain an existing initialization; supplied incompatible
-  /// options require disposal. Persistence is opt-in with an application namespace.
+  /// Omitted options retain an existing initialization. Supplied sources must
+  /// match the exact IDs and configuration keys in order, including NTP hostname
+  /// case. Call [dispose] before reconfiguring. Persistence is opt-in with an
+  /// application namespace.
   static Future<void> initialize({
     TrueTimeConfig? config,
     List<TimeSource>? sources,
@@ -45,8 +47,9 @@ class TrueTime {
           (sources.length != existing.sources.length ||
               sources.asMap().entries.any(
                 (e) =>
+                    e.value.id != existing.sources[e.key].id ||
                     e.value.configurationKey !=
-                    existing.sources[e.key].configurationKey,
+                        existing.sources[e.key].configurationKey,
               ));
       if ((config != null && config != existing.config) ||
           incompatibleSources ||
