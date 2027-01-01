@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep initialization, resume sync, and scheduled diagnostics running after a transient monotonic sampling failure in an automatic poll. The engine reports `schedulingFailed` and retries at the normal interval with a fresh baseline (#101).
+
 ## 3.1.3
 
 - Keep a ready anchor and its saved record when a refresh is already stale at publication. The refresh reports `staleRefresh` and follows the retry policy (#127).

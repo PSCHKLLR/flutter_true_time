@@ -39,6 +39,37 @@ class FakeClock implements MonotonicClock {
   void advance(Duration delta) => elapsed += delta;
 }
 
+class OneShotClock extends FakeClock {
+  final failure = StateError('private clock error');
+  bool failNext = false;
+
+  @override
+  ClockSnapshot snapshot() {
+    if (failNext) {
+      failNext = false;
+      throw failure;
+    }
+    return super.snapshot();
+  }
+}
+
+class SwitchableWall implements WallClockReader {
+  bool fail = false;
+  String zone = 'UTC';
+  void Function()? onNextRead;
+  int calls = 0;
+  DateTime utc = DateTime.utc(2026, 11, 11);
+  @override
+  WallClockSample read() {
+    calls++;
+    if (fail) throw StateError('optional diagnostic reader unavailable');
+    final callback = onNextRead;
+    onNextRead = null;
+    callback?.call();
+    return WallClockSample(utc, Duration.zero, zone);
+  }
+}
+
 class FakeSource implements TimeSource {
   FakeSource(
     this.id,
@@ -101,6 +132,8 @@ class FakeStore implements AnchorStore {
 
 class FakeScheduler implements TimeScheduler {
   final _tasks = <Object, (Duration, void Function())>{};
+  int countAt(Duration delay) =>
+      _tasks.values.where((task) => task.$1 == delay).length;
   (Duration, void Function())? get _next {
     if (_tasks.isEmpty) return null;
     return (_tasks.values.toList()..sort((a, b) => a.$1.compareTo(b.$1))).first;

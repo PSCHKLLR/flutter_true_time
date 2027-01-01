@@ -92,7 +92,9 @@ Track foreground state separately from clock validity. Native continuous anchors
 
 An injected foreground wall-clock reader can detect jumps and timezone changes. It is used only for diagnostics, never as a trusted time source. The default diagnostic interval is 30 seconds and jump threshold 2 seconds plus sampling allowances.
 
-If the optional wall-clock reader throws, skip that diagnostic poll without emitting a change event and clear the diagnostic baseline. Initialization and resume continue; scheduled polling retries at the next interval. Recovery establishes a new baseline so gaps cannot produce misleading wall-clock jump events. Monotonic sampling errors retain their existing failure behavior.
+If the optional wall-clock reader throws, skip the poll silently and clear the diagnostic baseline. If monotonic sampling fails during an automatic poll at initialization, on resume, or on a timer, clear both samples and emit `TimeEventKind.schedulingFailed` with the detail `Diagnostic poll sampling failed`. The event omits the underlying error. Explicit `pollDiagnostics()` calls and direct reads still propagate monotonic sampling errors.
+
+In either automatic failure case, initialization and resume sync continue. A current foreground poll schedules one retry at the normal interval. The first successful poll establishes a fresh baseline without reporting wall-clock or timezone changes across the gap. A failed diagnostic sample leaves the anchor and last network error unchanged. A detected monotonic regression or session change still invalidates continuity.
 
 If an injected scheduler throws while registering refresh/retry or diagnostic polling, emit `TimeEventKind.schedulingFailed` with the task purpose and retain the network sync outcome, last network error, and anchor. Complete all coalesced cycle callers normally; initialization and resume continue. No task is registered for that failed attempt and there is no immediate retry loop. A later manual sync retries refresh/retry registration; resume retries diagnostic registration. Applications can observe this event to detect loss of automatic work.
 

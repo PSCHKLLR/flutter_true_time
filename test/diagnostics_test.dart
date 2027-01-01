@@ -3,25 +3,18 @@ import 'package:flutter_true_time/core.dart';
 import 'package:test/test.dart';
 import 'helpers.dart';
 
-class SwitchableWall implements WallClockReader {
-  bool fail = false;
-  int calls = 0;
-  DateTime utc = DateTime.utc(2026, 11, 11);
-  @override
-  WallClockSample read() {
-    calls++;
-    if (fail) throw StateError('optional diagnostic reader unavailable');
-    return WallClockSample(utc, Duration.zero, 'UTC');
-  }
-}
-
 void main() {
-  late FakeClock clock;
+  late OneShotClock clock;
   late SwitchableWall wall;
   late FakeScheduler scheduler;
   late TrueTimeEngine engine;
+  late List<TimeEvent> events;
+  Iterable<String?> failures() => events
+      .where((event) => event.kind == TimeEventKind.schedulingFailed)
+      .map((event) => event.detail);
+
   setUp(() {
-    clock = FakeClock();
+    clock = OneShotClock();
     wall = SwitchableWall();
     scheduler = FakeScheduler();
     engine = TrueTimeEngine(
@@ -31,8 +24,125 @@ void main() {
       scheduler: scheduler,
       autoRefresh: false,
     );
+    events = [];
+    final subscription = engine.events.listen(events.add);
+    addTearDown(subscription.cancel);
   });
   tearDown(() => engine.dispose());
+
+  test(
+    'initial sampling failure leaves shared initialization usable',
+    () async {
+      wall.onNextRead = () => clock.failNext = true;
+      final first = engine.initialize();
+      expect(engine.initialize(), same(first));
+      await first;
+      expect((await engine.forceResync()).success, isTrue);
+      await engine.initialize();
+      expect(
+        (await engine.waitUntilReady()).availability,
+        TimeAvailability.ready,
+      );
+      expect(failures(), ['Diagnostic poll sampling failed']);
+      expect(wall.calls, 1);
+      expect(scheduler.countAt(engine.diagnosticInterval), 1);
+    },
+  );
+
+  test('resume starts sync despite diagnostic sampling failure', () async {
+    await engine.initialize();
+    await engine.forceResync();
+    engine.suspend();
+    wall.onNextRead = () => clock.failNext = true;
+    engine.resume();
+    expect(engine.status.syncInProgress, isTrue);
+    expect((await engine.forceResync()).success, isTrue);
+    expect(engine.isTrusted, isTrue);
+    expect(failures(), ['Diagnostic poll sampling failed']);
+    expect(scheduler.countAt(engine.diagnosticInterval), 1);
+  });
+
+  test(
+    'scheduled sampling failure resets the baseline and retries once',
+    () async {
+      await engine.initialize();
+      await engine.forceResync();
+      final before = engine.now();
+      // Drain asynchronous availability and sync events before the poll.
+      await Future<void>.delayed(Duration.zero);
+      events.clear();
+      final poll = scheduler.callback!;
+      wall.onNextRead = () => clock.failNext = true;
+      final errors = await captureAsyncErrors(() async {
+        scheduleMicrotask(poll);
+      });
+      expect(errors, isEmpty);
+      expect(events.single.kind, TimeEventKind.schedulingFailed);
+      expect(events.single.detail, 'Diagnostic poll sampling failed');
+      expect(engine.status.lastError, isNull);
+      expect(scheduler.delay, engine.diagnosticInterval);
+      expect(scheduler.countAt(engine.diagnosticInterval), 1);
+      poll(); // A duplicate delivery of the failed poll is obsolete.
+      expect(wall.calls, 2);
+
+      wall.utc = wall.utc.add(const Duration(days: 1));
+      wall.zone = 'A';
+      scheduler.callback!();
+      await Future<void>.delayed(Duration.zero);
+      expect(events, hasLength(1));
+
+      wall.utc = wall.utc.add(const Duration(days: 1));
+      wall.zone = 'B';
+      scheduler.callback!();
+      await Future<void>.delayed(Duration.zero);
+      expect(events.map((event) => event.kind), [
+        TimeEventKind.schedulingFailed,
+        TimeEventKind.wallClockChanged,
+        TimeEventKind.timezoneChanged,
+      ]);
+      expect(engine.now(), before);
+      final stale = scheduler.callback!;
+      await engine.dispose();
+      stale();
+      expect(wall.calls, 4);
+      expect(scheduler.callback, isNull);
+    },
+  );
+
+  test('suspension during a failed poll prevents rearming', () async {
+    await engine.initialize();
+    await engine.forceResync();
+    wall.onNextRead = () {
+      engine.suspend();
+      clock.failNext = true;
+    };
+    scheduler.callback!();
+    expect(scheduler.callback, isNull);
+  });
+
+  test('recovery still detects a changed monotonic session', () async {
+    await engine.initialize();
+    await engine.forceResync();
+    wall.onNextRead = () => clock.failNext = true;
+    scheduler.callback!();
+    final original = clock.session;
+    clock.session = 'new-session';
+    scheduler.callback!();
+    // Restore the old ID so a later read cannot mask a missed invalidation.
+    clock.session = original;
+    expect(engine.estimate(), isNull);
+  });
+
+  test(
+    'explicit polls and reads propagate the original sampling error',
+    () async {
+      await engine.sync();
+      clock.failNext = true;
+      expect(engine.pollDiagnostics, throwsA(same(clock.failure)));
+      clock.failNext = true;
+      expect(engine.read, throwsA(same(clock.failure)));
+    },
+  );
 
   test('failed initial diagnostic does not poison initialization', () async {
     wall.fail = true;
@@ -60,11 +170,7 @@ void main() {
   test(
     'scheduled diagnostics retry after failure with a fresh baseline',
     () async {
-      final events = <TimeEventKind>[];
-      final subscription = engine.events.listen(
-        (event) => events.add(event.kind),
-      );
-      addTearDown(subscription.cancel);
+      final kinds = events.map((event) => event.kind);
       await engine.initialize();
       await engine.forceResync();
       final before = engine.now();
@@ -80,14 +186,14 @@ void main() {
       wall.utc = wall.utc.add(const Duration(days: 1));
       scheduler.callback!();
       await Future<void>.delayed(Duration.zero);
-      expect(events, isNot(contains(TimeEventKind.wallClockChanged)));
+      expect(kinds, isNot(contains(TimeEventKind.wallClockChanged)));
       expect(wall.calls, 3);
       expect(scheduler.callback, isNotNull);
 
       wall.utc = wall.utc.add(const Duration(days: 1));
       scheduler.callback!();
       await Future<void>.delayed(Duration.zero);
-      expect(events, contains(TimeEventKind.wallClockChanged));
+      expect(kinds, contains(TimeEventKind.wallClockChanged));
       expect(engine.now(), before);
 
       engine.suspend();

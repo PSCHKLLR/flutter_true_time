@@ -1367,9 +1367,14 @@ class TrueTimeEngine {
     }
   }
 
-  /// Informational diagnostics never advance or invalidate a UTC anchor.
-  /// Failed wall-clock reads skip the poll and reset its diagnostic baseline.
-  /// Scheduled polling retries at the next interval without emitting a change.
+  void _resetDiagnosticBaseline() {
+    _previousWall = null;
+    _previousWallMono = null;
+  }
+
+  /// Wall-clock changes are informational. A failed wall-clock read skips
+  /// the poll and resets the baseline. Explicit polls propagate monotonic
+  /// sampling errors and still invalidate anchors on continuity loss.
   void pollDiagnostics() {
     _checkOpen();
     if (!_foreground || wallClock == null) return;
@@ -1378,8 +1383,7 @@ class TrueTimeEngine {
       wall = wallClock!.read();
     } catch (_) {
       // Optional diagnostics must not block initialization, resume, or polling.
-      _previousWall = null;
-      _previousWallMono = null;
+      _resetDiagnosticBaseline();
       return;
     }
     final mono = _snapshot();
@@ -1408,11 +1412,19 @@ class TrueTimeEngine {
   void _startDiagnostics() {
     _cancelDiagnostics();
     if (_disposed || !_foreground || wallClock == null) return;
-    pollDiagnostics();
     final token = _diagnosticToken;
+    bool isCurrent() => !_disposed && _foreground && token == _diagnosticToken;
+    try {
+      pollDiagnostics();
+    } catch (_) {
+      if (!isCurrent()) return;
+      _resetDiagnosticBaseline();
+      _emit(TimeEventKind.schedulingFailed, 'Diagnostic poll sampling failed');
+    }
+    // An injected reader can change the lifecycle during the poll.
+    if (!isCurrent()) return;
     _diagnostic = _registerTask(diagnosticInterval, () {
-      if (_disposed || !_foreground || token != _diagnosticToken) return;
-      _startDiagnostics();
+      if (isCurrent()) _startDiagnostics();
     }, 'Diagnostic poll');
   }
 
@@ -1422,8 +1434,7 @@ class TrueTimeEngine {
     _cancelExpiry();
     _cancelRefresh();
     _cancelDiagnostics();
-    _previousWall = null;
-    _previousWallMono = null;
+    _resetDiagnosticBaseline();
     if (!clock.includesSleep) _loseContinuity('Session-only clock suspended');
   }
 
