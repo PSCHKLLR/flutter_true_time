@@ -268,8 +268,10 @@ physical lifecycle qualification as pending. [Original approval](evidence/3.0.0-
 5. Verify repository control, a private security reporting channel, and authorized uploader access before the next upload. Check that the registry is associated with the intended package and that the planned version is available.
 
 The repository and package owner repeats step 5 after permission changes and
-before each release. Keep the [3.1.2 review](evidence/3.1.2-repository-security.json)
-and earlier records as history. Record a dated review for each new check with
+before each release. The [3.1.3 review](evidence/3.1.3-repository-security.json)
+records the latest checks and outstanding confirmations. Keep the
+[3.1.2 review](evidence/3.1.2-repository-security.json) and earlier records
+as history. Record a dated review for each new check with
 the release, responsible owner, scope and a separate pass or pending result for
 each control. Keep identities of other users, screenshots and bypass details
 private. Report concerns privately under [SECURITY.md](../SECURITY.md).
@@ -278,10 +280,13 @@ private. Report concerns privately under [SECURITY.md](../SECURITY.md).
   `v{{version}}`. Include inherited rulesets, bypass permissions and apps.
   Verify who can approve or bypass release review and authorize the upload.
 - In pub.dev, review uploader and publisher roles and the automated publishing
-  grant for this package. Confirm the repository, tag pattern and any required
-  environment match the approved workflow.
-- Send a harmless test through the intended private reporting route. Record
-  the owner's receipt date before adding a stable reporting link to SECURITY.md.
+  grants for this package. Compare each enabled publishing method, repository,
+  tag pattern, event and environment requirement with the owner's intended
+  release process. Review the registry permissions separately from the
+  workflow's upload condition.
+- Have an authorized tester use the intended private reporting route with
+  a harmless message. Confirm that the owner received it. Record the UTC
+  receipt date before adding a stable reporting link to SECURITY.md.
   If delivery fails or the link becomes invalid, restore the contact-first
   instructions immediately and mark delivery pending until retested.
 

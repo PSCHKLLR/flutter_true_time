@@ -1,0 +1,36 @@
+{
+  "reviewDateUtc": "2027-01-01",
+  "responsibleOwner": "PSCHKLLR",
+  "repository": "PSCHKLLR/flutter_true_time",
+  "package": "flutter_true_time",
+  "version": "3.1.3",
+  "scope": "Read-only follow-up for the published release. The repository owner's admin role was confirmed. Owner sign-off and release authorization are separate from these observations.",
+  "archiveComparison": {
+    "status": "passed",
+    "tag": "v3.1.3",
+    "commit": "8d9e0d8a7339859ab328f1fed61c3cf671d05ce2",
+    "archiveSha256": "b3a132311214490ea62b851e19f04ceeae5c4add0361b4c25fff107b01ad1ed1",
+    "candidateDigest": "20096bdfff6b6739e8b7a37708b95caaa9afe4d268325b4adffcc1fe1611e12d",
+    "fileCount": 197,
+    "result": "The compressed archive matched pub.dev version metadata. All file paths and SHA-256 hashes matched the approved manifest and each file matched the tagged source."
+  },
+  "controls": {
+    "releaseTags": {
+      "status": "pending",
+      "review": "Reviewed GitHub tag settings, rulesets and direct collaborator access. Owner confirmation of effective create, update and delete access for v{{version}} tags, including apps and bypass rights, remains pending."
+    },
+    "ownerApproval": {
+      "status": "pending",
+      "review": "Reviewed the archive-specific approval and release workflow. The owner must confirm current approval and bypass permissions separately."
+    },
+    "publisher": {
+      "status": "pending",
+      "review": "Reviewed uploader access and automated publishing settings in pub.dev Admin. The repository and v{{version}} tag pattern match the release workflow. Owner confirmation of all authorized uploaders, publishing methods and event grants remains pending."
+    },
+    "privateReporting": {
+      "status": "pending",
+      "review": "GitHub reported private vulnerability reporting enabled and displayed the reporting action. Delivery of a harmless test to the owner remains unconfirmed.",
+      "receiptDateUtc": null
+    }
+  }
+}

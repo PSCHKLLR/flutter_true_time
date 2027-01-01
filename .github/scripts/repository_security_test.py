@@ -9,34 +9,43 @@ from pathlib import Path
 EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence"
 
 
-class RepositorySecurityTest(unittest.TestCase):
-    def setUp(self):
-        self.record = json.loads(
-            (EVIDENCE / "3.1.2-repository-security.json").read_text()
-        )
+def evidence(version, name):
+    return json.loads((EVIDENCE / f"{version}-{name}.json").read_text())
 
-    def test_archive_matches_approved_candidate(self):
-        archive = self.record["archiveComparison"]
-        approval = json.loads(
-            (EVIDENCE / "3.1.2-owner-archive-approval.json").read_text()
-        )
-        manifest = json.loads(
-            (EVIDENCE / "3.1.2-candidate-manifest.json").read_text()
-        )
-        self.assertEqual(self.record["version"], approval["version"])
-        self.assertEqual(archive["tag"], "v" + approval["version"])
+
+class RepositorySecurityTest(unittest.TestCase):
+    def test_release_reviews(self):
+        for version in ("3.1.2", "3.1.3"):
+            with self.subTest(version=version):
+                record = evidence(version, "repository-security")
+                self.assertEqual(record["version"], version)
+                self.assertEqual(record["package"], "flutter_true_time")
+                self.assertEqual(record["repository"], "PSCHKLLR/flutter_true_time")
+                self.assertTrue(record["responsibleOwner"].strip())
+                self.check_archive(version, record["archiveComparison"])
+                self.check_controls(record)
+
+    def check_archive(self, version, archive):
+        approval = evidence(version, "owner-archive-approval")
+        manifest = evidence(version, "candidate-manifest")
+        self.assertEqual(approval["version"], version)
+        self.assertEqual(archive["tag"], "v" + version)
+        self.assertRegex(archive["commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(archive["archiveSha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(archive["candidateDigest"], manifest["candidateDigest"])
         self.assertEqual(archive["candidateDigest"], approval["candidateDigest"])
         self.assertEqual(archive["fileCount"], len(manifest["files"]))
         self.assertEqual(archive["fileCount"], approval["selectedFileCount"])
 
-    def test_live_reviews_and_receipt(self):
-        reviewed = date.fromisoformat(self.record["reviewDateUtc"])
-        self.assertTrue(self.record["responsibleOwner"])
-        controls = self.record["controls"]
+    def check_controls(self, record):
+        reviewed = date.fromisoformat(record["reviewDateUtc"])
+        controls = record["controls"]
         for name in ("releaseTags", "ownerApproval", "publisher", "privateReporting"):
             self.assertIn(controls[name]["status"], ("pending", "passed"))
             self.assertTrue(controls[name]["review"].strip())
         reporting = controls["privateReporting"]
         if reporting["status"] == "passed":
-            self.assertLessEqual(date.fromisoformat(reporting["receiptDateUtc"]), reviewed)
+            receipt = date.fromisoformat(reporting["receiptDateUtc"])
+            self.assertLessEqual(receipt, reviewed)
+        else:
+            self.assertIsNone(reporting["receiptDateUtc"])
