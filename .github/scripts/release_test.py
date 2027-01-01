@@ -1,6 +1,8 @@
+import ast
 import io
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -8,6 +10,83 @@ import subprocess
 from urllib.error import HTTPError
 
 from release import main, metadata, smoke_versions, verify
+
+
+class FrozenCandidateWorkflowTests(unittest.TestCase):
+    """Check the actual job guard without dispatching or publishing anything."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = (Path(__file__).parents[1] / 'workflows/qualify-release-candidate.yml').read_text()
+        prefix, jobs = cls.workflow.split('jobs:\n', 1)
+        cls.trigger = prefix.split('on:\n', 1)[1].split('permissions:', 1)[0]
+        cls.select, cls.consumer = jobs.split('  consumer:\n', 1)
+
+    def eligibility(self, *, event, draft=False, base='trunk', labels=()):
+        match = re.search(r'^    if: (.*(?:\n      .*)*)', self.select, re.MULTILINE)
+        self.assertIsNotNone(match)
+        guard = match.group(1).removeprefix('>-').strip()
+        # Replace only the supported predicates in the actual workflow. Parse
+        # the remaining boolean expression rather than duplicating the guard
+        # or evaluating arbitrary repository text.
+        for predicate, value in {
+            "github.event_name == 'workflow_dispatch'": event == 'workflow_dispatch',
+            "github.event_name == 'pull_request'": event == 'pull_request',
+            'github.event.pull_request.draft == false': not draft,
+            'github.event.pull_request.draft != true': not draft,
+            "github.base_ref == 'main'": base.casefold() == 'main',
+            "contains(github.event.pull_request.labels.*.name, 'release-candidate')":
+                'release-candidate' in [label.casefold() for label in labels],
+        }.items():
+            guard = guard.replace(predicate, str(value))
+        expression = ast.parse(' '.join(guard.replace('&&', ' and ').replace('||', ' or ').split()), mode='eval')
+
+        def evaluate(node):
+            if isinstance(node, ast.Constant) and isinstance(node.value, bool):
+                return node.value
+            if isinstance(node, ast.BoolOp):
+                values = [evaluate(child) for child in node.values]
+                if isinstance(node.op, ast.And):
+                    return all(values)
+                if isinstance(node.op, ast.Or):
+                    return any(values)
+            self.fail(f'Unexpected predicate in frozen candidate guard: {ast.dump(node)}')
+
+        return evaluate(expression.body)
+
+    def test_non_draft_release_prs_only(self):
+        for draft in [False, True]:
+            for base in ['trunk', 'main', 'other']:
+                for labels in [(), ('docs',), ('release-candidate-preview',), ('docs', 'release-candidate'), ('RELEASE-CANDIDATE',)]:
+                    with self.subTest(draft=draft, base=base, labels=labels):
+                        self.assertEqual(
+                            self.eligibility(event='pull_request', draft=draft, base=base, labels=labels),
+                            not draft and (base == 'main' or 'release-candidate' in [label.casefold() for label in labels]),
+                        )
+
+    def test_manual_dispatch_is_always_available_and_other_events_do_not_qualify(self):
+        self.assertTrue(self.eligibility(event='workflow_dispatch'))
+        self.assertTrue(self.eligibility(event='workflow_dispatch', draft=True, base='trunk'))
+        self.assertFalse(self.eligibility(event='push', base='main', labels=('release-candidate',)))
+
+    def test_label_retarget_and_draft_changes_re_evaluate_the_guard(self):
+        match = re.search(r'(?m)^    types: \[([^\]]+)\]$', self.trigger)
+        self.assertIsNotNone(match)
+        self.assertEqual(set(part.strip() for part in match.group(1).split(',')), {
+            'opened', 'synchronize', 'reopened', 'ready_for_review',
+            'labeled', 'unlabeled', 'edited', 'converted_to_draft',
+        })
+        self.assertIn('  workflow_dispatch:\n', self.trigger)
+        self.assertNotIn('branches:', self.trigger)
+        self.assertNotIn('paths:', self.trigger)
+
+    def test_consumer_matrix_and_select_dependency_remain_intact(self):
+        self.assertIn('name: Qualify frozen release candidate\n', self.workflow)
+        self.assertIn('  select:\n', self.select)
+        self.assertIn('    needs: select\n', self.consumer)
+        self.assertNotRegex(self.consumer, r'(?m)^    if:')
+        self.assertIn("        os: [ubuntu-24.04, windows-latest, macos-latest]\n", self.consumer)
+        self.assertIn("        flutter: ['3.41.0', '3.47.9']\n", self.consumer)
 
 
 class SmokeVersionTests(unittest.TestCase):

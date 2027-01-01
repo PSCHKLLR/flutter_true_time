@@ -1,7 +1,18 @@
 # Publishing and release verification
 
-The `Qualify frozen release candidate` workflow uses the same selection for
-PRs and manual runs. In a disposable checkout it removes a single canonical
+The `Qualify frozen release candidate` workflow automatically qualifies ready
+(non-draft) PRs targeting `main` or carrying the `release-candidate` label.
+For early qualification on a PR targeting `trunk` (including a
+`codex/qualify-*` candidate), create the `release-candidate` repository label
+if needed and apply it to that PR. Mark it ready for review first. Label changes,
+base-branch edits, draft transitions, and new commits reevaluate eligibility.
+Ordinary PRs and drafts skip the archive selection and six external consumers;
+ordinary compatibility checks still run. Skipped qualification checks are not
+release evidence. To qualify any exact branch or ref explicitly, select it in
+the workflow's manual dispatch; that always runs independently of PR labels.
+
+The workflow uses the same selection for eligible PRs and manual runs. In a
+disposable checkout it removes a single canonical
 `publish_to: none` guard and commits that change locally. When `publish_to`
 is absent, the original commit is also the selection commit. Other publication
 targets fail selection. The pinned SDK selects Pub's exact bytes.
@@ -12,7 +23,9 @@ platforms on both SDK lanes. Android host configuration affects the external
 example only. Per-lane result artifacts preserve failures. This workflow does not
 publish, grant owner approval, or qualify physical storage/lifecycle behavior.
 
-A new commit on a PR cancels that PR's earlier frozen-candidate run.
+A new supported PR event cancels that PR's earlier frozen-candidate run.
+If the event removes eligibility (for example, a label is removed on a PR to
+`trunk` or the PR converts to a draft), the new run skips qualification.
 Other PRs have separate groups. Manual runs use their own run IDs and stay
 independent even when they target the same ref. Review the source commit
 and candidate digest from the same completed run as the consumer results.
